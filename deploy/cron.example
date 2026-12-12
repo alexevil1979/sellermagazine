@@ -1,0 +1,5 @@
+# Laravel Scheduler (runs every minute as www-data)
+* * * * * www-data cd /var/www/vaultkey && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
+
+# Daily encrypted MySQL + storage backup at 03:00 UTC
+0 3 * * * root /var/www/vaultkey/deploy/backup.sh >> /var/log/vaultkey-backup.log 2>&1

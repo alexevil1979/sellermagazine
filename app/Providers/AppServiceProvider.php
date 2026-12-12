@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\AuditLog;
+use App\Models\Category;
+use App\Models\Customer;
+use App\Models\DigitalInventory;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Models\Refund;
+use App\Models\Setting;
+use App\Models\Supplier;
+use App\Models\SupplierPurchase;
+use App\Models\SupportTicket;
+use App\Models\User;
+use App\Policies\AuditLogPolicy;
+use App\Policies\CategoryPolicy;
+use App\Policies\CustomerPolicy;
+use App\Policies\DigitalInventoryPolicy;
+use App\Policies\OrderPolicy;
+use App\Policies\PaymentPolicy;
+use App\Policies\ProductPolicy;
+use App\Policies\RefundPolicy;
+use App\Policies\SettingPolicy;
+use App\Policies\SupplierPolicy;
+use App\Policies\SupplierPurchasePolicy;
+use App\Policies\SupportTicketPolicy;
+use App\Policies\UserPolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        Gate::policy(Product::class, ProductPolicy::class);
+        Gate::policy(Category::class, CategoryPolicy::class);
+        Gate::policy(Order::class, OrderPolicy::class);
+        Gate::policy(Customer::class, CustomerPolicy::class);
+        Gate::policy(Payment::class, PaymentPolicy::class);
+        Gate::policy(Supplier::class, SupplierPolicy::class);
+        Gate::policy(SupplierPurchase::class, SupplierPurchasePolicy::class);
+        Gate::policy(DigitalInventory::class, DigitalInventoryPolicy::class);
+        Gate::policy(Refund::class, RefundPolicy::class);
+        Gate::policy(SupportTicket::class, SupportTicketPolicy::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Setting::class, SettingPolicy::class);
+
+        RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
+        RateLimiter::for('order-lookup', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('support', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('webhook', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+    }
+}

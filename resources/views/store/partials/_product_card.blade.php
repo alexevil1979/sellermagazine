@@ -1,0 +1,40 @@
+<div class="col-md-6 col-lg-3">
+    <div class="card vk-card vk-card-hover h-100">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <span class="badge vk-badge-region">{{ $product->region }}</span>
+                @if($product->isInStock())
+                    <span class="badge vk-badge-stock">
+                        @if($product->delivery_mode === \App\Enums\DeliveryMode::Manual)
+                            {{ __('store.product.in_stock_manual') }}
+                        @else
+                            {{ __('store.product.in_stock', ['count' => $product->availableStockCount()]) }}
+                        @endif
+                    </span>
+                @else
+                    <span class="badge vk-badge-out">{{ __('store.product.out_of_stock') }}</span>
+                @endif
+            </div>
+
+            <div class="small vk-text-muted mb-1">{{ $product->category?->t('name') }}</div>
+            <h5 class="card-title fs-6 fw-bold mb-2">
+                <a class="link-light text-decoration-none stretched-link"
+                   href="{{ route('store.product', ['locale' => $currentLocale, 'slug' => $product->slug]) }}">
+                    {{ $product->t('name') }}
+                </a>
+            </h5>
+
+            <div class="small vk-text-muted mb-3">
+                @if($product->denomination)
+                    <span class="me-2"><i class="bi bi-tag me-1"></i>{{ $product->denomination }}</span>
+                @endif
+                <span><i class="bi bi-upc me-1"></i>{{ $product->sku }}</span>
+            </div>
+
+            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+                <span class="vk-price fs-5">${{ number_format((float) $product->price_usd, 2) }} <small class="fs-6 fw-normal vk-text-muted">USD</small></span>
+                <span class="btn btn-sm btn-outline-info position-relative z-1">{{ __('store.product.buy_now') }}</span>
+            </div>
+        </div>
+    </div>
+</div>

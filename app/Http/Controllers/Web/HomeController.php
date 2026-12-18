@@ -41,9 +41,16 @@ class HomeController extends Controller
             $featuredProducts = $featuredProducts->concat($extra);
         }
 
+        $vaultStats = [
+            'total_products' => Product::query()->active()->count(),
+            'total_categories' => $categories->count(),
+            'total_regions' => max(1, Product::query()->active()->distinct('region')->count('region')),
+        ];
+
         return view('store.home', [
             'categories' => $categories,
             'featuredProducts' => $featuredProducts,
+            'vaultStats' => $vaultStats,
         ]);
     }
 }

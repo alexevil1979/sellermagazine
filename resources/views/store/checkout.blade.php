@@ -3,11 +3,33 @@
 @section('title', __('store.checkout.title') . ' — ' . $brandName)
 
 @section('content')
-<h1 class="h2 fw-bold mb-4">{{ __('store.checkout.title') }}</h1>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h2 fw-bold mb-0">{{ __('store.checkout.title') }}</h1>
+    <span class="vk-status-pill"><span class="vk-pulse-dot"></span>{{ __('store.vault2027.status_live') }}</span>
+</div>
+
+<div class="vk-checkout-stepper mb-4">
+    <div class="vk-checkout-step is-active">
+        <span class="vk-mono fw-bold text-info">01</span>
+        <span>{{ __('store.vault2027.checkout_step_1') }}</span>
+    </div>
+    <div class="vk-checkout-step">
+        <span class="vk-mono fw-bold text-info">02</span>
+        <span>{{ __('store.vault2027.checkout_step_2') }}</span>
+    </div>
+    <div class="vk-checkout-step">
+        <span class="vk-mono fw-bold text-info">03</span>
+        <span>{{ __('store.vault2027.checkout_step_3') }}</span>
+    </div>
+</div>
 
 <div class="row g-4">
     <div class="col-lg-7">
-        <form method="POST" action="{{ route('store.checkout.store', ['locale' => $currentLocale]) }}" class="vk-card p-4">
+        <form method="POST"
+              id="vk-checkout-form"
+              action="{{ route('store.checkout.store', ['locale' => $currentLocale]) }}"
+              class="vk-card p-4"
+              data-encrypting-label="{{ __('store.vault2027.checkout_encrypting') }}">
             @csrf
             <input type="hidden" name="product_id" value="{{ $product->id }}">
 
@@ -52,12 +74,12 @@
                         default => 20,
                     };
                 @endphp
-                <input type="number" name="quantity" class="form-control" min="1" max="{{ $maxQty }}"
+                <input type="number" name="quantity" id="vk-checkout-qty" class="form-control" min="1" max="{{ $maxQty }}"
                        value="{{ old('quantity', 1) }}" required>
             </div>
 
             @if(is_array($product->required_fields) && count($product->required_fields) > 0)
-                <div class="vk-card p-3 mb-3 border-info border-opacity-25">
+                <div class="vk-security-node mb-3 border-info border-opacity-25">
                     <div class="small fw-bold text-info mb-2">
                         <i class="bi bi-sliders me-1"></i>{{ __('store.checkout.product_fields_title') }}
                     </div>
@@ -112,14 +134,14 @@
                 <label class="form-check-label small" for="acceptTerms">{{ __('store.checkout.accept_terms') }}</label>
             </div>
 
-            <button type="submit" class="btn vk-btn-primary btn-lg w-100">
-                {{ __('store.checkout.submit_order') }}
+            <button type="submit" id="vk-checkout-submit" class="btn vk-btn-primary btn-lg w-100">
+                <i class="bi bi-shield-check me-2"></i>{{ __('store.checkout.submit_order') }}
             </button>
         </form>
     </div>
 
     <div class="col-lg-5">
-        <div class="vk-card p-4">
+        <div class="vk-card p-4 sticky-lg-top" style="top: 84px;">
             <h2 class="h5 fw-bold mb-3">{{ __('store.checkout.summary') }}</h2>
             <div class="d-flex align-items-center gap-3 mb-3">
                 @if($product->displayImageUrl())
@@ -127,20 +149,24 @@
                 @endif
                 <div>
                     <div class="fw-semibold mb-1">{{ $product->t('name') }}</div>
-                    <div class="small vk-text-muted">{{ $product->region }} • {{ $product->sku }}</div>
+                    <div class="small vk-text-muted vk-mono">{{ $product->region }} • {{ $product->sku }}</div>
                 </div>
             </div>
-            <hr class="border-secondary">
+            <hr class="border-secondary border-opacity-25">
             <div class="d-flex justify-content-between mb-2">
                 <span class="vk-text-muted">{{ __('store.checkout.unit_price') }}</span>
-                <span>${{ number_format((float) $product->price_usd, 2) }} USD</span>
+                <span class="vk-mono">${{ number_format((float) $product->price_usd, 2) }} USD</span>
             </div>
             <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
                 <span>{{ __('store.checkout.total') }}</span>
-                <span class="vk-price">${{ number_format((float) $product->price_usd, 2) }} USD</span>
+                <span class="vk-price vk-mono"
+                      id="vk-checkout-total"
+                      data-unit-price="{{ number_format((float) $product->price_usd, 2, '.', '') }}">
+                    ${{ number_format((float) $product->price_usd, 2) }} USD
+                </span>
             </div>
-            <div class="small vk-text-muted">
-                <i class="bi bi-shield-lock me-1"></i>{{ __('store.checkout.security_note') }}
+            <div class="vk-security-node small vk-text-muted">
+                <i class="bi bi-shield-lock me-1 text-info"></i>{{ __('store.checkout.security_note') }}
             </div>
         </div>
     </div>

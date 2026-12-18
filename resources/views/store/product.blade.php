@@ -25,8 +25,8 @@
 
 <div class="row g-4 mb-5">
     <div class="col-lg-7">
-        <div class="vk-card p-4 h-100">
-            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 mb-3">
+        <div class="vk-card vk-card-spatial p-4 h-100" data-tilt>
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4 mb-4">
                 @if($product->displayImageUrl())
                     <img src="{{ $product->displayImageUrl() }}" alt="{{ $product->t('name') }}" class="vk-product-hero-img">
                 @endif
@@ -34,14 +34,21 @@
                     <div class="d-flex flex-wrap gap-2 mb-2">
                         <span class="badge vk-badge-region">{{ __('store.product.region') }}: {{ $product->region }}</span>
                         @if($product->denomination)
-                            <span class="badge text-bg-dark border border-secondary">{{ $product->denomination }}</span>
+                            <span class="badge text-bg-dark border border-secondary vk-mono">{{ $product->denomination }}</span>
                         @endif
-                        <span class="badge text-bg-dark border border-secondary">{{ __('store.product.sku') }}: {{ $product->sku }}</span>
+                        <span class="badge text-bg-dark border border-secondary vk-mono">{{ __('store.product.sku') }}: {{ $product->sku }}</span>
                     </div>
 
-                    <h1 class="h2 fw-bold mb-0">{{ $product->t('name') }}</h1>
+                    <h1 class="h2 fw-bold mb-2">{{ $product->t('name') }}</h1>
+
+                    <div class="d-flex flex-wrap gap-2 small vk-mono text-info">
+                        <span><i class="bi bi-lock-fill me-1"></i>{{ __('store.vault2027.vault_telemetry_encrypted') }}</span>
+                        <span>•</span>
+                        <span><i class="bi bi-shield-check me-1"></i>{{ __('store.vault2027.vault_telemetry_region') }}</span>
+                    </div>
                 </div>
             </div>
+
             <p class="vk-text-muted mb-4">{{ $product->t('description') }}</p>
 
             @if($product->t('region_restrictions'))
@@ -61,11 +68,12 @@
     </div>
 
     <div class="col-lg-5">
-        <div class="vk-card p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="vk-card p-4 sticky-lg-top" style="top: 84px;">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <span class="vk-price display-6">${{ number_format((float) $product->price_usd, 2) }} <small class="fs-5 vk-text-muted">USD</small></span>
                 @if($product->isInStock())
                     <span class="badge vk-badge-stock px-3 py-2">
+                        <span class="vk-pulse-dot me-1"></span>
                         @if($product->delivery_mode === \App\Enums\DeliveryMode::FkWalletApi)
                             {{ __('store.product.in_stock_api') }}
                         @elseif($product->delivery_mode === \App\Enums\DeliveryMode::Manual)
@@ -79,18 +87,33 @@
                 @endif
             </div>
 
-            <ul class="list-unstyled small d-grid gap-2 mb-4 vk-text-muted">
-                <li><strong>{{ __('store.product.delivery_mode') }}:</strong>
-                    @if($product->delivery_mode === \App\Enums\DeliveryMode::FkWalletApi)
-                        {{ __('store.product.mode_api') }}
-                    @elseif($product->delivery_mode === \App\Enums\DeliveryMode::Auto)
-                        {{ __('store.product.mode_auto') }}
-                    @else
-                        {{ __('store.product.mode_manual') }}
-                    @endif
+            <div id="vk-product-region-check"
+                 class="alert py-2 px-3 small mb-3 d-none"
+                 data-product-region="{{ $product->region }}"
+                 data-match-label="{{ __('store.vault2027.region_best_match') }}">
+            </div>
+
+            <ul class="list-unstyled small d-grid gap-2 mb-4 vk-text-muted vk-security-node">
+                <li class="d-flex justify-content-between">
+                    <strong>{{ __('store.product.delivery_mode') }}:</strong>
+                    <span class="text-info">
+                        @if($product->delivery_mode === \App\Enums\DeliveryMode::FkWalletApi)
+                            {{ __('store.product.mode_api') }}
+                        @elseif($product->delivery_mode === \App\Enums\DeliveryMode::Auto)
+                            {{ __('store.product.mode_auto') }}
+                        @else
+                            {{ __('store.product.mode_manual') }}
+                        @endif
+                    </span>
                 </li>
-                <li><strong>{{ __('store.product.region') }}:</strong> {{ $product->region }}</li>
-                <li><strong>{{ __('store.product.sku') }}:</strong> {{ $product->sku }}</li>
+                <li class="d-flex justify-content-between">
+                    <strong>{{ __('store.product.region') }}:</strong>
+                    <span class="vk-mono text-light">{{ $product->region }}</span>
+                </li>
+                <li class="d-flex justify-content-between">
+                    <strong>{{ __('store.product.sku') }}:</strong>
+                    <span class="vk-mono text-light">{{ $product->sku }}</span>
+                </li>
             </ul>
 
             @if($product->isInStock())
@@ -104,13 +127,13 @@
                 </button>
             @endif
 
-            <p class="small vk-text-muted mb-0"><i class="bi bi-info-circle me-1"></i>{{ __('store.product.reseller_notice') }}</p>
+            <p class="small vk-text-muted mb-0"><i class="bi bi-info-circle me-1 text-info"></i>{{ __('store.product.reseller_notice') }}</p>
         </div>
     </div>
 </div>
 
 @if($relatedProducts->isNotEmpty())
-    <section>
+    <section class="vk-reveal">
         <h2 class="h4 fw-bold mb-3">{{ __('store.product.related_products') }}</h2>
         <div class="row g-3">
             @foreach($relatedProducts as $related)

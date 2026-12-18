@@ -1,155 +1,556 @@
+/* ==========================================================================
+   VaultKey Digital — 2027 "Encrypted Future Commerce" Design System
+   ========================================================================== */
+
 :root {
-    --vk-bg: #070b14;
-    --vk-surface: #0f172a;
-    --vk-surface-alt: #162036;
-    --vk-border: rgba(148, 163, 184, 0.16);
-    --vk-accent: #00e5ff;
-    --vk-accent-2: #6366f1;
-    --vk-text: #f1f5f9;
+    --vk-void: #050508;
+    --vk-charcoal: #0b0d14;
+    --vk-surface: #101422;
+    --vk-surface-alt: #161b2e;
+    --vk-glass: rgba(15, 19, 34, 0.58);
+    --vk-glass-strong: rgba(10, 13, 24, 0.84);
+    --vk-border: rgba(255, 255, 255, 0.08);
+    --vk-border-specular: rgba(255, 255, 255, 0.16);
+
+    --vk-cyan: #00f0ff;
+    --vk-cyan-soft: rgba(0, 240, 255, 0.14);
+    --vk-violet: #8b5cff;
+    --vk-violet-soft: rgba(139, 92, 255, 0.16);
+    --vk-gold: #f5c451;
+    --vk-emerald: #10f5a0;
+
+    --vk-text: #f3f6fc;
     --vk-muted: #94a3b8;
+
+    --vk-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --vk-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --vk-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --vk-radius-lg: 1.25rem;
+    --vk-radius-md: 0.9rem;
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
 body.vk-body {
-    background-color: var(--vk-bg);
-    background-image:
-        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 15%, rgba(0, 229, 255, 0.12), transparent 34%);
+    background-color: var(--vk-void);
     color: var(--vk-text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--vk-font-sans);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+    overflow-x: hidden;
+    position: relative;
 }
 
+.vk-mono {
+    font-family: var(--vk-font-mono);
+    letter-spacing: 0.03em;
+}
+
+h1, h2, h3, .display-5, .display-6 {
+    letter-spacing: -0.028em;
+}
+
+/* ---------- Level 0: Volumetric Atmosphere, Particles & Micro-Noise ---------- */
+#vk-particle-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.72;
+}
+
+.vk-ambient-orbs {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(640px circle at 12% 10%, rgba(139, 92, 255, 0.16), transparent 60%),
+        radial-gradient(580px circle at 88% 12%, rgba(0, 240, 255, 0.13), transparent 60%),
+        radial-gradient(720px circle at 50% 92%, rgba(16, 245, 160, 0.06), transparent 65%);
+}
+
+.vk-noise-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.vk-navbar,
+main,
+.vk-footer {
+    position: relative;
+    z-index: 2;
+}
+
+/* ---------- Level 3: Frosted Glass 2.0 Navigation Shell ---------- */
 .vk-navbar {
-    background: rgba(7, 11, 20, 0.86);
-    backdrop-filter: blur(12px);
+    background: rgba(5, 5, 8, 0.72);
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
     border-bottom: 1px solid var(--vk-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+.vk-navbar .nav-link {
+    color: rgba(243, 246, 252, 0.78);
+    font-weight: 500;
+    font-size: 0.92rem;
+    border-radius: 0.65rem;
+    padding: 0.45rem 0.75rem;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.vk-navbar .nav-link:hover,
+.vk-navbar .nav-link:focus-visible {
+    color: var(--vk-text);
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .vk-brand {
     font-weight: 800;
-    letter-spacing: 0.03em;
-    background: linear-gradient(90deg, var(--vk-accent), #818cf8);
+    letter-spacing: -0.02em;
+    background: linear-gradient(100deg, #ffffff 10%, var(--vk-cyan) 58%, var(--vk-violet) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
-.vk-card {
-    background: linear-gradient(180deg, rgba(22, 32, 54, 0.92), rgba(15, 23, 42, 0.95));
+.vk-brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(139, 92, 255, 0.22));
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    color: var(--vk-cyan);
+    -webkit-text-fill-color: var(--vk-cyan);
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+}
+
+.vk-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-family: var(--vk-font-mono);
+    background: rgba(16, 245, 160, 0.08);
+    border: 1px solid rgba(16, 245, 160, 0.25);
+    color: #9fffe0;
+}
+
+.vk-pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--vk-emerald);
+    box-shadow: 0 0 0 0 rgba(16, 245, 160, 0.7);
+    animation: vkPulse 2.2s infinite;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+@keyframes vkPulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 245, 160, 0.65); }
+    70% { box-shadow: 0 0 0 7px rgba(16, 245, 160, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 245, 160, 0); }
+}
+
+.vk-cmd-trigger {
+    background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--vk-border);
-    border-radius: 1rem;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    color: var(--vk-muted);
+    border-radius: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.vk-cmd-trigger:hover {
+    border-color: rgba(0, 240, 255, 0.45);
+    background: rgba(0, 240, 255, 0.07);
+    color: var(--vk-text);
+}
+
+.vk-kbd {
+    font-family: var(--vk-font-mono);
+    font-size: 0.68rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.35rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--vk-muted);
+}
+
+/* ---------- Level 1 & 2: Spatial Frosted Glass Cards ---------- */
+.vk-card {
+    background: linear-gradient(165deg, rgba(20, 26, 44, 0.68), rgba(9, 12, 22, 0.82));
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--vk-border);
+    border-top-color: var(--vk-border-specular);
+    border-radius: var(--vk-radius-lg);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 18px 40px -18px rgba(0, 0, 0, 0.72);
+    position: relative;
+    transition:
+        transform 0.35s var(--vk-ease-spring),
+        border-color 0.3s ease,
+        box-shadow 0.35s var(--vk-ease-spring);
 }
 
 .vk-card-hover:hover {
-    transform: translateY(-3px);
-    border-color: rgba(0, 229, 255, 0.48);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    transform: translateY(-4px);
+    border-color: rgba(0, 240, 255, 0.4);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        0 24px 48px -14px rgba(0, 0, 0, 0.82),
+        0 0 28px -8px rgba(0, 240, 255, 0.24);
 }
 
-.vk-hero {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.72));
-    border: 1px solid rgba(0, 229, 255, 0.22);
-    border-radius: 1.25rem;
-    padding: 2.5rem;
+.vk-card-spatial {
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+/* Cursor-reactive inner spotlight */
+.vk-card-spatial::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 20%),
+        rgba(0, 240, 255, 0.13),
+        rgba(139, 92, 255, 0.06) 40%,
+        transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.vk-card-spatial:hover::before {
+    opacity: 1;
+}
+
+/* Diagonal holographic light sweep */
+.vk-card-spatial::after {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -130%;
+    width: 65%;
+    height: 220%;
+    background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.06) 50%,
+        transparent 80%
+    );
+    transform: rotate(18deg);
+    transition: left 0.75s var(--vk-ease-spring);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.vk-card-spatial:hover::after {
+    left: 145%;
+}
+
+.vk-card-spatial > * {
     position: relative;
+    z-index: 2;
+}
+
+/* ---------- Hero: Living Encrypted Vault Stage ---------- */
+.vk-hero {
+    background: linear-gradient(145deg, rgba(16, 21, 38, 0.72), rgba(7, 9, 16, 0.88));
+    backdrop-filter: blur(26px) saturate(165%);
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    border-top-color: rgba(255, 255, 255, 0.22);
+    border-radius: 1.65rem;
+    padding: clamp(1.75rem, 3.6vw, 3.25rem);
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 32px 72px -22px rgba(0, 0, 0, 0.85),
+        0 0 60px -24px rgba(0, 240, 255, 0.22);
+}
+
+.vk-hero-title {
+    font-size: clamp(2rem, 4.1vw, 3.35rem);
+    font-weight: 800;
+    line-height: 1.08;
+    background: linear-gradient(135deg, #ffffff 25%, #cbe9ff 72%, var(--vk-cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.vk-vault-stage {
+    position: relative;
+    min-height: 360px;
+    border-radius: 1.35rem;
+    background: radial-gradient(circle at 50% 45%, rgba(0, 240, 255, 0.12), rgba(139, 92, 255, 0.08) 45%, rgba(5, 5, 8, 0.9) 82%);
+    border: 1px solid rgba(0, 240, 255, 0.24);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.75rem;
     overflow: hidden;
 }
 
-.vk-btn-primary {
-    background: linear-gradient(135deg, var(--vk-accent), var(--vk-accent-2));
-    border: none;
-    color: #050811;
-    font-weight: 700;
+.vk-vault-ring {
+    position: absolute;
+    width: 290px;
+    height: 290px;
+    border-radius: 50%;
+    border: 1px dashed rgba(0, 240, 255, 0.28);
+    animation: vkSpinSlow 34s linear infinite;
+    pointer-events: none;
 }
 
-.vk-btn-primary:hover {
-    filter: brightness(1.08);
-    color: #050811;
+.vk-vault-ring-2 {
+    position: absolute;
+    width: 224px;
+    height: 224px;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 92, 255, 0.3);
+    box-shadow: inset 0 0 32px rgba(139, 92, 255, 0.16);
+    animation: vkSpinReverse 24s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes vkSpinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes vkSpinReverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+.vk-vault-token-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 320px;
+    padding: 1.35rem;
+    border-radius: 1.15rem;
+    background: linear-gradient(155deg, rgba(16, 22, 39, 0.92), rgba(7, 10, 18, 0.95));
+    border: 1px solid rgba(0, 240, 255, 0.42);
+    box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.7),
+        0 0 28px rgba(0, 240, 255, 0.18);
+    cursor: pointer;
+    transition: transform 0.35s var(--vk-ease-spring), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.vk-vault-token-card:hover,
+.vk-vault-token-card.is-decrypted {
+    transform: translateY(-4px) scale(1.015);
+    border-color: var(--vk-emerald);
+    box-shadow:
+        0 26px 50px rgba(0, 0, 0, 0.8),
+        0 0 34px rgba(16, 245, 160, 0.25);
+}
+
+.vk-vault-cipher-display {
+    font-family: var(--vk-font-mono);
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--vk-cyan);
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.65rem;
+    background: rgba(5, 5, 8, 0.88);
+    border: 1px dashed rgba(0, 240, 255, 0.35);
+    letter-spacing: 0.08em;
+    text-align: center;
+    transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.vk-vault-token-card.is-decrypted .vk-vault-cipher-display {
+    color: var(--vk-emerald);
+    border-color: rgba(16, 245, 160, 0.55);
+}
+
+/* ---------- Buttons, Inputs & Badges ---------- */
+.vk-btn-primary {
+    background: linear-gradient(135deg, var(--vk-cyan), var(--vk-violet));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #050508;
+    font-weight: 700;
+    border-radius: 0.85rem;
+    box-shadow: 0 10px 28px -8px rgba(0, 240, 255, 0.52);
+    transition: transform 0.22s var(--vk-ease-spring), filter 0.2s ease, box-shadow 0.22s ease;
+}
+
+.vk-btn-primary:hover,
+.vk-btn-primary:focus-visible {
+    filter: brightness(1.1);
+    color: #050508;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px -6px rgba(0, 240, 255, 0.66);
+}
+
+.vk-btn-glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--vk-border-specular);
+    color: var(--vk-text);
+    border-radius: 0.85rem;
+    font-weight: 600;
+    transition: transform 0.22s var(--vk-ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.vk-btn-glass:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(0, 240, 255, 0.45);
+    color: #ffffff;
+    transform: translateY(-2px);
 }
 
 .vk-badge-region {
-    background: rgba(99, 102, 241, 0.18);
-    color: #c7d2fe;
-    border: 1px solid rgba(99, 102, 241, 0.4);
+    background: rgba(139, 92, 255, 0.18);
+    color: #d7cbff;
+    border: 1px solid rgba(139, 92, 255, 0.42);
     font-weight: 600;
+    font-family: var(--vk-font-mono);
+    font-size: 0.72rem;
 }
 
 .vk-badge-stock {
-    background: rgba(16, 185, 129, 0.15);
-    color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: rgba(16, 245, 160, 0.12);
+    color: #86ffd3;
+    border: 1px solid rgba(16, 245, 160, 0.34);
+    font-weight: 600;
+    font-size: 0.72rem;
 }
 
 .vk-badge-out {
-    background: rgba(239, 68, 68, 0.15);
+    background: rgba(239, 68, 68, 0.14);
     color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.35);
+    border: 1px solid rgba(239, 68, 68, 0.36);
 }
 
-.vk-code-box {
-    background: #050811;
-    border: 1px dashed rgba(0, 229, 255, 0.45);
-    border-radius: 0.75rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+.vk-ai-match-badge {
+    background: linear-gradient(135deg, rgba(245, 196, 81, 0.16), rgba(0, 240, 255, 0.12));
+    color: #fde68a;
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    font-family: var(--vk-font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.vk-cipher-strip {
+    font-family: var(--vk-font-mono);
+    font-size: 0.68rem;
+    color: rgba(0, 240, 255, 0.78);
     letter-spacing: 0.06em;
-    color: var(--vk-accent);
+    opacity: 0.72;
+    transition: opacity 0.2s ease, color 0.2s ease;
 }
 
-.vk-lang-select {
-    background-color: var(--vk-surface);
-    color: var(--vk-text);
-    border: 1px solid var(--vk-border);
-    min-width: 96px;
+.vk-card-spatial:hover .vk-cipher-strip {
+    opacity: 1;
+    color: var(--vk-emerald);
 }
 
-.vk-footer {
-    margin-top: auto;
-    background: #050811;
-    border-top: 1px solid var(--vk-border);
+.vk-price {
+    color: var(--vk-cyan);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
 }
 
 .vk-text-muted {
     color: var(--vk-muted);
 }
 
-.vk-price {
-    color: var(--vk-accent);
-    font-weight: 800;
+.vk-lang-select,
+.vk-body .form-control,
+.vk-body .form-select {
+    background-color: rgba(11, 14, 24, 0.85);
+    color: var(--vk-text);
+    border-color: var(--vk-border-specular);
+    border-radius: 0.7rem;
 }
 
+.vk-body .form-control:focus,
+.vk-body .form-select:focus {
+    background-color: rgba(15, 19, 32, 0.96);
+    border-color: var(--vk-cyan);
+    box-shadow: 0 0 0 0.2rem rgba(0, 240, 255, 0.16);
+    color: var(--vk-text);
+}
+
+.vk-lang-select {
+    min-width: 96px;
+}
+
+/* ---------- Product Covers, Category Logos & Rails ---------- */
 .vk-product-thumb {
-    height: 132px;
-    background: #0b1220;
-    border-radius: 0.75rem;
+    height: 146px;
+    background: radial-gradient(circle at 50% 45%, rgba(26, 34, 58, 0.9), #070910 92%);
+    border-radius: 0.95rem;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.65rem;
-    border: 1px solid rgba(148, 163, 184, 0.12);
+    padding: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .vk-product-thumb img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    transition: transform 0.2s ease;
+    transition: transform 0.35s var(--vk-ease-spring);
 }
 
 .vk-card-hover:hover .vk-product-thumb img {
-    transform: scale(1.04);
+    transform: scale(1.06);
 }
 
 .vk-cat-logo {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
     flex-shrink: 0;
-    border-radius: 0.75rem;
-    background: #0b1220;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    padding: 6px;
+    border-radius: 0.85rem;
+    background: #080b12;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 7px;
     object-fit: contain;
 }
 
@@ -160,12 +561,194 @@ body.vk-body {
     vertical-align: text-bottom;
 }
 
+.vk-category-rail {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 240, 255, 0.35) transparent;
+}
+
 .vk-product-hero-img {
-    max-height: 140px;
-    max-width: 180px;
-    border-radius: 0.85rem;
-    background: #0b1220;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    padding: 0.6rem;
+    max-height: 180px;
+    max-width: 240px;
+    border-radius: 1rem;
+    background: radial-gradient(circle at center, rgba(26, 34, 58, 0.9), #070910);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    padding: 0.85rem;
     object-fit: contain;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- Interactive 4-Step Journey ---------- */
+.vk-journey-step {
+    cursor: pointer;
+    border: 1px solid var(--vk-border);
+    transition: border-color 0.25s ease, transform 0.25s var(--vk-ease-spring), box-shadow 0.25s ease;
+}
+
+.vk-journey-step.is-active,
+.vk-journey-step:hover {
+    border-color: rgba(0, 240, 255, 0.55);
+    transform: translateY(-4px);
+    box-shadow: 0 0 28px -8px rgba(0, 240, 255, 0.32);
+}
+
+.vk-journey-track {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.vk-journey-fill {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, var(--vk-cyan), var(--vk-violet));
+    transition: width 0.35s var(--vk-ease-spring);
+}
+
+/* ---------- Trust & Security Center ---------- */
+.vk-trust-vault {
+    border: 1px solid rgba(139, 92, 255, 0.28);
+    background: linear-gradient(150deg, rgba(17, 20, 36, 0.78), rgba(8, 10, 18, 0.9));
+}
+
+.vk-security-node {
+    padding: 1rem;
+    border-radius: 0.9rem;
+    background: rgba(5, 5, 8, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Vault Code Box (Order Show) ---------- */
+.vk-code-box {
+    background: linear-gradient(160deg, rgba(7, 10, 18, 0.95), rgba(14, 22, 38, 0.92));
+    border: 1px dashed rgba(0, 240, 255, 0.52);
+    border-radius: 0.95rem;
+    font-family: var(--vk-font-mono);
+    letter-spacing: 0.06em;
+    color: var(--vk-cyan);
+    box-shadow: 0 0 26px -10px rgba(0, 240, 255, 0.25);
+}
+
+/* ---------- Multi-Layer Checkout Stepper ---------- */
+.vk-checkout-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.vk-checkout-step {
+    padding: 0.8rem 1rem;
+    border-radius: 0.85rem;
+    background: rgba(15, 19, 34, 0.55);
+    border: 1px solid var(--vk-border);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.85rem;
+}
+
+.vk-checkout-step.is-active {
+    border-color: rgba(0, 240, 255, 0.5);
+    background: rgba(0, 240, 255, 0.08);
+    color: #ffffff;
+}
+
+/* ---------- Command Search Modal ---------- */
+.vk-cmd-modal .modal-content {
+    background: rgba(10, 13, 24, 0.94);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 1.25rem;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
+}
+
+.vk-cmd-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.85rem;
+    border: 1px solid transparent;
+    text-decoration: none;
+    color: var(--vk-text);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.vk-cmd-result:hover {
+    background: rgba(0, 240, 255, 0.08);
+    border-color: rgba(0, 240, 255, 0.28);
+    color: #ffffff;
+}
+
+.vk-cmd-result img {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.5rem;
+    object-fit: contain;
+    background: #070910;
+    padding: 3px;
+}
+
+/* ---------- Progressive Scroll Reveal ---------- */
+.vk-reveal {
+    transition: opacity 0.55s var(--vk-ease-spring), transform 0.55s var(--vk-ease-spring);
+}
+
+.vk-reveal-pending {
+    opacity: 0;
+    transform: translateY(16px);
+}
+
+.vk-reveal-pending.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ---------- Footer ---------- */
+.vk-footer {
+    margin-top: auto;
+    background: rgba(5, 5, 8, 0.92);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--vk-border);
+}
+
+/* ---------- RTL Adjustments ---------- */
+[dir="rtl"] .vk-hero-title,
+[dir="rtl"] .vk-brand {
+    letter-spacing: 0;
+}
+
+/* ---------- Reduced Motion Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #vk-particle-canvas,
+    .vk-vault-ring,
+    .vk-vault-ring-2,
+    .vk-pulse-dot,
+    .vk-card-spatial::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    #vk-particle-canvas {
+        display: none !important;
+    }
+
+    .vk-reveal-pending {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .vk-card,
+    .vk-btn-primary,
+    .vk-product-thumb img {
+        transition: none !important;
+    }
 }

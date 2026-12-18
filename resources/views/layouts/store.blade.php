@@ -33,13 +33,17 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:site_name" content="{{ $brandName }}">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+
     @if($isRtl)
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
     @else
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     @endif
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/css/store.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/store.css') }}?v={{ filemtime(public_path('assets/css/store.css')) }}">
     @stack('schema')
 
     @if(!empty($gaId))
@@ -52,13 +56,23 @@
         </script>
     @endif
 </head>
-<body class="vk-body">
+<body class="vk-body"
+      data-locale="{{ $currentLocale }}"
+      data-catalog-api="{{ route('api.v1.catalog') }}"
+      data-product-base="{{ url('/' . $currentLocale . '/product') }}"
+      data-region-match-label="{{ __('store.vault2027.region_best_match') }}">
+
+<canvas id="vk-particle-canvas" aria-hidden="true"></canvas>
+<div class="vk-ambient-orbs" aria-hidden="true"></div>
+<div class="vk-noise-layer" aria-hidden="true"></div>
+
 <nav class="navbar navbar-expand-lg vk-navbar sticky-top py-2">
     <div class="container">
-        <a class="navbar-brand vk-brand fs-4" href="{{ route('store.home', ['locale' => $currentLocale]) }}">
-            <i class="bi bi-shield-shaded me-1"></i>{{ $brandName }}
+        <a class="navbar-brand d-inline-flex align-items-center gap-2" href="{{ route('store.home', ['locale' => $currentLocale]) }}">
+            <span class="vk-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
+            <span class="vk-brand fs-4">{{ $brandName }}</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#vkNavbar">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#vkNavbar" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -85,6 +99,16 @@
             </ul>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button"
+                        class="vk-cmd-trigger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#vkCommandSearchModal"
+                        aria-label="{{ __('store.vault2027.search_hint') }}">
+                    <i class="bi bi-search text-info"></i>
+                    <span class="d-none d-xl-inline">{{ __('store.vault2027.search_hint') }}</span>
+                    <span class="vk-kbd d-none d-md-inline">Ctrl+K</span>
+                </button>
+
                 <select id="vk-language-switcher"
                         aria-label="{{ __('store.nav.language') }}"
                         data-locales="{{ implode(',', array_keys($allLocales)) }}"
@@ -95,15 +119,15 @@
                 </select>
 
                 @auth('customer')
-                    <a href="{{ route('store.account', ['locale' => $currentLocale]) }}" class="btn btn-sm btn-outline-info">
-                        <i class="bi bi-person-circle me-1"></i>{{ __('store.nav.account') }}
+                    <a href="{{ route('store.account', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-glass">
+                        <i class="bi bi-person-circle me-1 text-info"></i>{{ __('store.nav.account') }}
                     </a>
                     <form method="POST" action="{{ route('store.logout', ['locale' => $currentLocale]) }}" class="d-inline">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('store.nav.logout') }}</button>
                     </form>
                 @else
-                    <a href="{{ route('store.login', ['locale' => $currentLocale]) }}" class="btn btn-sm btn-outline-light">
+                    <a href="{{ route('store.login', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-glass">
                         {{ __('store.nav.login') }}
                     </a>
                     <a href="{{ route('store.register', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-primary">
@@ -131,12 +155,21 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-5">
-                <div class="vk-brand fs-5 mb-2">{{ $brandName }}</div>
-                <p class="small vk-text-muted mb-2">{{ __('store.footer.disclaimer') }}</p>
-                <span class="badge text-bg-dark border border-secondary">USD ($)</span>
+                <div class="d-inline-flex align-items-center gap-2 mb-2">
+                    <span class="vk-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
+                    <span class="vk-brand fs-5">{{ $brandName }}</span>
+                </div>
+                <p class="small vk-text-muted mb-3">{{ __('store.footer.disclaimer') }}</p>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="vk-status-pill">
+                        <span class="vk-pulse-dot"></span>
+                        {{ __('store.vault2027.status_live') }}
+                    </span>
+                    <span class="badge text-bg-dark border border-secondary vk-mono">USD ($)</span>
+                </div>
             </div>
             <div class="col-6 col-lg-2">
-                <h6 class="text-uppercase small fw-bold mb-3">{{ __('store.footer.navigation') }}</h6>
+                <h6 class="text-uppercase small fw-bold mb-3 vk-mono text-info">{{ __('store.footer.navigation') }}</h6>
                 <ul class="list-unstyled small d-grid gap-2">
                     <li><a class="link-light text-decoration-none" href="{{ route('store.catalog', ['locale' => $currentLocale]) }}">{{ __('store.nav.catalog') }}</a></li>
                     <li><a class="link-light text-decoration-none" href="{{ route('store.how-to-buy', ['locale' => $currentLocale]) }}">{{ __('store.nav.how_to_buy') }}</a></li>
@@ -145,7 +178,7 @@
                 </ul>
             </div>
             <div class="col-6 col-lg-2">
-                <h6 class="text-uppercase small fw-bold mb-3">{{ __('store.footer.legal') }}</h6>
+                <h6 class="text-uppercase small fw-bold mb-3 vk-mono text-info">{{ __('store.footer.legal') }}</h6>
                 <ul class="list-unstyled small d-grid gap-2">
                     <li><a class="link-light text-decoration-none" href="{{ route('store.privacy', ['locale' => $currentLocale]) }}">{{ __('store.legal.privacy_title') }}</a></li>
                     <li><a class="link-light text-decoration-none" href="{{ route('store.terms', ['locale' => $currentLocale]) }}">{{ __('store.legal.terms_title') }}</a></li>
@@ -153,24 +186,44 @@
                 </ul>
             </div>
             <div class="col-lg-3">
-                <h6 class="text-uppercase small fw-bold mb-3">{{ __('store.footer.support') }}</h6>
+                <h6 class="text-uppercase small fw-bold mb-3 vk-mono text-info">{{ __('store.footer.support') }}</h6>
                 <ul class="list-unstyled small vk-text-muted d-grid gap-2">
-                    <li><i class="bi bi-envelope me-1"></i> {{ $supportEmail }}</li>
-                    <li><i class="bi bi-telegram me-1"></i> {{ $supportTelegram }}</li>
-                    <li><a class="link-info text-decoration-none" href="{{ route('store.contacts', ['locale' => $currentLocale]) }}">{{ __('store.sections.contact_support') }}</a></li>
+                    <li><i class="bi bi-envelope me-1 text-info"></i> {{ $supportEmail }}</li>
+                    <li><i class="bi bi-telegram me-1 text-info"></i> {{ $supportTelegram }}</li>
+                    <li><a class="link-info text-decoration-none fw-semibold" href="{{ route('store.contacts', ['locale' => $currentLocale]) }}">{{ __('store.sections.contact_support') }} &rarr;</a></li>
                 </ul>
             </div>
         </div>
-        <hr class="border-secondary my-4">
+        <hr class="border-secondary border-opacity-25 my-4">
         <div class="small vk-text-muted d-flex justify-content-between flex-wrap gap-2">
             <span>&copy; {{ date('Y') }} {{ $brandName }}. {{ __('store.footer.rights') }}</span>
-            <span>6 Languages • USD</span>
+            <span class="vk-mono">6 Languages • USD • AES-256 Vault</span>
         </div>
     </div>
 </footer>
 
+{{-- Predictive Command Search Modal --}}
+<div class="modal fade vk-cmd-modal" id="vkCommandSearchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content p-3">
+            <div class="d-flex align-items-center gap-2 border-bottom border-secondary border-opacity-25 pb-2 mb-3">
+                <i class="bi bi-terminal text-info fs-5"></i>
+                <input type="text"
+                       id="vk-cmd-search-input"
+                       class="form-control border-0 bg-transparent shadow-none"
+                       placeholder="{{ __('store.vault2027.search_placeholder') }}"
+                       autocomplete="off">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div id="vk-cmd-search-results" class="d-grid gap-1" style="max-height: 360px; overflow-y: auto;">
+                <div class="small vk-text-muted px-2 py-3 text-center">{{ __('store.vault2027.search_hint') }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{{ asset('assets/js/store.js') }}"></script>
+<script src="{{ asset('assets/js/store.js') }}?v={{ filemtime(public_path('assets/js/store.js')) }}"></script>
 @stack('scripts')
 </body>
 </html>

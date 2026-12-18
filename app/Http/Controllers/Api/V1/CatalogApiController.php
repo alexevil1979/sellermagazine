@@ -31,7 +31,18 @@ class CatalogApiController extends Controller
             $query->where('region', (string) $request->string('region'));
         }
 
-        $products = $query->paginate(20);
+        if ($request->filled('q')) {
+            $term = mb_strtolower(trim((string) $request->string('q')));
+            $query->where(function ($sub) use ($term) {
+                $sub->whereRaw('LOWER(sku) LIKE ?', ["%{$term}%"])
+                    ->orWhereRaw('LOWER(region) LIKE ?', ["%{$term}%"])
+                    ->orWhereRaw('LOWER(CAST(name AS CHAR)) LIKE ?', ["%{$term}%"])
+                    ->orWhereHas('category', fn ($cat) => $cat->whereRaw('LOWER(slug) LIKE ?', ["%{$term}%"]));
+            });
+        }
+
+        $limit = max(1, min(50, (int) $request->integer('limit', 20)));
+        $products = $query->paginate($limit);
 
         return response()->json([
             'currency' => 'USD',

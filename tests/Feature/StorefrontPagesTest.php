@@ -75,4 +75,21 @@ class StorefrontPagesTest extends TestCase
         $response->assertJsonStructure(['html', 'total']);
         $this->assertGreaterThanOrEqual(1, $response->json('total'));
     }
+
+    public function test_predictive_catalog_api_search_and_2027_vault_sections_render(): void
+    {
+        $this->seed();
+
+        $home = $this->get('/en');
+        $home->assertStatus(200)
+            ->assertSee('vk-hero-vault-card')
+            ->assertSee('vkCommandSearchModal')
+            ->assertSee('Encrypted Vault Security Center');
+
+        $product = Product::query()->where('is_active', true)->firstOrFail();
+
+        $apiSearch = $this->getJson('/api/v1/catalog?locale=en&limit=5&q=' . urlencode($product->sku));
+        $apiSearch->assertStatus(200)
+            ->assertJsonFragment(['sku' => $product->sku]);
+    }
 }

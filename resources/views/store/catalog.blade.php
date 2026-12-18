@@ -3,27 +3,34 @@
 @section('title', ($activeCategory ? $activeCategory->t('name') : __('store.catalog.title')) . ' — ' . $brandName)
 
 @section('content')
-<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
     <div>
+        <span class="vk-status-pill mb-2"><span class="vk-pulse-dot"></span>{{ __('store.vault2027.status_live') }}</span>
         <h1 class="h2 fw-bold mb-1">{{ $activeCategory ? $activeCategory->t('name') : __('store.catalog.title') }}</h1>
         <p class="vk-text-muted mb-0">{{ $activeCategory ? $activeCategory->t('description') : __('store.catalog.subtitle') }}</p>
     </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span id="vk-catalog-region-pill" class="d-none"></span>
+        <span class="badge text-bg-dark border border-secondary px-3 py-2 vk-mono">
+            {{ __('store.catalog.products_count', ['count' => $products->total()]) }}
+        </span>
+    </div>
 </div>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
+<div class="vk-category-rail mb-4">
     <a href="{{ route('store.catalog', ['locale' => $currentLocale]) }}"
-       class="btn btn-sm {{ !$activeCategory ? 'vk-btn-primary' : 'btn-outline-secondary' }}">
+       class="btn btn-sm flex-shrink-0 {{ !$activeCategory ? 'vk-btn-primary' : 'vk-btn-glass' }}">
         {{ __('store.catalog.all_categories') }}
     </a>
     @foreach($categories as $category)
         <a href="{{ route('store.category', ['locale' => $currentLocale, 'categorySlug' => $category->slug]) }}"
-           class="btn btn-sm d-inline-flex align-items-center gap-1 {{ $activeCategory && $activeCategory->id === $category->id ? 'vk-btn-primary' : 'btn-outline-secondary' }}">
+           class="btn btn-sm flex-shrink-0 d-inline-flex align-items-center gap-1 {{ $activeCategory && $activeCategory->id === $category->id ? 'vk-btn-primary' : 'vk-btn-glass' }}">
             @if($category->logo_url)
                 <img src="{{ $category->logo_url }}" alt="" class="vk-cat-pill-logo" loading="lazy">
             @endif
             <span>{{ $category->t('name') }}</span>
             @if(isset($category->products_count))
-                <span class="opacity-75">({{ $category->products_count }})</span>
+                <span class="opacity-75 vk-mono">({{ $category->products_count }})</span>
             @endif
         </a>
     @endforeach
@@ -31,7 +38,7 @@
 
 <form id="vk-catalog-filter-form"
       method="GET"
-      action="{{ $activeCategory ? route('store.category', ['locale' => $currentLocale, 'categorySlug' => $activeCategory->slug]) : route('store.catalog', ['locale' => $currentLocale]) }}"
+      action="{{ $activeCategory ? route('store.category', ['locale' => $currentLocale, 'categorySlug' => $category->slug ?? $activeCategory->slug]) : route('store.catalog', ['locale' => $currentLocale]) }}"
       class="vk-card p-3 mb-4">
     <div class="row g-2 align-items-center">
         <div class="col-md-4">
@@ -62,7 +69,7 @@
         </div>
         <div class="col-md-2 d-flex gap-2">
             <button type="submit" class="btn btn-sm vk-btn-primary w-100">{{ __('store.catalog.apply_filters') }}</button>
-            <a href="{{ route('store.catalog', ['locale' => $currentLocale]) }}" class="btn btn-sm btn-outline-secondary">{{ __('store.catalog.reset_filters') }}</a>
+            <a href="{{ route('store.catalog', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-glass">{{ __('store.catalog.reset_filters') }}</a>
         </div>
     </div>
 </form>

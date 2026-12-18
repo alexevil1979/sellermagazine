@@ -21,11 +21,11 @@ DB_FILE="${BACKUP_DIR}/db_${TIMESTAMP}.sql.gz"
 FILES_FILE="${BACKUP_DIR}/storage_${TIMESTAMP}.tar.gz"
 
 echo "[${TIMESTAMP}] Dumping MySQL database ${DB_DATABASE}..."
-mysqldump \
+MYSQL_PWD="${DB_PASSWORD}" mysqldump \
   --host="${DB_HOST:-127.0.0.1}" \
   --port="${DB_PORT:-3306}" \
   --user="${DB_USERNAME}" \
-  --password="${DB_PASSWORD}" \
+  --no-tablespaces \
   --single-transaction \
   --routines \
   --triggers \

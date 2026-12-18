@@ -34,31 +34,31 @@
 
             <div class="row g-2 g-md-3">
                 <div class="col-6 col-sm-3">
-                    <div class="vk-card p-2 p-md-3 text-center">
+                    <div class="vk-card p-2 p-md-3 text-center h-100 d-flex flex-column justify-content-center">
                         <div class="fs-5 fw-bold vk-price vk-mono" data-countup="{{ $vaultStats['total_products'] ?? 0 }}">
                             {{ number_format((int) ($vaultStats['total_products'] ?? 0)) }}
                         </div>
-                        <div class="small vk-text-muted text-truncate">{{ __('store.nav.catalog') }}</div>
+                        <div class="small vk-text-muted lh-sm">{{ __('store.nav.catalog') }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-sm-3">
-                    <div class="vk-card p-2 p-md-3 text-center">
+                    <div class="vk-card p-2 p-md-3 text-center h-100 d-flex flex-column justify-content-center">
                         <div class="fs-5 fw-bold text-light vk-mono" data-countup="{{ $vaultStats['total_categories'] ?? 0 }}">
                             {{ $vaultStats['total_categories'] ?? 0 }}
                         </div>
-                        <div class="small vk-text-muted text-truncate">{{ __('store.hero.stat_delivery') }}</div>
+                        <div class="small vk-text-muted lh-sm">{{ __('store.sections.categories_title') }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-sm-3">
-                    <div class="vk-card p-2 p-md-3 text-center">
+                    <div class="vk-card p-2 p-md-3 text-center h-100 d-flex flex-column justify-content-center">
                         <div class="fs-5 fw-bold text-info vk-mono">USD</div>
-                        <div class="small vk-text-muted text-truncate">{{ __('store.hero.stat_currency') }}</div>
+                        <div class="small vk-text-muted lh-sm">{{ __('store.hero.stat_currency') }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-sm-3">
-                    <div class="vk-card p-2 p-md-3 text-center">
+                    <div class="vk-card p-2 p-md-3 text-center h-100 d-flex flex-column justify-content-center">
                         <div class="fs-5 fw-bold text-light vk-mono">24/7</div>
-                        <div class="small vk-text-muted text-truncate">{{ __('store.hero.stat_support') }}</div>
+                        <div class="small vk-text-muted lh-sm">{{ __('store.footer.support') }}</div>
                     </div>
                 </div>
             </div>
@@ -132,9 +132,9 @@
                         @if($category->logo_url)
                             <img src="{{ $category->logo_url }}" alt="{{ $category->t('name') }}" class="vk-cat-logo" loading="lazy">
                         @else
-                            <div class="fs-2 text-info"><i class="bi {{ $category->icon ?: 'bi-box' }}"></i></div>
+                            <div class="fs-2 text-info flex-shrink-0"><i class="bi {{ $category->icon ?: 'bi-box' }}"></i></div>
                         @endif
-                        <div class="min-w-0">
+                        <div class="vk-flex-min-0">
                             <h3 class="h6 fw-bold mb-1 text-truncate">{{ $category->t('name') }}</h3>
                             <span class="badge text-bg-dark border border-secondary vk-mono">
                                 {{ __('store.catalog.products_count', ['count' => $category->products_count]) }}

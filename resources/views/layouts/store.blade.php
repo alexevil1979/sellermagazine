@@ -27,11 +27,20 @@
     @endforeach
     <link rel="alternate" hreflang="x-default" href="{{ url('/en') }}">
 
+    <meta name="theme-color" content="#050508">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+
     <meta property="og:type" content="website">
     <meta property="og:title" content="@yield('title', $brandName)">
     <meta property="og:description" content="@yield('meta_description', __('store.hero.subtitle'))">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:site_name" content="{{ $brandName }}">
+    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,45 +76,45 @@
 <div class="vk-noise-layer" aria-hidden="true"></div>
 
 <nav class="navbar navbar-expand-lg vk-navbar sticky-top py-2">
-    <div class="container">
-        <a class="navbar-brand d-inline-flex align-items-center gap-2" href="{{ route('store.home', ['locale' => $currentLocale]) }}">
+    <div class="container-xl">
+        <a class="navbar-brand d-inline-flex align-items-center gap-2 text-nowrap me-3" href="{{ route('store.home', ['locale' => $currentLocale]) }}">
             <span class="vk-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
-            <span class="vk-brand fs-4">{{ $brandName }}</span>
+            <span class="vk-brand fs-5 fs-xl-4">{{ $brandName }}</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#vkNavbar" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="vkNavbar">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('store.home', ['locale' => $currentLocale]) }}">{{ __('store.nav.home') }}</a>
+                    <a class="nav-link text-nowrap" href="{{ route('store.home', ['locale' => $currentLocale]) }}">{{ __('store.nav.home') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('store.catalog', ['locale' => $currentLocale]) }}">{{ __('store.nav.catalog') }}</a>
+                    <a class="nav-link text-nowrap" href="{{ route('store.catalog', ['locale' => $currentLocale]) }}">{{ __('store.nav.catalog') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('store.how-to-buy', ['locale' => $currentLocale]) }}">{{ __('store.nav.how_to_buy') }}</a>
+                    <a class="nav-link text-nowrap" href="{{ route('store.how-to-buy', ['locale' => $currentLocale]) }}">{{ __('store.nav.how_to_buy') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('store.order-lookup', ['locale' => $currentLocale]) }}">{{ __('store.nav.order_lookup') }}</a>
+                    <a class="nav-link text-nowrap" href="{{ route('store.order-lookup', ['locale' => $currentLocale]) }}">{{ __('store.nav.order_lookup') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('store.faq', ['locale' => $currentLocale]) }}">{{ __('store.nav.faq') }}</a>
+                    <a class="nav-link text-nowrap" href="{{ route('store.faq', ['locale' => $currentLocale]) }}">{{ __('store.nav.faq') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('store.contacts', ['locale' => $currentLocale]) }}">{{ __('store.nav.contacts') }}</a>
+                    <a class="nav-link text-nowrap" href="{{ route('store.contacts', ['locale' => $currentLocale]) }}">{{ __('store.nav.contacts') }}</a>
                 </li>
             </ul>
 
-            <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="d-flex align-items-center gap-2 flex-wrap flex-lg-nowrap">
                 <button type="button"
-                        class="vk-cmd-trigger"
+                        class="vk-cmd-trigger text-nowrap"
                         data-bs-toggle="modal"
                         data-bs-target="#vkCommandSearchModal"
                         aria-label="{{ __('store.vault2027.search_hint') }}">
                     <i class="bi bi-search text-info"></i>
-                    <span class="d-none d-xl-inline">{{ __('store.vault2027.search_hint') }}</span>
+                    <span class="d-none d-xxl-inline">{{ __('store.vault2027.search_hint') }}</span>
                     <span class="vk-kbd d-none d-md-inline">Ctrl+K</span>
                 </button>
 
@@ -119,18 +128,18 @@
                 </select>
 
                 @auth('customer')
-                    <a href="{{ route('store.account', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-glass">
+                    <a href="{{ route('store.account', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-glass text-nowrap">
                         <i class="bi bi-person-circle me-1 text-info"></i>{{ __('store.nav.account') }}
                     </a>
                     <form method="POST" action="{{ route('store.logout', ['locale' => $currentLocale]) }}" class="d-inline">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('store.nav.logout') }}</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">{{ __('store.nav.logout') }}</button>
                     </form>
                 @else
-                    <a href="{{ route('store.login', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-glass">
+                    <a href="{{ route('store.login', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-glass text-nowrap">
                         {{ __('store.nav.login') }}
                     </a>
-                    <a href="{{ route('store.register', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-primary">
+                    <a href="{{ route('store.register', ['locale' => $currentLocale]) }}" class="btn btn-sm vk-btn-primary text-nowrap">
                         {{ __('store.nav.register') }}
                     </a>
                 @endauth

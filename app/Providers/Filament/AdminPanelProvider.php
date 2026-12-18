@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Http\Middleware\AdminIpWhitelistMiddleware;
 use App\Http\Middleware\EnsureAdminTwoFactorVerified;
 use App\Services\Settings\SettingsService;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -37,6 +38,8 @@ class AdminPanelProvider extends PanelProvider
                     return config('store.brand_name', 'VaultKey Digital');
                 }
             })
+            ->favicon(asset('favicon.svg'))
+            ->defaultThemeMode(ThemeMode::Dark)
             ->login()
             ->colors([
                 'primary' => Color::Cyan,

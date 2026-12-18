@@ -84,7 +84,15 @@ class StorefrontPagesTest extends TestCase
         $home->assertStatus(200)
             ->assertSee('vk-hero-vault-card')
             ->assertSee('vkCommandSearchModal')
-            ->assertSee('Encrypted Vault Security Center');
+            ->assertSee('Encrypted Vault Security Center')
+            ->assertSee('favicon.svg', false)
+            ->assertSee('favicon.ico', false)
+            ->assertSee('site.webmanifest', false)
+            ->assertSee('og-image.png', false);
+
+        $this->get('/admin/login')
+            ->assertStatus(200)
+            ->assertSee('favicon.svg', false);
 
         $product = Product::query()->where('is_active', true)->firstOrFail();
 

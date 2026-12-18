@@ -69,23 +69,34 @@ document.addEventListener('DOMContentLoaded', () => {
     if (heroVaultCard && heroCipherText) {
         const encryptedText = heroCipherText.dataset.encrypted || heroCipherText.textContent.trim();
         const decryptedText = heroCipherText.dataset.decrypted || 'VKEY-PSN2-7X9K-VERIFIED';
+        let isHovered = false;
 
         const decryptHero = () => {
             heroVaultCard.classList.add('is-decrypted');
-            scrambleReveal(heroCipherText, decryptedText, 460);
+            scrambleReveal(heroCipherText, decryptedText, 420);
         };
         const encryptHero = () => {
             heroVaultCard.classList.remove('is-decrypted');
-            scrambleReveal(heroCipherText, encryptedText, 300);
+            scrambleReveal(heroCipherText, encryptedText, 280);
         };
 
-        heroVaultCard.addEventListener('mouseenter', decryptHero);
-        heroVaultCard.addEventListener('mouseleave', encryptHero);
-        heroVaultCard.addEventListener('click', () => {
-            if (heroVaultCard.classList.contains('is-decrypted')) {
-                encryptHero();
-            } else {
+        heroVaultCard.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse') {
+                isHovered = true;
                 decryptHero();
+            }
+        });
+        heroVaultCard.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'mouse') {
+                isHovered = false;
+                encryptHero();
+            }
+        });
+        heroVaultCard.addEventListener('click', () => {
+            if (isHovered || !heroVaultCard.classList.contains('is-decrypted')) {
+                decryptHero();
+            } else {
+                encryptHero();
             }
         });
     }
@@ -252,10 +263,42 @@ document.addEventListener('DOMContentLoaded', () => {
         const matchLabel = productRegionCheck.dataset.matchLabel || 'Best match';
         if (pRegion === 'GLOBAL' || pRegion === detectedRegion) {
             productRegionCheck.className = 'alert alert-success bg-success bg-opacity-10 border-success border-opacity-25 text-success-emphasis py-2 px-3 small mb-3';
-            productRegionCheck.textContent = `${matchLabel}: ${pRegion} (98% compatibility)`;
+            productRegionCheck.textContent = `${matchLabel}: ${pRegion} • 98%`;
             productRegionCheck.classList.remove('d-none');
         }
     }
+
+    // Broken external image fallback (product cards & product hero)
+    const initImageFallbacks = (root = document) => {
+        const replaceWithIcon = (img) => {
+            const parent = img.parentElement;
+            if (!parent) return;
+            const iconClass = img.dataset.fallbackIcon || 'bi-controller';
+            const icon = document.createElement('i');
+            icon.className = `bi ${iconClass} fs-1 text-info opacity-75`;
+            img.replaceWith(icon);
+        };
+
+        const handleFail = (img) => {
+            const fallbackLogo = (img.dataset.fallbackLogo || '').trim();
+            if (fallbackLogo && img.dataset.fallbackTried !== '1' && img.src !== fallbackLogo) {
+                img.dataset.fallbackTried = '1';
+                img.src = fallbackLogo;
+                return;
+            }
+            replaceWithIcon(img);
+        };
+
+        root.querySelectorAll('.vk-product-thumb img, .vk-product-hero-img').forEach((img) => {
+            if (img.dataset.vkFallbackBound === '1') return;
+            img.dataset.vkFallbackBound = '1';
+            img.addEventListener('error', () => handleFail(img));
+            if (img.complete && img.naturalWidth === 0) {
+                handleFail(img);
+            }
+        });
+    };
+    initImageFallbacks();
 
     // Catalog Header Quick Region Pill
     const catalogRegionPill = document.getElementById('vk-catalog-region-pill');
@@ -304,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.history.replaceState({}, '', targetUrl);
                     initSpatialCards(catalogGrid);
                     applySmartRegionBadges(catalogGrid);
+                    initImageFallbacks(catalogGrid);
                     observeReveals(catalogGrid);
                 }
             } catch (_) {
@@ -530,7 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     obs.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.08 });
+        }, { rootMargin: '0px 0px 140px 0px', threshold: 0.01 });
 
         els.forEach((el) => {
             el.classList.add('vk-reveal-pending');

@@ -4,7 +4,11 @@
             @php $thumb = $product->displayImageUrl(); @endphp
             <div class="vk-product-thumb mb-3">
                 @if($thumb)
-                    <img src="{{ $thumb }}" alt="{{ $product->t('name') }}" loading="lazy">
+                    <img src="{{ $thumb }}"
+                         alt="{{ $product->t('name') }}"
+                         loading="lazy"
+                         data-fallback-logo="{{ $product->category?->logo_url ?? '' }}"
+                         data-fallback-icon="{{ $product->category?->icon ?: 'bi-controller' }}">
                 @else
                     <i class="bi {{ $product->category?->icon ?: 'bi-controller' }} fs-1 text-info opacity-75"></i>
                 @endif

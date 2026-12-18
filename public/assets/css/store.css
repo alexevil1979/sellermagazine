@@ -30,10 +30,6 @@
     --vk-radius-md: 0.9rem;
 }
 
-@view-transition {
-    navigation: auto;
-}
-
 *,
 *::before,
 *::after {
@@ -110,12 +106,17 @@ main,
 }
 
 .vk-navbar .nav-link {
-    color: rgba(243, 246, 252, 0.78);
+    color: rgba(243, 246, 252, 0.8);
     font-weight: 500;
-    font-size: 0.92rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
     border-radius: 0.65rem;
-    padding: 0.45rem 0.75rem;
+    padding: 0.4rem 0.58rem;
     transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.vk-navbar .btn {
+    white-space: nowrap;
 }
 
 .vk-navbar .nav-link:hover,
@@ -500,10 +501,19 @@ main,
 .vk-lang-select,
 .vk-body .form-control,
 .vk-body .form-select {
-    background-color: rgba(11, 14, 24, 0.85);
+    background-color: rgba(11, 14, 24, 0.88);
     color: var(--vk-text);
     border-color: var(--vk-border-specular);
     border-radius: 0.7rem;
+}
+
+.vk-body .form-select,
+.vk-lang-select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    padding-inline-end: 2rem;
+    white-space: nowrap;
 }
 
 .vk-body .form-control:focus,
@@ -515,7 +525,13 @@ main,
 }
 
 .vk-lang-select {
-    min-width: 96px;
+    min-width: 78px;
+}
+
+.vk-flex-min-0 {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
 }
 
 /* ---------- Product Covers, Category Logos & Rails ---------- */
@@ -533,8 +549,10 @@ main,
 }
 
 .vk-product-thumb img {
-    max-width: 100%;
-    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    max-width: 150px;
+    max-height: 112px;
     object-fit: contain;
     transition: transform 0.35s var(--vk-ease-spring);
 }
@@ -566,9 +584,17 @@ main,
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 0.5rem;
-    padding-bottom: 0.5rem;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0, 240, 255, 0.35) transparent;
+    padding: 0.15rem 0 0.65rem;
+    scrollbar-width: none;
+}
+
+.vk-category-rail::-webkit-scrollbar {
+    height: 5px;
+}
+
+.vk-category-rail::-webkit-scrollbar-thumb {
+    background: rgba(0, 240, 255, 0.35);
+    border-radius: 999px;
 }
 
 .vk-product-hero-img {

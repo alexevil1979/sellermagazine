@@ -28,9 +28,13 @@
         <div class="vk-card vk-card-spatial p-4 h-100" data-tilt>
             <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4 mb-4">
                 @if($product->displayImageUrl())
-                    <img src="{{ $product->displayImageUrl() }}" alt="{{ $product->t('name') }}" class="vk-product-hero-img">
+                    <img src="{{ $product->displayImageUrl() }}"
+                         alt="{{ $product->t('name') }}"
+                         class="vk-product-hero-img"
+                         data-fallback-logo="{{ $product->category?->logo_url ?? '' }}"
+                         data-fallback-icon="{{ $product->category?->icon ?: 'bi-controller' }}">
                 @endif
-                <div>
+                <div class="vk-flex-min-0">
                     <div class="d-flex flex-wrap gap-2 mb-2">
                         <span class="badge vk-badge-region">{{ __('store.product.region') }}: {{ $product->region }}</span>
                         @if($product->denomination)
@@ -42,9 +46,8 @@
                     <h1 class="h2 fw-bold mb-2">{{ $product->t('name') }}</h1>
 
                     <div class="d-flex flex-wrap gap-2 small vk-mono text-info">
-                        <span><i class="bi bi-lock-fill me-1"></i>{{ __('store.vault2027.vault_telemetry_encrypted') }}</span>
-                        <span>•</span>
-                        <span><i class="bi bi-shield-check me-1"></i>{{ __('store.vault2027.vault_telemetry_region') }}</span>
+                        <span class="badge text-bg-dark border border-info border-opacity-25 text-info fw-normal"><i class="bi bi-lock-fill me-1"></i>{{ __('store.vault2027.vault_telemetry_encrypted') }}</span>
+                        <span class="badge text-bg-dark border border-info border-opacity-25 text-info fw-normal"><i class="bi bi-shield-check me-1"></i>{{ __('store.vault2027.vault_telemetry_region') }}</span>
                     </div>
                 </div>
             </div>

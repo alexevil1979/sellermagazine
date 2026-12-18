@@ -22,7 +22,7 @@
                 </a>
             </li>
             <li class="breadcrumb-item">
-                <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $product->category->slug, 'region' => $product->region]) }}">
+                <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $product->category->slug, 'region' => strtolower($product->region)]) }}">
                     {{ $product->region }}
                 </a>
             </li>
@@ -84,7 +84,7 @@
                     <div class="small fw-bold mb-2">{{ $product->category->t('name') }} — {{ __('store.product.region') }}:</div>
                     <div class="d-flex flex-wrap gap-1">
                         @foreach($brandRegions->take(14) as $br)
-                            <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $product->category->slug, 'region' => $br]) }}"
+                            <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $product->category->slug, 'region' => strtolower($br)]) }}"
                                class="badge text-decoration-none {{ $br === $product->region ? 'vk-btn-primary' : 'vk-badge-region' }}">
                                 {{ $br }}
                             </a>

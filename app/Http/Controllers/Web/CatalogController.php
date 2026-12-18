@@ -6,9 +6,11 @@ use App\Enums\DeliveryMode;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Seo\GuideRepository;
 use App\Services\Seo\SeoService;
 use App\Services\Settings\SettingsService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -18,6 +20,7 @@ class CatalogController extends Controller
     public function __construct(
         private readonly SeoService $seo,
         private readonly SettingsService $settings,
+        private readonly GuideRepository $guides,
     ) {
     }
 
@@ -36,7 +39,7 @@ class CatalogController extends Controller
         return $this->renderCatalog($request, $locale, $category, null);
     }
 
-    public function categoryRegion(Request $request, string $locale, string $categorySlug, string $region): View|JsonResponse
+    public function categoryRegion(Request $request, string $locale, string $categorySlug, string $region): View|JsonResponse|RedirectResponse
     {
         $category = Category::query()
             ->where('slug', $categorySlug)
@@ -52,6 +55,15 @@ class CatalogController extends Controller
             ->exists();
 
         abort_unless($hasProducts, 404);
+
+        $canonicalRegion = strtolower($normalizedRegion);
+        if ($region !== $canonicalRegion && ! $request->boolean('json') && ! $request->wantsJson()) {
+            return redirect()->route('store.category.region', [
+                'locale' => $locale,
+                'categorySlug' => $category->slug,
+                'region' => $canonicalRegion,
+            ], 301);
+        }
 
         return $this->renderCatalog($request, $locale, $category, $normalizedRegion);
     }
@@ -160,7 +172,7 @@ class CatalogController extends Controller
             $activeCategory !== null && $lockedRegion !== null => route('store.category.region', [
                 'locale' => $locale,
                 'categorySlug' => $activeCategory->slug,
-                'region' => $lockedRegion,
+                'region' => strtolower($lockedRegion),
             ]),
             $activeCategory !== null => route('store.category', [
                 'locale' => $locale,
@@ -212,6 +224,14 @@ class CatalogController extends Controller
         );
         $breadcrumbSchema = $this->seo->breadcrumbSchema($breadcrumbs);
 
+        $categoryFaqs = $activeCategory
+            ? $this->seo->categoryFaqItems($activeCategory, $lockedRegion, $locale, $minPrice, $brandName)
+            : [];
+        $faqSchema = $categoryFaqs !== [] ? $this->seo->faqSchema($categoryFaqs) : [];
+        $categoryGuides = $activeCategory
+            ? $this->guides->forCategory($activeCategory, $locale, 3)
+            : [];
+
         return view('store.catalog', [
             'categories' => $categories,
             'activeCategory' => $activeCategory,
@@ -227,6 +247,9 @@ class CatalogController extends Controller
             'breadcrumbs' => $breadcrumbs,
             'collectionSchema' => $collectionSchema,
             'breadcrumbSchema' => $breadcrumbSchema,
+            'categoryFaqs' => $categoryFaqs,
+            'faqSchema' => $faqSchema,
+            'categoryGuides' => $categoryGuides,
             'filters' => [
                 'q' => (string) $request->string('q'),
                 'region' => $selectedRegion,

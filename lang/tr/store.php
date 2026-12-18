@@ -26,6 +26,8 @@ return [
         'stat_delivery' => 'Anında Otomatik Teslimat',
         'stat_currency' => 'Şeffaf USD Fiyatlandırma',
         'stat_support' => 'Talep ve Telegram Desteği',
+        'seo_title' => 'USD ile PSN, Steam, Roblox, Apple, Netflix & eSIM Kodları Satın Al — :brand',
+        'seo_description' => 'Şeffaf USD fiyatlarıyla resmi PSN, Steam, Roblox, Valorant, Apple, Netflix ve eSIM dijital kodları satın alın. FKWallet ödemesiyle anında AES-256 kasadan teslimat.',
     ],
     'sections' => [
         'categories_title' => 'Dijital Kategoriler',
@@ -194,6 +196,7 @@ return [
         'navigation' => 'Gezinme',
         'legal' => 'Yasal Politikalar',
         'support' => 'Müşteri Desteği',
+        'popular_categories' => 'Popüler Kategoriler',
         'rights' => 'Tüm hakları saklıdır.',
     ],
     'vault2027' => [
@@ -218,5 +221,36 @@ return [
         'vault_telemetry_encrypted' => 'Kasada şifreli',
         'vault_telemetry_region' => 'Bölge doğrulandı',
         'vault_telemetry_instant' => 'Anında teslimata hazır',
+    ],
+    'about_page' => [
+        'lead' => ':brand; resmi oyun anahtarları, dijital hediye kartları ve seyahat eSIM paketlerini şeffaf USD fiyatlandırması ve anında teslimat ile sunan bağımsız uluslararası dijital dağıtım platformudur.',
+    ],
+    'security_page' => [
+        'badge' => 'ZERO-TRUST GÜVENLİK RAPORU',
+        'cards' => [
+            [
+                'title' => '01 // AES-256 ŞİFRELİ KOD KASASI',
+                'text' => 'Her dijital kod MySQL veritabanına yazılmadan önce AES-256 ile şifrelenir ve HMAC-SHA256 özetiyle mükerrer kayıtlara karşı korunur. Düz metin kodlar asla günlüklerde veya genel API yanıtlarında yer almaz.',
+            ],
+            [
+                'title' => '02 // KRİPTOGRAFİK ÖDEME DOĞRULAMA',
+                'text' => 'Ödemeler yalnızca FKWallet.io sunucudan sunucuya imza doğrulaması ve ağ geçidi IP kontrolü sonrasında onaylanır. Tarayıcı yönlendirmeleri asla sipariş durumunu değiştirmez.',
+            ],
+            [
+                'title' => '03 // PAYLAŞIMLI HESAP YOKTUR',
+                'text' => 'Yalnızca kendi kişisel hesabınızda kullanabileceğiniz resmi hediye kartları ve doğrudan bakiye yüklemeleri sunuyoruz. Hesap şifreleriniz asla talep edilmez.',
+            ],
+            [
+                'title' => '04 // PERSONEL 2FA VE DENETİM KAYDI',
+                'text' => 'CRM operasyonları zorunlu TOTP iki faktörlü doğrulama ve RBAC yetki politikalarıyla korunur; her kod görüntüleme ve durum değişikliği kalıcı denetim günlüğüne işlenir.',
+            ],
+        ],
+    ],
+    'guides_page' => [
+        'badge' => 'BİLGİ KASASI',
+        'subtitle' => 'PSN, Steam, Apple, Roblox, Valorant ve eSIM bölge kuralları ile güvenli dijital kod kullanımı hakkında pratik rehberler.',
+        'related_title' => 'İlgili Rehberler',
+        'category_guides_title' => 'Bölge ve Aktivasyon Rehberleri',
+        'min_read' => ':minutes dk',
     ],
 ];

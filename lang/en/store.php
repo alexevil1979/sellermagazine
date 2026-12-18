@@ -26,6 +26,8 @@ return [
         'stat_delivery' => 'Instant Auto-Delivery',
         'stat_currency' => 'Transparent USD Pricing',
         'stat_support' => '24/7 Ticket & Telegram Support',
+        'seo_title' => 'Buy PSN, Steam, Roblox, eSIM & Apple Gift Cards in USD — :brand',
+        'seo_description' => 'Official PSN, Steam, Roblox, Valorant, Netflix, Apple & Telegram Stars digital codes and travel eSIM in USD. Instant AES-256 vault delivery & FKWallet checkout.',
     ],
     'sections' => [
         'categories_title' => 'Digital Categories',
@@ -195,6 +197,7 @@ return [
         'navigation' => 'Navigation',
         'legal' => 'Legal & Policies',
         'support' => 'Customer Support',
+        'popular_categories' => 'Popular Categories',
         'rights' => 'All rights reserved.',
     ],
     'vault2027' => [
@@ -219,5 +222,36 @@ return [
         'vault_telemetry_encrypted' => 'Encrypted in vault',
         'vault_telemetry_region' => 'Region verified',
         'vault_telemetry_instant' => 'Instant delivery ready',
+    ],
+    'about_page' => [
+        'lead' => ':brand is an independent international digital distribution platform for official redeemable game keys, gift cards, and travel eSIM plans priced transparently in USD.',
+    ],
+    'security_page' => [
+        'badge' => 'ZERO-TRUST WHITEPAPER',
+        'cards' => [
+            [
+                'title' => '01 // AES-256 ENCRYPTED VAULT',
+                'text' => 'Every digital code is AES-256 encrypted before persistence and deduplicated via HMAC-SHA256. Plaintext keys are never exposed in logs, public APIs, or telemetry.',
+            ],
+            [
+                'title' => '02 // CRYPTOGRAPHIC PAYMENT VERIFICATION',
+                'text' => 'Payments finalize exclusively via server-to-server FKWallet.io signature verification and gateway IP checks. Client browser redirects never confirm payment.',
+            ],
+            [
+                'title' => '03 // ZERO SHARED ACCOUNTS',
+                'text' => 'We distribute official redeemable vouchers and direct top-ups exclusively for your own personal account. Account passwords are never requested.',
+            ],
+            [
+                'title' => '04 // 2FA STAFF ACCESS & AUDIT TRAIL',
+                'text' => 'Staff CRM operations require mandatory TOTP two-factor authentication and RBAC policies, with every reveal and status transition logged immutably.',
+            ],
+        ],
+    ],
+    'guides_page' => [
+        'badge' => 'KNOWLEDGE VAULT',
+        'subtitle' => 'Practical guides covering PSN, Steam, Apple, Roblox, Valorant, and eSIM region rules and safe digital code redemption.',
+        'related_title' => 'Related Guides',
+        'category_guides_title' => 'Helpful Activation & Region Guides',
+        'min_read' => ':minutes min',
     ],
 ];

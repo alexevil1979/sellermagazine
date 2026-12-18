@@ -14,6 +14,9 @@
 @if(isset($breadcrumbSchema))
 <script type="application/ld+json">@json($breadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
 @endif
+@if(!empty($faqSchema['mainEntity']))
+<script type="application/ld+json">@json($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endif
 @endpush
 
 @section('content')
@@ -53,7 +56,7 @@
         {{ __('store.catalog.all_regions') }}
     </a>
     @foreach($categoryRegions as $regLink)
-        <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $activeCategory->slug, 'region' => $regLink]) }}"
+        <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $activeCategory->slug, 'region' => strtolower($regLink)]) }}"
            class="badge text-decoration-none {{ ($lockedRegion ?? null) === $regLink ? 'vk-btn-primary' : 'vk-badge-region' }} px-2 py-1">
             {{ $regLink }}
         </a>
@@ -121,4 +124,40 @@
 <div id="vk-catalog-grid">
     @include('store.partials._catalog_grid', ['products' => $products])
 </div>
+
+@if(!empty($categoryGuides))
+    <section class="mt-5">
+        <h2 class="h4 fw-bold mb-3">{{ __('store.guides_page.category_guides_title') }}</h2>
+        <div class="row g-3">
+            @foreach($categoryGuides as $guide)
+                <div class="col-md-4">
+                    <article class="vk-card vk-card-hover p-3 h-100 d-flex flex-column">
+                        <span class="badge vk-badge-region align-self-start mb-2">{{ $guide['badge'] }}</span>
+                        <h3 class="h6 fw-bold mb-2">
+                            <a class="link-light text-decoration-none stretched-link"
+                               href="{{ route('store.guides.show', ['locale' => $currentLocale, 'slug' => $guide['slug']]) }}">
+                                {{ $guide['title'] }}
+                            </a>
+                        </h3>
+                        <p class="small vk-text-muted mb-0">{{ $guide['excerpt'] }}</p>
+                    </article>
+                </div>
+            @endforeach
+        </div>
+    </section>
+@endif
+
+@if(!empty($categoryFaqs))
+    <section class="mt-5">
+        <h2 class="h4 fw-bold mb-3">{{ __('store.sections.faq_title') }}</h2>
+        <div class="d-grid gap-2">
+            @foreach($categoryFaqs as $faq)
+                <div class="vk-security-node">
+                    <h3 class="h6 fw-bold mb-1">{{ $faq['q'] }}</h3>
+                    <p class="small vk-text-muted mb-0">{{ $faq['a'] }}</p>
+                </div>
+            @endforeach
+        </div>
+    </section>
+@endif
 @endsection

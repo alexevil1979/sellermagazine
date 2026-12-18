@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Supplier;
 use App\Services\Audit\AuditLogService;
 use App\Services\FKWallet\FKWalletOnlineProductsClient;
+use App\Services\Seo\CatalogLocalizationService;
 use App\Services\Settings\SettingsService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -20,6 +21,7 @@ class FKWalletCatalogSyncService
         private readonly FKWalletOnlineProductsClient $client,
         private readonly SettingsService $settings,
         private readonly AuditLogService $auditLogService,
+        private readonly CatalogLocalizationService $localizer,
     ) {
     }
 
@@ -156,25 +158,24 @@ class FKWalletCatalogSyncService
                 $ruName = $this->normalizeBrand($this->cleanText($this->toScalarString($item['name_ru'] ?? $enName)));
                 $denomination = $this->extractDenomination($enName, $ruName);
 
-                $enDesc = $this->cleanText($this->toScalarString($item['description_en'] ?? $item['description_ru'] ?? ''));
-                $ruDesc = $this->cleanText($this->toScalarString($item['description_ru'] ?? $enDesc));
-                if ($enDesc === '') {
-                    $enDesc = "{$enName} — official digital voucher/top-up delivered automatically via {$rootModel->t('name', 'en')}.";
-                }
-                if ($ruDesc === '') {
-                    $ruDesc = "{$ruName} — автоматическое пополнение / цифровой код через {$rootModel->t('name', 'ru')}.";
-                }
+                $rawEnDesc = $this->cleanText($this->toScalarString($item['description_en'] ?? $item['description_ru'] ?? ''));
+                $rawRuDesc = $this->cleanText($this->toScalarString($item['description_ru'] ?? $rawEnDesc));
+                $localizedProdNames = $this->localizer->localizeProductNames($enName, $ruName);
+                $catNames = is_array($rootModel->name)
+                    ? $rootModel->name
+                    : $this->localizer->localizeCategoryNames($rootModel->t('name', 'en'), $rootModel->t('name', 'ru'));
+                $localizedProdDescs = $this->localizer->buildProductDescriptions(
+                    $localizedProdNames,
+                    $catNames,
+                    $region,
+                    $rawEnDesc,
+                    $rawRuDesc
+                );
 
                 $enHelp = $this->cleanText($this->toScalarString($item['help_description_en'] ?? $item['help_description_ru'] ?? ''));
                 $ruHelp = $this->cleanText($this->toScalarString($item['help_description_ru'] ?? $enHelp));
 
-                $regionRestrictions = null;
-                if ($region !== 'Global') {
-                    $regionRestrictions = $this->sixLocaleMap(
-                        "Valid only for {$region} region accounts. Verify your account country before ordering.",
-                        "Код/пополнение действительно только для аккаунтов региона {$region}. Проверьте страну аккаунта перед покупкой."
-                    );
-                }
+                $regionRestrictions = $this->localizer->buildRegionRestrictions($region);
 
                 $existing = Product::query()
                     ->withTrashed()
@@ -210,8 +211,8 @@ class FKWalletCatalogSyncService
                     'external_category_id' => (string) $leafId,
                     'sku' => 'FKW-' . $externalId,
                     'slug' => $existing?->slug ?: $this->buildProductSlug($enName, $externalId),
-                    'name' => $this->sixLocaleMap($enName, $ruName),
-                    'description' => $this->sixLocaleMap($enDesc, $ruDesc),
+                    'name' => $localizedProdNames,
+                    'description' => $localizedProdDescs,
                     'activation_instructions' => ($enHelp !== '' || $ruHelp !== '')
                         ? $this->sixLocaleMap($enHelp ?: $ruHelp, $ruHelp ?: $enHelp)
                         : null,
@@ -351,15 +352,10 @@ class FKWalletCatalogSyncService
         $externalId = $this->toScalarString($cat['id']);
         $enName = $this->normalizeBrand($this->cleanText($this->toScalarString($cat['name_en'] ?? $cat['name_ru'] ?? "Category {$externalId}")));
         $ruName = $this->normalizeBrand($this->cleanText($this->toScalarString($cat['name_ru'] ?? $enName)));
-        $enDesc = $this->cleanText($this->toScalarString($cat['description_en'] ?? $cat['description_ru'] ?? ''));
-        $ruDesc = $this->cleanText($this->toScalarString($cat['description_ru'] ?? $enDesc));
-
-        if ($enDesc === '') {
-            $enDesc = "Digital vouchers & instant top-ups for {$enName}.";
-        }
-        if ($ruDesc === '') {
-            $ruDesc = "Цифровые ваучеры и мгновенное пополнение для {$ruName}.";
-        }
+        $rawEnDesc = $this->cleanText($this->toScalarString($cat['description_en'] ?? $cat['description_ru'] ?? ''));
+        $rawRuDesc = $this->cleanText($this->toScalarString($cat['description_ru'] ?? $rawEnDesc));
+        $localizedCatNames = $this->localizer->localizeCategoryNames($enName, $ruName);
+        $localizedCatDescs = $this->localizer->buildCategoryDescriptions($localizedCatNames, $rawEnDesc, $rawRuDesc);
 
         $existing = Category::query()
             ->where('external_provider', self::PROVIDER)
@@ -376,8 +372,8 @@ class FKWalletCatalogSyncService
             'external_provider' => self::PROVIDER,
             'external_id' => $externalId,
             'slug' => $slug,
-            'name' => $this->sixLocaleMap($enName, $ruName),
-            'description' => $this->sixLocaleMap($enDesc, $ruDesc),
+            'name' => $localizedCatNames,
+            'description' => $localizedCatDescs,
             'icon' => $this->guessBootstrapIcon($enName, $slugBase),
             'logo_url' => is_string($cat['logo'] ?? null) && $cat['logo'] !== '' ? Str::limit($cat['logo'], 500, '') : null,
             'sort_order' => (int) ($cat['sort'] ?? 100),
@@ -599,7 +595,7 @@ class FKWalletCatalogSyncService
 
     private function flushStorefrontCaches(): void
     {
-        foreach (['seo:sitemap:full', 'seo:sitemap:index', 'seo:sitemap:static', 'seo:sitemap:categories', 'seo:sitemap:guides', 'store:home:data'] as $key) {
+        foreach (['seo:sitemap:full', 'seo:sitemap:index', 'seo:sitemap:static', 'seo:sitemap:categories', 'seo:sitemap:guides', 'store:home:data', 'store:footer:popular_categories:v1'] as $key) {
             Cache::forget($key);
         }
         $locales = array_keys(config('store.locales', ['en' => []]));

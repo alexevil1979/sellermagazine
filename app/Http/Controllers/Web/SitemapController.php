@@ -223,7 +223,7 @@ class SitemapController extends Controller
                     'loc' => route('store.category.region', [
                         'locale' => $locale,
                         'categorySlug' => $cat->slug,
-                        'region' => $pair->region,
+                        'region' => strtolower((string) $pair->region),
                     ]),
                     'lastmod' => $pair->last_updated
                         ? \Illuminate\Support\Carbon::parse($pair->last_updated)->toAtomString()

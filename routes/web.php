@@ -40,11 +40,11 @@ Route::withoutMiddleware($statelessMiddlewares)->group(function () {
 Route::get('/', function (Request $request) {
     $supported = array_keys(config('store.locales', ['en' => []]));
     $sessionLocale = $request->session()->get('locale');
-    $target = is_string($sessionLocale) && in_array($sessionLocale, $supported, true)
-        ? $sessionLocale
-        : config('store.default_locale', 'en');
+    if (is_string($sessionLocale) && in_array($sessionLocale, $supported, true)) {
+        return redirect()->route('store.home', ['locale' => $sessionLocale], 302);
+    }
 
-    return redirect()->route('store.home', ['locale' => $target]);
+    return redirect()->route('store.home', ['locale' => config('store.default_locale', 'en')], 301);
 })->name('root.redirect');
 
 Route::prefix('{locale}')

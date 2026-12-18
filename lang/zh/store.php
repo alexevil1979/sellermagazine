@@ -26,6 +26,8 @@ return [
         'stat_delivery' => '自动即时发货',
         'stat_currency' => '美元明码标价',
         'stat_support' => '工单与 Telegram 支持',
+        'seo_title' => '购买 PSN、Steam、Roblox、Apple、Netflix 与 eSIM 礼品卡 (USD) — :brand',
+        'seo_description' => '使用美元透明购买官方 PSN、Steam、Roblox、Valorant、Apple、Netflix 与旅游 eSIM 数字兑换码。AES-256 加密金库即时自动发货，支持 FKWallet 安全结算。',
     ],
     'sections' => [
         'categories_title' => '数字商品分类',
@@ -194,6 +196,7 @@ return [
         'navigation' => '网站导航',
         'legal' => '法律条款',
         'support' => '客户支持',
+        'popular_categories' => '热门分类',
         'rights' => '保留所有权利。',
     ],
     'vault2027' => [
@@ -218,5 +221,36 @@ return [
         'vault_telemetry_encrypted' => '金库已加密',
         'vault_telemetry_region' => '区域已校验',
         'vault_telemetry_instant' => '可即时交付',
+    ],
+    'about_page' => [
+        'lead' => ':brand 是一个独立的国际数字商品分发平台，以透明的美元 (USD) 定价提供官方游戏密钥、储值礼品卡与全球旅游 eSIM 套餐，支持即时交付。',
+    ],
+    'security_page' => [
+        'badge' => 'ZERO-TRUST 安全白皮书',
+        'cards' => [
+            [
+                'title' => '01 // AES-256 加密密钥金库',
+                'text' => '每个数字激活码在写入数据库前均经过 AES-256 加密，并通过 HMAC-SHA256 防重校验。明文密钥绝不出现在日志、公开 API 或遥测数据中。',
+            ],
+            [
+                'title' => '02 // 服务端签名支付校验',
+                'text' => '所有订单仅在通过 FKWallet.io 服务器端 Webhook 密码学签名与网关 IP 白名单校验后才确认付款，浏览器跳转不会修改订单状态。',
+            ],
+            [
+                'title' => '03 // 绝不涉及共享账号',
+                'text' => '我们仅销售官方一次性兑换码与个人账号直充服务，绝不索取或使用您的账号密码与共享账号。',
+            ],
+            [
+                'title' => '04 // 员工 2FA 与不可篡改审计日志',
+                'text' => 'CRM 后台操作强制启用 TOTP 双因素认证与 RBAC 权限隔离，每一次密钥查看与订单状态变更均有完整的审计记录。',
+            ],
+        ],
+    ],
+    'guides_page' => [
+        'badge' => '数字指南库',
+        'subtitle' => '涵盖 PSN、Steam、Apple、Roblox、Valorant 与 eSIM 区域规则及数字激活码安全兑换的实用指南。',
+        'related_title' => '相关指南',
+        'category_guides_title' => '区域与兑换实用指南',
+        'min_read' => ':minutes 分钟',
     ],
 ];

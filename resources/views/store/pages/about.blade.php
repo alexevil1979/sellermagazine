@@ -19,9 +19,7 @@
     <span class="vk-status-pill mb-3"><span class="vk-pulse-dot"></span>{{ __('store.vault2027.status_live') }}</span>
     <h1 class="h2 fw-bold mb-3">{{ $brandName }} — {{ __('store.nav.about') }}</h1>
     <p class="lead vk-text-muted mb-4">
-        {{ $currentLocale === 'ru'
-            ? $brandName . ' — независимая международная платформа цифровой дистрибуции игровых ключей, карт пополнения и туристических eSIM с прозрачными ценами в USD и мгновенной выдачей.'
-            : $brandName . ' is an independent international digital distribution platform for official redeemable game keys, gift cards, and travel eSIM plans priced transparently in USD.' }}
+        {{ __('store.about_page.lead', ['brand' => $brandName]) }}
     </p>
 
     <div class="row g-3 mb-4">

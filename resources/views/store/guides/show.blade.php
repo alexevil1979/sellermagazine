@@ -23,7 +23,7 @@
 <article class="vk-card p-4 p-lg-5 mb-5">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <span class="badge vk-badge-region">{{ $guide['badge'] }}</span>
-        <span class="small vk-text-muted vk-mono">{{ $guide['updated_at'] }} • {{ $guide['read_minutes'] }} min</span>
+        <span class="small vk-text-muted vk-mono">{{ $guide['updated_at'] }} • {{ __('store.guides_page.min_read', ['minutes' => $guide['read_minutes']]) }}</span>
     </div>
 
     <h1 class="h2 fw-bold mb-3">{{ $guide['title'] }}</h1>
@@ -61,11 +61,36 @@
 </article>
 
 @if($recommendedProducts->isNotEmpty())
-    <section>
+    <section class="mb-5">
         <h2 class="h4 fw-bold mb-3">{{ __('store.sections.featured_title') }}</h2>
         <div class="row g-3">
             @foreach($recommendedProducts as $product)
                 @include('store.partials._product_card', ['product' => $product])
+            @endforeach
+        </div>
+    </section>
+@endif
+
+@if(!empty($relatedGuides))
+    <section>
+        <h2 class="h4 fw-bold mb-3">{{ __('store.guides_page.related_title') }}</h2>
+        <div class="row g-3">
+            @foreach($relatedGuides as $rel)
+                <div class="col-md-4">
+                    <article class="vk-card vk-card-hover p-3 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge vk-badge-region">{{ $rel['badge'] }}</span>
+                            <span class="small vk-text-muted vk-mono">{{ __('store.guides_page.min_read', ['minutes' => $rel['read_minutes']]) }}</span>
+                        </div>
+                        <h3 class="h6 fw-bold mb-2">
+                            <a class="link-light text-decoration-none stretched-link"
+                               href="{{ route('store.guides.show', ['locale' => $currentLocale, 'slug' => $rel['slug']]) }}">
+                                {{ $rel['title'] }}
+                            </a>
+                        </h3>
+                        <p class="small vk-text-muted mb-0">{{ $rel['excerpt'] }}</p>
+                    </article>
+                </div>
             @endforeach
         </div>
     </section>

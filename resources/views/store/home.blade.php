@@ -1,6 +1,7 @@
 @extends('layouts.store')
 
-@section('title', $brandName . ' — ' . __('store.hero.title'))
+@section('title', __('store.hero.seo_title', ['brand' => $brandName]))
+@section('meta_description', __('store.hero.seo_description'))
 
 @push('schema')
 @if(isset($websiteSchema))

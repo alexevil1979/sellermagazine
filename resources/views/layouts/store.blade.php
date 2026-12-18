@@ -174,6 +174,17 @@
 
 <footer class="vk-footer py-5 mt-5">
     <div class="container">
+        @php
+            $footerCategoriesQuery = fn () => \App\Models\Category::query()
+                ->active()
+                ->whereHas('products', fn ($q) => $q->where('is_active', true))
+                ->orderBy('sort_order')
+                ->limit(8)
+                ->get();
+            $footerPopularCategories = app()->runningUnitTests()
+                ? $footerCategoriesQuery()
+                : \Illuminate\Support\Facades\Cache::remember('store:footer:popular_categories:v1', 600, $footerCategoriesQuery);
+        @endphp
         <div class="row g-4">
             <div class="col-lg-5">
                 <div class="d-inline-flex align-items-center gap-2 mb-2">
@@ -218,6 +229,19 @@
                 </ul>
             </div>
         </div>
+        @if($footerPopularCategories->isNotEmpty())
+            <div class="pt-4 mt-4 border-top border-secondary border-opacity-25">
+                <div class="small text-uppercase fw-bold vk-mono text-info mb-2">{{ __('store.footer.popular_categories') }}</div>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach($footerPopularCategories as $fCat)
+                        <a href="{{ route('store.category', ['locale' => $currentLocale, 'categorySlug' => $fCat->slug]) }}"
+                           class="badge vk-badge-region text-decoration-none px-2 py-1">
+                            {{ $fCat->t('name') }}
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
         <hr class="border-secondary border-opacity-25 my-4">
         <div class="small vk-text-muted d-flex justify-content-between flex-wrap gap-2">
             <span>&copy; {{ date('Y') }} {{ $brandName }}. {{ __('store.footer.rights') }}</span>

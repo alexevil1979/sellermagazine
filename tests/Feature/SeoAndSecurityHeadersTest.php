@@ -95,6 +95,7 @@ class SeoAndSecurityHeadersTest extends TestCase
             ->assertSee('"@type":"Organization"', false)
             ->assertSee('"@type":"BreadcrumbList"', false)
             ->assertSee('"@type":"Product"', false)
+            ->assertSee('"@type":"OfferShippingDetails"', false)
             ->assertSee('Купить ', false);
     }
 
@@ -131,11 +132,19 @@ class SeoAndSecurityHeadersTest extends TestCase
         $this->seed();
 
         $product = Product::query()->with('category')->where('is_active', true)->firstOrFail();
+        $lowerRegion = strtolower((string) $product->region);
 
-        $this->get("/en/catalog/{$product->category->slug}/{$product->region}")
+        if ($product->region !== $lowerRegion) {
+            $this->get("/en/catalog/{$product->category->slug}/{$product->region}")
+                ->assertStatus(301)
+                ->assertRedirect("/en/catalog/{$product->category->slug}/{$lowerRegion}");
+        }
+
+        $this->get("/en/catalog/{$product->category->slug}/{$lowerRegion}")
             ->assertStatus(200)
             ->assertSee('"@type":"AggregateOffer"', false)
-            ->assertSee('"@type":"BreadcrumbList"', false);
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"@type":"FAQPage"', false);
 
         $this->get('/en/catalog?sort=price_asc')
             ->assertStatus(200)
@@ -149,5 +158,57 @@ class SeoAndSecurityHeadersTest extends TestCase
             ->assertStatus(200)
             ->assertSee('"@type":"Article"', false)
             ->assertSee('"@type":"FAQPage"', false);
+    }
+
+    public function test_all_six_locales_native_seo_guides_pages_and_catalog_backfill(): void
+    {
+        $this->seed();
+
+        $this->get('/')
+            ->assertStatus(301)
+            ->assertRedirect('/en');
+
+        $this->artisan('seo:localize-catalog')->assertExitCode(0);
+
+        $localizedProduct = Product::query()->where('is_active', true)->firstOrFail();
+        $this->assertNotSame(
+            $localizedProduct->t('description', 'en'),
+            $localizedProduct->t('description', 'zh')
+        );
+        $this->assertNotSame(
+            $localizedProduct->t('description', 'en'),
+            $localizedProduct->t('description', 'tr')
+        );
+        $this->assertNotSame(
+            $localizedProduct->t('description', 'en'),
+            $localizedProduct->t('description', 'fa')
+        );
+        $this->assertNotSame(
+            $localizedProduct->t('description', 'en'),
+            $localizedProduct->t('description', 'ar')
+        );
+
+        $localeAssertions = [
+            'en' => ['guideTitle' => '30 Seconds', 'aboutNeedle' => 'independent international digital distribution'],
+            'ru' => ['guideTitle' => 'Как проверить регион', 'aboutNeedle' => 'независимая международная платформа'],
+            'zh' => ['guideTitle' => 'PlayStation (PSN) 账号所属地区', 'aboutNeedle' => '独立的国际数字商品分发平台'],
+            'tr' => ['guideTitle' => '30 Saniyede Kontrol Etme', 'aboutNeedle' => 'bağımsız uluslararası dijital dağıtım'],
+            'fa' => ['guideTitle' => 'نحوه بررسی ریجن اکانت', 'aboutNeedle' => 'پلتفرم مستقل بین‌المللی'],
+            'ar' => ['guideTitle' => 'كيفية التحقق من منطقة حساب', 'aboutNeedle' => 'منصة دولية مستقلة'],
+        ];
+
+        foreach ($localeAssertions as $locale => $expected) {
+            $this->get("/{$locale}")->assertStatus(200);
+            $this->get("/{$locale}/about")->assertStatus(200)->assertSee($expected['aboutNeedle']);
+            $this->get("/{$locale}/security")->assertStatus(200)->assertSee('AES-256');
+            $this->get("/{$locale}/guides")->assertStatus(200)->assertSee($expected['guideTitle']);
+            $this->get("/{$locale}/guides/how-to-check-psn-account-region")
+                ->assertStatus(200)
+                ->assertSee($expected['guideTitle']);
+        }
+
+        $catsXml = $this->get('/sitemaps/categories.xml')->assertStatus(200)->getContent();
+        $this->assertStringContainsString('/' . $localizedProduct->category->slug . '/' . strtolower((string) $localizedProduct->region), $catsXml);
+        $this->assertStringNotContainsString('/' . $localizedProduct->category->slug . '/' . strtoupper((string) $localizedProduct->region), $catsXml);
     }
 }

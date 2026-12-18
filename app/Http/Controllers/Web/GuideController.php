@@ -73,6 +73,7 @@ class GuideController extends Controller
             'guide' => $guide,
             'matchedCategory' => $matchedCategory,
             'recommendedProducts' => $recommendedProducts,
+            'relatedGuides' => $this->guides->related($slug, $locale, 3),
             'articleSchema' => $this->seo->articleSchema($guide, $locale, $brandName, $url),
             'faqSchema' => $this->seo->faqSchema($guide['faqs'] ?? []),
             'breadcrumbSchema' => $this->seo->breadcrumbSchema([

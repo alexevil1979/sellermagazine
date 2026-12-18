@@ -75,7 +75,7 @@ class ProductController extends Controller
                 'url' => route('store.category.region', [
                     'locale' => $locale,
                     'categorySlug' => $product->category->slug,
-                    'region' => $product->region,
+                    'region' => strtolower($product->region),
                 ]),
             ];
         }

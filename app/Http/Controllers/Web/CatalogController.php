@@ -10,6 +10,7 @@ use App\Services\Seo\SeoService;
 use App\Services\Settings\SettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
@@ -113,7 +114,11 @@ class CatalogController extends Controller
             });
         }
 
-        $priceStats = (clone $query)->selectRaw('MIN(price_usd) as min_p, MAX(price_usd) as max_p, COUNT(*) as total_p')->first();
+        $priceStats = (clone $query)
+            ->setEagerLoads([])
+            ->select(DB::raw('MIN(price_usd) as min_p, MAX(price_usd) as max_p, COUNT(*) as total_p'))
+            ->toBase()
+            ->first();
         $minPrice = (float) ($priceStats->min_p ?? 1.00);
         $maxPrice = (float) ($priceStats->max_p ?? $minPrice);
         $totalCount = (int) ($priceStats->total_p ?? 0);

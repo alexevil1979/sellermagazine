@@ -19,16 +19,17 @@ class LaunchReadinessTest extends TestCase
     public function test_moderation_ready_legal_pages_render_structured_sections_and_contacts(): void
     {
         $this->seed();
+        $expectedEmail = (string) config('store.support_email');
 
         $this->get('/en/terms-of-sale')
             ->assertStatus(200)
             ->assertSee('1. Independent Reseller Status & USD Pricing')
-            ->assertSee('support@vaultkey.store');
+            ->assertSee($expectedEmail);
 
         $this->get('/ru/refund-policy')
             ->assertStatus(200)
             ->assertSee('1. Основания для возврата')
-            ->assertSee('support@vaultkey.store');
+            ->assertSee($expectedEmail);
 
         $this->get('/en/privacy-policy')
             ->assertStatus(200)

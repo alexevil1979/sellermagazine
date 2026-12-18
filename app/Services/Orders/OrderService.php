@@ -69,7 +69,7 @@ class OrderService
                     if ($available < $quantity) {
                         throw new OutOfStockException("Insufficient stock for [{$product->sku}]: requested {$quantity}, available {$available}.");
                     }
-                } elseif (! $product->manual_in_stock) {
+                } elseif ($product->delivery_mode === DeliveryMode::Manual && ! $product->manual_in_stock) {
                     throw new OutOfStockException("Manual product [{$product->sku}] is currently out of stock.");
                 }
 
@@ -86,6 +86,9 @@ class OrderService
                     'quantity' => $quantity,
                     'unit_price' => $unitPrice,
                     'line_total' => $lineTotal,
+                    'customer_fields' => ! empty($line['customer_fields']) && is_array($line['customer_fields'])
+                        ? $line['customer_fields']
+                        : null,
                 ];
             }
 
@@ -127,6 +130,7 @@ class OrderService
                     'total_price_usd' => $row['line_total'],
                     'delivery_mode' => $product->delivery_mode->value,
                     'delivered_quantity' => 0,
+                    'customer_fields' => $row['customer_fields'],
                 ]);
             }
 

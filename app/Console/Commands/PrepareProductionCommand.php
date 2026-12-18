@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\DeliveryMode;
 use App\Enums\InventoryStatus;
 use App\Models\Category;
 use App\Models\Customer;
@@ -76,6 +77,11 @@ class PrepareProductionCommand extends Command
 
         $activeCategories = Category::query()->active()->count();
         $realProducts = Product::query()->where('is_demo', false)->where('is_active', true)->count();
+        $realApiProducts = Product::query()
+            ->where('is_demo', false)
+            ->where('is_active', true)
+            ->where('delivery_mode', DeliveryMode::FkWalletApi->value)
+            ->count();
         $realCodes = DigitalInventory::query()
             ->where('is_demo', false)
             ->where('status', InventoryStatus::Available->value)
@@ -94,7 +100,7 @@ class PrepareProductionCommand extends Command
                 ['Support Contacts', "{$supportEmail} / {$supportTelegram}", 'CONFIGURED'],
                 ['Active Categories', (string) $activeCategories, $activeCategories >= 5 ? 'OK' : 'WARN'],
                 ['Real Active Products', (string) $realProducts, $realProducts > 0 ? 'OK' : 'ADD BEFORE MODERATION'],
-                ['Real Available Codes', (string) $realCodes, $realCodes > 0 ? 'OK' : 'IMPORT REAL CODES'],
+                ['Real API / Code Stock', "{$realApiProducts} API / {$realCodes} codes", ($realApiProducts > 0 || $realCodes > 0) ? 'OK' : 'IMPORT CODES OR SYNC API'],
                 ['Demo Products / Codes', "{$demoProductsRemaining} / {$demoCodesRemaining}", $demoProductsRemaining === 0 ? 'CLEAN' : 'DEMO PRESENT (run --purge-demo)'],
             ]
         );

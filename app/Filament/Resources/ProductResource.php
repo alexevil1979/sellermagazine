@@ -79,6 +79,10 @@ class ProductResource extends Resource
                     Forms\Components\TextInput::make('cost_usd')
                         ->numeric()
                         ->prefix('$'),
+                    Forms\Components\TextInput::make('markup_percent_override')
+                        ->label('Markup Override (%)')
+                        ->numeric()
+                        ->suffix('%'),
                     Forms\Components\Select::make('delivery_mode')
                         ->options(collect(DeliveryMode::cases())->mapWithKeys(fn ($m) => [$m->value => $m->label()]))
                         ->default(DeliveryMode::Auto->value)
@@ -87,6 +91,10 @@ class ProductResource extends Resource
                         ->image()
                         ->directory('products')
                         ->disk('public'),
+                    Forms\Components\TextInput::make('image_url')
+                        ->label('External Image URL (CDN)')
+                        ->url()
+                        ->maxLength(500),
                     Forms\Components\Toggle::make('manual_in_stock')
                         ->label('Manual Stock Available (Mode B only)'),
                     Forms\Components\Toggle::make('is_featured')->default(false),
@@ -104,8 +112,9 @@ class ProductResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('image_url')->label('Img')->height(36),
                 Tables\Columns\TextColumn::make('sku')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('name.en')->label('Title')->searchable(),
+                Tables\Columns\TextColumn::make('name.en')->label('Title')->searchable()->limit(40),
                 Tables\Columns\TextColumn::make('category.slug')->label('Category')->badge(),
                 Tables\Columns\TextColumn::make('region')->badge(),
                 Tables\Columns\TextColumn::make('price_usd')->money('USD')->sortable(),
@@ -122,6 +131,9 @@ class ProductResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('category_id')->relationship('category', 'slug'),
+                Tables\Filters\SelectFilter::make('external_provider')
+                    ->label('Source')
+                    ->options(['fkwallet' => 'FKWallet API']),
                 Tables\Filters\TernaryFilter::make('is_demo'),
                 Tables\Filters\TernaryFilter::make('is_active'),
             ])

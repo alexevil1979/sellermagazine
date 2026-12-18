@@ -45,13 +45,62 @@
             <div class="mb-3">
                 <label class="form-label">{{ __('store.checkout.quantity') }}</label>
                 @php
-                    $maxQty = $product->delivery_mode === \App\Enums\DeliveryMode::Auto
-                        ? max(1, min(20, $product->availableStockCount()))
-                        : 20;
+                    $hasDynamicFields = is_array($product->required_fields) && count($product->required_fields) > 0;
+                    $maxQty = match ($product->delivery_mode) {
+                        \App\Enums\DeliveryMode::Auto => max(1, min(20, $product->availableStockCount())),
+                        \App\Enums\DeliveryMode::FkWalletApi => $hasDynamicFields ? 1 : 10,
+                        default => 20,
+                    };
                 @endphp
                 <input type="number" name="quantity" class="form-control" min="1" max="{{ $maxQty }}"
                        value="{{ old('quantity', 1) }}" required>
             </div>
+
+            @if(is_array($product->required_fields) && count($product->required_fields) > 0)
+                <div class="vk-card p-3 mb-3 border-info border-opacity-25">
+                    <div class="small fw-bold text-info mb-2">
+                        <i class="bi bi-sliders me-1"></i>{{ __('store.checkout.product_fields_title') }}
+                    </div>
+                    @foreach($product->required_fields as $field)
+                        @php
+                            $fieldKey = (string) ($field['key'] ?? '');
+                            $fieldLabel = (string) ($field['label'] ?? $field['placeholder'] ?? $fieldKey);
+                            $fieldPlaceholder = (string) ($field['placeholder'] ?? '');
+                            $fieldInfo = (string) ($field['info'] ?? '');
+                            $fieldRequired = ! empty($field['required']);
+                            $fieldValues = is_array($field['values'] ?? null) ? $field['values'] : [];
+                        @endphp
+                        @continue($fieldKey === '')
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">
+                                {{ $fieldLabel }}@if($fieldRequired) <span class="text-danger">*</span>@endif
+                            </label>
+                            @if($fieldValues !== [])
+                                <select name="customer_fields[{{ $fieldKey }}]" class="form-select form-select-sm" @required($fieldRequired)>
+                                    <option value="">--</option>
+                                    @foreach($fieldValues as $opt)
+                                        @php
+                                            $optVal = is_array($opt) ? (string) ($opt['value'] ?? $opt['id'] ?? $opt['key'] ?? '') : (string) $opt;
+                                            $optLabel = is_array($opt) ? (string) ($opt['label'] ?? $opt['name'] ?? $optVal) : $optVal;
+                                        @endphp
+                                        <option value="{{ $optVal }}" @selected(old("customer_fields.{$fieldKey}") === $optVal)>{{ $optLabel }}</option>
+                                    @endforeach
+                                </select>
+                            @else
+                                <input type="text"
+                                       name="customer_fields[{{ $fieldKey }}]"
+                                       class="form-control form-control-sm"
+                                       placeholder="{{ $fieldPlaceholder }}"
+                                       value="{{ old("customer_fields.{$fieldKey}") }}"
+                                       @required($fieldRequired)>
+                            @endif
+                            @if($fieldInfo !== '')
+                                <div class="form-text vk-text-muted small">{{ $fieldInfo }}</div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
 
             <div class="mb-3">
                 <label class="form-label">{{ __('store.checkout.notes') }}</label>
@@ -72,8 +121,15 @@
     <div class="col-lg-5">
         <div class="vk-card p-4">
             <h2 class="h5 fw-bold mb-3">{{ __('store.checkout.summary') }}</h2>
-            <div class="fw-semibold mb-1">{{ $product->t('name') }}</div>
-            <div class="small vk-text-muted mb-3">{{ $product->region }} • {{ $product->sku }}</div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                @if($product->displayImageUrl())
+                    <img src="{{ $product->displayImageUrl() }}" alt="{{ $product->t('name') }}" class="vk-cat-logo">
+                @endif
+                <div>
+                    <div class="fw-semibold mb-1">{{ $product->t('name') }}</div>
+                    <div class="small vk-text-muted">{{ $product->region }} • {{ $product->sku }}</div>
+                </div>
+            </div>
             <hr class="border-secondary">
             <div class="d-flex justify-content-between mb-2">
                 <span class="vk-text-muted">{{ __('store.checkout.unit_price') }}</span>

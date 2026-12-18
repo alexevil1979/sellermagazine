@@ -5,16 +5,19 @@ namespace App\Services\Delivery;
 use App\Enums\DeliveryMode;
 use App\Enums\InventoryStatus;
 use App\Enums\OrderStatus;
+use App\Exceptions\DuplicateDigitalCodeException;
 use App\Models\DigitalInventory;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\Services\Audit\AuditLogService;
+use App\Services\FKWallet\FKWalletOnlineProductsClient;
 use App\Services\Inventory\DigitalInventoryService;
 use App\Services\Notifications\NotificationService;
 use App\Services\Orders\OrderService;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use Throwable;
 
 class DigitalDeliveryService
 {
@@ -23,6 +26,7 @@ class DigitalDeliveryService
         private readonly DigitalInventoryService $inventoryService,
         private readonly NotificationService $notifications,
         private readonly AuditLogService $auditLogService,
+        private readonly FKWalletOnlineProductsClient $fkWalletClient,
     ) {
     }
 
@@ -55,15 +59,22 @@ class DigitalDeliveryService
                     return [
                         'needs_manual' => true,
                         'reason' => "Manual delivery required for [{$item->sku_snapshot}]",
+                        'api_item_ids' => [],
                     ];
                 }
             }
 
             $assignments = [];
+            $apiItemIds = [];
 
             foreach ($lockedOrder->items as $item) {
                 $remaining = max(0, $item->quantity - $item->delivered_quantity);
                 if ($remaining === 0) {
+                    continue;
+                }
+
+                if ($item->delivery_mode === DeliveryMode::FkWalletApi) {
+                    $apiItemIds[] = $item->id;
                     continue;
                 }
 
@@ -79,6 +90,7 @@ class DigitalDeliveryService
                     return [
                         'needs_manual' => true,
                         'reason' => "Insufficient stock during auto-delivery for [{$item->sku_snapshot}] (needed {$remaining}, found {$codes->count()})",
+                        'api_item_ids' => [],
                     ];
                 }
 
@@ -125,6 +137,7 @@ class DigitalDeliveryService
             return [
                 'needs_manual' => false,
                 'reason' => null,
+                'api_item_ids' => $apiItemIds,
             ];
         });
 
@@ -141,6 +154,108 @@ class DigitalDeliveryService
             return $manualOrder;
         }
 
+        foreach ($outcome['api_item_ids'] as $itemId) {
+            $item = OrderItem::query()->with('product')->find($itemId);
+            if (! $item || ! $item->product || ! $item->product->external_id) {
+                $manualOrder = $this->orderService->transitionStatus(
+                    order: $order,
+                    toStatus: OrderStatus::ManualReview,
+                    comment: "Missing external product mapping for item #{$itemId}",
+                    actorType: 'system',
+                );
+                $this->notifications->notifyManualDeliveryRequired($manualOrder);
+
+                return $manualOrder;
+            }
+
+            for ($unit = $item->delivered_quantity; $unit < $item->quantity; $unit++) {
+                $idempotenceKey = "ord-{$order->order_number}-item-{$item->id}-u{$unit}";
+
+                try {
+                    $response = $this->fkWalletClient->createOrder(
+                        onlineProductId: (int) $item->product->external_id,
+                        currencyId: (int) config('fkwallet.fkwallet.currency_id', 2),
+                        amount: $item->product->external_price_raw !== null ? (float) $item->product->external_price_raw : null,
+                        fields: is_array($item->customer_fields) ? $item->customer_fields : [],
+                        idempotenceKey: $idempotenceKey,
+                    );
+                } catch (Throwable $e) {
+                    $this->auditLogService->log(
+                        action: 'digital_delivery.fkwallet_api_failed',
+                        auditable: $order,
+                        newValues: [
+                            'order_number' => $order->order_number,
+                            'order_item_id' => $item->id,
+                            'error' => $e->getMessage(),
+                        ],
+                        actorType: 'system',
+                    );
+
+                    $manualOrder = $this->orderService->transitionStatus(
+                        order: $order,
+                        toStatus: OrderStatus::ManualReview,
+                        comment: 'FKWallet API fulfillment error: ' . $e->getMessage(),
+                        actorType: 'system',
+                    );
+                    $this->notifications->notifyManualDeliveryRequired($manualOrder);
+
+                    return $manualOrder;
+                }
+
+                $data = is_array($response['data'] ?? null) ? $response['data'] : $response;
+                $externalOrderId = isset($data['order_id'])
+                    ? (string) $data['order_id']
+                    : (isset($data['id']) ? (string) $data['id'] : null);
+                $externalStatus = (string) ($data['status'] ?? 'completed');
+                $voucherCode = $this->extractApiVoucherCode($data);
+
+                DB::transaction(function () use ($order, $item, $voucherCode, $externalOrderId, $externalStatus): void {
+                    /** @var OrderItem $lockedItem */
+                    $lockedItem = OrderItem::query()->lockForUpdate()->findOrFail($item->id);
+
+                    if ($voucherCode !== null && $voucherCode !== '') {
+                        try {
+                            $inv = $this->inventoryService->addCode(
+                                product: $lockedItem->product,
+                                plainCode: $voucherCode,
+                                purchase: null,
+                                isDemo: (bool) $order->is_demo,
+                                actor: null,
+                            );
+
+                            $now = now();
+                            $inv->update([
+                                'status' => InventoryStatus::Delivered,
+                                'order_item_id' => $lockedItem->id,
+                                'reserved_at' => $now,
+                                'delivered_at' => $now,
+                            ]);
+                        } catch (DuplicateDigitalCodeException) {
+                            // Never fail paid order fulfillment if API returns an identical static string
+                        }
+                    }
+
+                    $lockedItem->update([
+                        'external_order_id' => $externalOrderId ?: $lockedItem->external_order_id,
+                        'external_status' => $externalStatus,
+                        'delivered_quantity' => $lockedItem->delivered_quantity + 1,
+                    ]);
+
+                    $this->auditLogService->log(
+                        action: 'digital_delivery.fkwallet_api_completed',
+                        auditable: $lockedItem,
+                        newValues: [
+                            'order_number' => $order->order_number,
+                            'external_order_id' => $externalOrderId,
+                            'external_status' => $externalStatus,
+                            'has_code' => $voucherCode !== null && $voucherCode !== '',
+                        ],
+                        actorType: 'system',
+                    );
+                });
+            }
+        }
+
         $deliveredOrder = $this->orderService->transitionStatus(
             order: $order,
             toStatus: OrderStatus::Delivered,
@@ -151,6 +266,27 @@ class DigitalDeliveryService
         $this->notifications->notifyOrderDelivered($deliveredOrder);
 
         return $deliveredOrder;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function extractApiVoucherCode(array $data): ?string
+    {
+        foreach (['code', 'pin', 'voucher', 'key', 'activation_code'] as $field) {
+            if (! empty($data[$field]) && is_string($data[$field])) {
+                return trim($data[$field]);
+            }
+        }
+
+        if (! empty($data['codes']) && is_array($data['codes'])) {
+            $joined = implode("\n", array_filter(array_map('strval', $data['codes'])));
+            if ($joined !== '') {
+                return $joined;
+            }
+        }
+
+        return null;
     }
 
     public function manualDeliverItem(

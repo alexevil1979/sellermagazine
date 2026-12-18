@@ -44,6 +44,10 @@ class ProductController extends Controller
             ],
         ];
 
+        if ($product->displayImageUrl()) {
+            $schemaProduct['image'] = $product->displayImageUrl();
+        }
+
         return view('store.product', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,

@@ -11,10 +11,13 @@ class HomeController extends Controller
 {
     public function index(string $locale): View
     {
-        $categories = Category::query()
+        $allCategories = Category::query()
             ->active()
             ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
             ->get();
+
+        $withProducts = $allCategories->where('products_count', '>', 0)->values();
+        $categories = $withProducts->isNotEmpty() ? $withProducts : $allCategories;
 
         $featuredProducts = Product::query()
             ->active()
@@ -22,8 +25,21 @@ class HomeController extends Controller
             ->with('category')
             ->withCount('availableInventory')
             ->orderBy('sort_order')
-            ->limit(8)
+            ->limit(12)
             ->get();
+
+        if ($featuredProducts->count() < 4) {
+            $extra = Product::query()
+                ->active()
+                ->whereNotIn('id', $featuredProducts->pluck('id'))
+                ->with('category')
+                ->withCount('availableInventory')
+                ->orderBy('sort_order')
+                ->limit(12 - $featuredProducts->count())
+                ->get();
+
+            $featuredProducts = $featuredProducts->concat($extra);
+        }
 
         return view('store.home', [
             'categories' => $categories,

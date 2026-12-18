@@ -26,15 +26,22 @@
 <div class="row g-4 mb-5">
     <div class="col-lg-7">
         <div class="vk-card p-4 h-100">
-            <div class="d-flex flex-wrap gap-2 mb-3">
-                <span class="badge vk-badge-region">{{ __('store.product.region') }}: {{ $product->region }}</span>
-                @if($product->denomination)
-                    <span class="badge text-bg-dark border border-secondary">{{ $product->denomination }}</span>
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 mb-3">
+                @if($product->displayImageUrl())
+                    <img src="{{ $product->displayImageUrl() }}" alt="{{ $product->t('name') }}" class="vk-product-hero-img">
                 @endif
-                <span class="badge text-bg-dark border border-secondary">{{ __('store.product.sku') }}: {{ $product->sku }}</span>
-            </div>
+                <div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="badge vk-badge-region">{{ __('store.product.region') }}: {{ $product->region }}</span>
+                        @if($product->denomination)
+                            <span class="badge text-bg-dark border border-secondary">{{ $product->denomination }}</span>
+                        @endif
+                        <span class="badge text-bg-dark border border-secondary">{{ __('store.product.sku') }}: {{ $product->sku }}</span>
+                    </div>
 
-            <h1 class="h2 fw-bold mb-3">{{ $product->t('name') }}</h1>
+                    <h1 class="h2 fw-bold mb-0">{{ $product->t('name') }}</h1>
+                </div>
+            </div>
             <p class="vk-text-muted mb-4">{{ $product->t('description') }}</p>
 
             @if($product->t('region_restrictions'))
@@ -59,7 +66,9 @@
                 <span class="vk-price display-6">${{ number_format((float) $product->price_usd, 2) }} <small class="fs-5 vk-text-muted">USD</small></span>
                 @if($product->isInStock())
                     <span class="badge vk-badge-stock px-3 py-2">
-                        @if($product->delivery_mode === \App\Enums\DeliveryMode::Manual)
+                        @if($product->delivery_mode === \App\Enums\DeliveryMode::FkWalletApi)
+                            {{ __('store.product.in_stock_api') }}
+                        @elseif($product->delivery_mode === \App\Enums\DeliveryMode::Manual)
                             {{ __('store.product.in_stock_manual') }}
                         @else
                             {{ __('store.product.in_stock', ['count' => $product->availableStockCount()]) }}
@@ -72,7 +81,13 @@
 
             <ul class="list-unstyled small d-grid gap-2 mb-4 vk-text-muted">
                 <li><strong>{{ __('store.product.delivery_mode') }}:</strong>
-                    {{ $product->delivery_mode === \App\Enums\DeliveryMode::Auto ? __('store.product.mode_auto') : __('store.product.mode_manual') }}
+                    @if($product->delivery_mode === \App\Enums\DeliveryMode::FkWalletApi)
+                        {{ __('store.product.mode_api') }}
+                    @elseif($product->delivery_mode === \App\Enums\DeliveryMode::Auto)
+                        {{ __('store.product.mode_auto') }}
+                    @else
+                        {{ __('store.product.mode_manual') }}
+                    @endif
                 </li>
                 <li><strong>{{ __('store.product.region') }}:</strong> {{ $product->region }}</li>
                 <li><strong>{{ __('store.product.sku') }}:</strong> {{ $product->sku }}</li>

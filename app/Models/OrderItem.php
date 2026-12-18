@@ -25,6 +25,9 @@ class OrderItem extends Model
         'total_price_usd',
         'delivery_mode',
         'delivered_quantity',
+        'customer_fields',
+        'external_order_id',
+        'external_status',
     ];
 
     protected function casts(): array
@@ -36,6 +39,7 @@ class OrderItem extends Model
             'total_price_usd' => 'decimal:2',
             'delivery_mode' => DeliveryMode::class,
             'delivered_quantity' => 'integer',
+            'customer_fields' => 'array',
         ];
     }
 

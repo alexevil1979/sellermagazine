@@ -40,6 +40,9 @@ class SettingsPage extends Page implements HasForms
             'google_analytics_id' => $settings->get('seo.google_analytics_id', ''),
             'google_site_verification' => $settings->get('seo.google_site_verification', ''),
             'fkwallet_mode' => $settings->get('payments.fkwallet_mode', config('fkwallet.mode', 'fk_merchant')),
+            'fkwallet_markup_percent' => $settings->get('catalog.fkwallet_markup_percent', '10'),
+            'fkwallet_fixed_markup_usd' => $settings->get('catalog.fkwallet_fixed_markup_usd', '0'),
+            'fkwallet_excluded_root_ids' => $settings->get('catalog.fkwallet_excluded_root_ids', '825,826'),
             'fk_verification_meta' => $settings->get('payments.verification_meta', ''),
             'fk_verification_filename' => $settings->get('payments.verification_filename', ''),
             'fk_verification_content' => $settings->get('payments.verification_content', ''),
@@ -85,6 +88,29 @@ class SettingsPage extends Page implements HasForms
                         Forms\Components\Toggle::make('email_enabled')->disabled(! $canEdit),
                         Forms\Components\Toggle::make('telegram_enabled')->disabled(! $canEdit),
                     ]),
+                Forms\Components\Section::make('FKWallet Online Products Catalog Sync')
+                    ->columns(3)
+                    ->schema([
+                        Forms\Components\TextInput::make('fkwallet_markup_percent')
+                            ->label('Default Markup (%)')
+                            ->numeric()
+                            ->suffix('%')
+                            ->default(10)
+                            ->required()
+                            ->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('fkwallet_fixed_markup_usd')
+                            ->label('Fixed Markup (+USD)')
+                            ->numeric()
+                            ->prefix('$')
+                            ->default(0)
+                            ->required()
+                            ->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('fkwallet_excluded_root_ids')
+                            ->label('Excluded FKWallet Root IDs')
+                            ->placeholder('825,826')
+                            ->helperText('Comma-separated FKWallet root category IDs to skip (default: 825,826)')
+                            ->disabled(! $canEdit),
+                    ]),
                 Forms\Components\Section::make('Merchant Domain Verification (FreeKassa / FKWallet Moderation)')
                     ->columns(2)
                     ->schema([
@@ -121,6 +147,9 @@ class SettingsPage extends Page implements HasForms
         $settings->set('seo.google_analytics_id', $state['google_analytics_id'] ?? '', 'seo');
         $settings->set('seo.google_site_verification', $state['google_site_verification'] ?? '', 'seo');
         $settings->set('payments.fkwallet_mode', $state['fkwallet_mode'], 'payments');
+        $settings->set('catalog.fkwallet_markup_percent', (string) ($state['fkwallet_markup_percent'] ?? '10'), 'catalog');
+        $settings->set('catalog.fkwallet_fixed_markup_usd', (string) ($state['fkwallet_fixed_markup_usd'] ?? '0'), 'catalog');
+        $settings->set('catalog.fkwallet_excluded_root_ids', trim((string) ($state['fkwallet_excluded_root_ids'] ?? '825,826')), 'catalog');
         $settings->set('payments.verification_meta', trim((string) ($state['fk_verification_meta'] ?? '')), 'payments');
         $settings->set('payments.verification_filename', trim((string) ($state['fk_verification_filename'] ?? '')), 'payments');
         $settings->set('payments.verification_content', (string) ($state['fk_verification_content'] ?? ''), 'payments');

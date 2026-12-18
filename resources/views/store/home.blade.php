@@ -46,14 +46,17 @@
     </div>
     <div class="row g-3">
         @foreach($categories as $category)
-            <div class="col-md-6 col-lg-4">
+            <div class="col-6 col-md-4 col-lg-3">
                 <a href="{{ route('store.category', ['locale' => $currentLocale, 'categorySlug' => $category->slug]) }}"
                    class="card vk-card vk-card-hover p-3 text-decoration-none link-light h-100">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="fs-2 text-info"><i class="bi {{ $category->icon ?: 'bi-box' }}"></i></div>
-                        <div>
-                            <h3 class="h6 fw-bold mb-1">{{ $category->t('name') }}</h3>
-                            <p class="small vk-text-muted mb-1">{{ $category->t('description') }}</p>
+                    <div class="d-flex align-items-center gap-3">
+                        @if($category->logo_url)
+                            <img src="{{ $category->logo_url }}" alt="{{ $category->t('name') }}" class="vk-cat-logo" loading="lazy">
+                        @else
+                            <div class="fs-2 text-info"><i class="bi {{ $category->icon ?: 'bi-box' }}"></i></div>
+                        @endif
+                        <div class="min-w-0">
+                            <h3 class="h6 fw-bold mb-1 text-truncate">{{ $category->t('name') }}</h3>
                             <span class="badge text-bg-dark border border-secondary">
                                 {{ __('store.catalog.products_count', ['count' => $category->products_count]) }}
                             </span>

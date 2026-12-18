@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('payments:sync-pending')
     ->everyFiveMinutes()
     ->withoutOverlapping();
+
+Schedule::command('fkwallet:sync-catalog')
+    ->everyThirtyMinutes()
+    ->withoutOverlapping();

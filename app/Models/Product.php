@@ -19,6 +19,9 @@ class Product extends Model
     protected $fillable = [
         'category_id',
         'supplier_id',
+        'external_provider',
+        'external_id',
+        'external_category_id',
         'sku',
         'slug',
         'name',
@@ -29,9 +32,18 @@ class Product extends Model
         'denomination',
         'price_usd',
         'cost_usd',
+        'external_price_currency',
+        'external_price_raw',
+        'price_type',
+        'min_amount',
+        'max_amount',
+        'required_fields',
+        'markup_percent_override',
+        'last_synced_at',
         'delivery_mode',
         'manual_in_stock',
         'image_path',
+        'image_url',
         'is_featured',
         'is_active',
         'sort_order',
@@ -49,8 +61,14 @@ class Product extends Model
             'region_restrictions' => 'array',
             'meta_title' => 'array',
             'meta_description' => 'array',
+            'required_fields' => 'array',
             'price_usd' => 'decimal:2',
             'cost_usd' => 'decimal:2',
+            'external_price_raw' => 'decimal:2',
+            'min_amount' => 'decimal:2',
+            'max_amount' => 'decimal:2',
+            'markup_percent_override' => 'decimal:2',
+            'last_synced_at' => 'datetime',
             'delivery_mode' => DeliveryMode::class,
             'manual_in_stock' => 'boolean',
             'is_featured' => 'boolean',
@@ -93,6 +111,10 @@ class Product extends Model
 
     public function availableStockCount(): int
     {
+        if ($this->delivery_mode === DeliveryMode::FkWalletApi) {
+            return $this->is_active ? 99 : 0;
+        }
+
         if ($this->delivery_mode === DeliveryMode::Manual) {
             return $this->manual_in_stock ? 1 : 0;
         }
@@ -110,11 +132,24 @@ class Product extends Model
             return false;
         }
 
+        if ($this->delivery_mode === DeliveryMode::FkWalletApi) {
+            return true;
+        }
+
         if ($this->delivery_mode === DeliveryMode::Manual) {
             return (bool) $this->manual_in_stock;
         }
 
         return $this->availableStockCount() > 0;
+    }
+
+    public function displayImageUrl(): ?string
+    {
+        if ($this->image_path) {
+            return asset('storage/' . ltrim($this->image_path, '/'));
+        }
+
+        return $this->image_url ?: $this->category?->logo_url;
     }
 
     public function scopeActive(Builder $query): Builder

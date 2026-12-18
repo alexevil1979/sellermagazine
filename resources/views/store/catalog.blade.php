@@ -17,8 +17,14 @@
     </a>
     @foreach($categories as $category)
         <a href="{{ route('store.category', ['locale' => $currentLocale, 'categorySlug' => $category->slug]) }}"
-           class="btn btn-sm {{ $activeCategory && $activeCategory->id === $category->id ? 'vk-btn-primary' : 'btn-outline-secondary' }}">
-            {{ $category->t('name') }}
+           class="btn btn-sm d-inline-flex align-items-center gap-1 {{ $activeCategory && $activeCategory->id === $category->id ? 'vk-btn-primary' : 'btn-outline-secondary' }}">
+            @if($category->logo_url)
+                <img src="{{ $category->logo_url }}" alt="" class="vk-cat-pill-logo" loading="lazy">
+            @endif
+            <span>{{ $category->t('name') }}</span>
+            @if(isset($category->products_count))
+                <span class="opacity-75">({{ $category->products_count }})</span>
+            @endif
         </a>
     @endforeach
 </div>

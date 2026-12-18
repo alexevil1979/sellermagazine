@@ -1,11 +1,22 @@
 <div class="col-md-6 col-lg-3">
     <div class="card vk-card vk-card-hover h-100">
         <div class="card-body d-flex flex-column">
+            @php $thumb = $product->displayImageUrl(); @endphp
+            <div class="vk-product-thumb mb-3">
+                @if($thumb)
+                    <img src="{{ $thumb }}" alt="{{ $product->t('name') }}" loading="lazy">
+                @else
+                    <i class="bi {{ $product->category?->icon ?: 'bi-controller' }} fs-1 text-info opacity-75"></i>
+                @endif
+            </div>
+
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                 <span class="badge vk-badge-region">{{ $product->region }}</span>
                 @if($product->isInStock())
                     <span class="badge vk-badge-stock">
-                        @if($product->delivery_mode === \App\Enums\DeliveryMode::Manual)
+                        @if($product->delivery_mode === \App\Enums\DeliveryMode::FkWalletApi)
+                            {{ __('store.product.in_stock_api') }}
+                        @elseif($product->delivery_mode === \App\Enums\DeliveryMode::Manual)
                             {{ __('store.product.in_stock_manual') }}
                         @else
                             {{ __('store.product.in_stock', ['count' => $product->availableStockCount()]) }}

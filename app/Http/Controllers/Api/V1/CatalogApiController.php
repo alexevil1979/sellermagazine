@@ -77,6 +77,7 @@ class CatalogApiController extends Controller
             'region' => $product->region,
             'denomination' => $product->denomination,
             'price_usd' => number_format((float) $product->price_usd, 2, '.', ''),
+            'image_url' => $product->displayImageUrl(),
             'delivery_mode' => $product->delivery_mode->value,
             'in_stock' => $product->isInStock(),
             'available_count' => $product->availableStockCount(),

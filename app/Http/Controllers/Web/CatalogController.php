@@ -29,10 +29,20 @@ class CatalogController extends Controller
 
     private function renderCatalog(Request $request, ?Category $activeCategory): View|JsonResponse
     {
-        $categories = Category::query()->active()->get();
+        $allCategories = Category::query()
+            ->active()
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->get();
+
+        $nonEmptyCategories = $allCategories->where('products_count', '>', 0)->values();
+        $categories = $nonEmptyCategories->isNotEmpty() ? $nonEmptyCategories : $allCategories;
+
+        if ($activeCategory && ! $categories->contains('id', $activeCategory->id)) {
+            $categories->push($activeCategory);
+        }
 
         if (! $activeCategory && $request->filled('category')) {
-            $activeCategory = $categories->firstWhere('slug', (string) $request->string('category'));
+            $activeCategory = $allCategories->firstWhere('slug', (string) $request->string('category'));
         }
 
         $query = Product::query()
@@ -50,13 +60,14 @@ class CatalogController extends Controller
 
         if ($request->boolean('in_stock')) {
             $query->where(function ($sub) {
-                $sub->where(function ($auto) {
-                    $auto->where('delivery_mode', DeliveryMode::Auto->value)
-                        ->whereHas('availableInventory');
-                })->orWhere(function ($manual) {
-                    $manual->where('delivery_mode', DeliveryMode::Manual->value)
-                        ->where('manual_in_stock', true);
-                });
+                $sub->where('delivery_mode', DeliveryMode::FkWalletApi->value)
+                    ->orWhere(function ($auto) {
+                        $auto->where('delivery_mode', DeliveryMode::Auto->value)
+                            ->whereHas('availableInventory');
+                    })->orWhere(function ($manual) {
+                        $manual->where('delivery_mode', DeliveryMode::Manual->value)
+                            ->where('manual_in_stock', true);
+                    });
             });
         }
 
@@ -77,7 +88,7 @@ class CatalogController extends Controller
             default => $query->orderByDesc('is_featured')->orderBy('sort_order'),
         };
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(24)->withQueryString();
         $regions = Product::query()->active()->distinct()->orderBy('region')->pluck('region');
 
         if ($request->wantsJson()) {

@@ -8,6 +8,9 @@
     @if(!empty($gscVerification))
         <meta name="google-site-verification" content="{{ $gscVerification }}">
     @endif
+    @if(!empty($fkVerificationMeta))
+        <meta name="freekassa-verification" content="{{ $fkVerificationMeta }}">
+    @endif
 
     <link rel="canonical" href="{{ url()->current() }}">
     @foreach($allLocales as $code => $loc)

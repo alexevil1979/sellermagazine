@@ -40,6 +40,9 @@ class SettingsPage extends Page implements HasForms
             'google_analytics_id' => $settings->get('seo.google_analytics_id', ''),
             'google_site_verification' => $settings->get('seo.google_site_verification', ''),
             'fkwallet_mode' => $settings->get('payments.fkwallet_mode', config('fkwallet.mode', 'fk_merchant')),
+            'fk_verification_meta' => $settings->get('payments.verification_meta', ''),
+            'fk_verification_filename' => $settings->get('payments.verification_filename', ''),
+            'fk_verification_content' => $settings->get('payments.verification_content', ''),
             'email_enabled' => (bool) $settings->get('notifications.email_enabled', true),
             'telegram_enabled' => (bool) $settings->get('notifications.telegram_enabled', false),
             'telegram_admin_chat_id' => $settings->get('telegram.admin_chat_id', config('telegram.admin_chat_id')),
@@ -82,6 +85,23 @@ class SettingsPage extends Page implements HasForms
                         Forms\Components\Toggle::make('email_enabled')->disabled(! $canEdit),
                         Forms\Components\Toggle::make('telegram_enabled')->disabled(! $canEdit),
                     ]),
+                Forms\Components\Section::make('Merchant Domain Verification (FreeKassa / FKWallet Moderation)')
+                    ->columns(2)
+                    ->schema([
+                        Forms\Components\TextInput::make('fk_verification_meta')
+                            ->label('Meta Tag Content (freekassa-verification)')
+                            ->placeholder('verification-hash')
+                            ->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('fk_verification_filename')
+                            ->label('Verification Filename (.html or .txt at site root)')
+                            ->placeholder('fk-verify.html')
+                            ->disabled(! $canEdit),
+                        Forms\Components\Textarea::make('fk_verification_content')
+                            ->label('Verification File Content')
+                            ->rows(2)
+                            ->columnSpanFull()
+                            ->disabled(! $canEdit),
+                    ]),
             ])
             ->statePath('data');
     }
@@ -101,6 +121,9 @@ class SettingsPage extends Page implements HasForms
         $settings->set('seo.google_analytics_id', $state['google_analytics_id'] ?? '', 'seo');
         $settings->set('seo.google_site_verification', $state['google_site_verification'] ?? '', 'seo');
         $settings->set('payments.fkwallet_mode', $state['fkwallet_mode'], 'payments');
+        $settings->set('payments.verification_meta', trim((string) ($state['fk_verification_meta'] ?? '')), 'payments');
+        $settings->set('payments.verification_filename', trim((string) ($state['fk_verification_filename'] ?? '')), 'payments');
+        $settings->set('payments.verification_content', (string) ($state['fk_verification_content'] ?? ''), 'payments');
         $settings->set('notifications.email_enabled', (bool) ($state['email_enabled'] ?? true), 'notifications', false, 'boolean');
         $settings->set('notifications.telegram_enabled', (bool) ($state['telegram_enabled'] ?? false), 'notifications', false, 'boolean');
         $settings->set('telegram.admin_chat_id', $state['telegram_admin_chat_id'] ?? '', 'notifications');

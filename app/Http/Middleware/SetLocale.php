@@ -38,6 +38,7 @@ class SetLocale
         $supportTelegram = config('store.support_telegram', '@vaultkey_support');
         $gaId = '';
         $gscVerification = '';
+        $fkVerificationMeta = '';
 
         try {
             $brandName = (string) $this->settings->get('store.brand_name', $brandName);
@@ -45,6 +46,7 @@ class SetLocale
             $supportTelegram = (string) $this->settings->get('store.support_telegram', $supportTelegram);
             $gaId = (string) $this->settings->get('seo.google_analytics_id', '');
             $gscVerification = (string) $this->settings->get('seo.google_site_verification', '');
+            $fkVerificationMeta = (string) $this->settings->get('payments.verification_meta', '');
         } catch (Throwable) {
             // Fall back to config defaults if settings table is unavailable.
         }
@@ -59,6 +61,7 @@ class SetLocale
             'supportTelegram' => $supportTelegram,
             'gaId' => $gaId,
             'gscVerification' => $gscVerification,
+            'fkVerificationMeta' => $fkVerificationMeta,
         ]);
 
         return $next($request);

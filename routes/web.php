@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\PaymentController;
 use App\Http\Controllers\Web\ProductController;
 use App\Http\Controllers\Web\SitemapController;
 use App\Http\Controllers\Web\SupportController;
+use App\Http\Controllers\Web\VerificationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -88,3 +89,11 @@ Route::prefix(config('admin.path', 'admin') . '/2fa')
         Route::get('/challenge', [TwoFactorController::class, 'showChallenge'])->name('admin.2fa.challenge');
         Route::post('/challenge', [TwoFactorController::class, 'verifyChallenge'])->name('admin.2fa.challenge.verify');
     });
+
+Route::get('/fk-verify/{filename}', [VerificationController::class, 'serve'])
+    ->where('filename', '[A-Za-z0-9._-]+\.(html|txt)')
+    ->name('verification.prefixed');
+
+Route::get('/{filename}', [VerificationController::class, 'serve'])
+    ->where('filename', '[A-Za-z0-9._-]+\.(html|txt)')
+    ->name('verification.root');

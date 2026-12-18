@@ -160,12 +160,28 @@ return [
         ['q' => 'Yanlış bölge kodu alırsam ne olur?', 'a' => 'Dijital kodlar yayıncı tarafından bölge kilitlidir. Satın almadan önce hesap bölgenizi mutlaka kontrol edin.'],
     ],
     'legal' => [
+        'updated_label' => 'Yürürlük Tarihi: :date',
         'privacy_title' => 'Gizlilik Politikası',
         'privacy_body' => 'Yalnızca dijital siparişleri yerine getirmek, dolandırıcılığı önlemek ve destek sağlamak için gereken müşteri iletişim bilgilerini ve ödeme olaylarını topluyoruz. Dijital kodlar şifrelenerek saklanır.',
+        'privacy_sections' => [
+            ['title' => '1. Toplanan Veriler', 'text' => ':brand; ad, e-posta, isteğe bağlı Telegram, IP adresi ve ödeme doğrulama kayıtlarını yalnızca dijital siparişleri teslim etmek ve dolandırıcılığı önlemek için işler.'],
+            ['title' => '2. Şifreleme ve Ödeme Güvenliği', 'text' => 'Tüm dijital anahtarlar AES-256 ile şifrelenir. Ödemeler FKWallet.io / FreeKassa üzerinden işlenir; kart bilgileri saklanmaz.'],
+            ['title' => '3. İletişim', 'text' => 'Veri talepleri için :email veya :telegram üzerinden bize ulaşabilirsiniz.'],
+        ],
         'terms_title' => 'Satış Koşulları',
         'terms_body' => 'Tüm fiyatlar USD cinsindendir. Her kod yalnızca ürün kartında belirtilen bölge için geçerlidir. Siparişler yalnızca kriptografik ödeme doğrulaması sonrası onaylanır.',
+        'terms_sections' => [
+            ['title' => '1. Bağımsız Satıcı ve USD Fiyatlandırma', 'text' => ':brand bağımsız bir uluslararası dijital ürün platformudur. Tüm fiyatlar USD cinsindendir ve yalnızca kişisel hesaplarda kullanılacak resmi kodlar satılır.'],
+            ['title' => '2. Bölge Uyumluluğu', 'text' => 'Dijital kodlar yayıncı tarafından bölge kilitlidir; alıcı ödeme öncesi hesap bölgesini doğrulamalıdır.'],
+            ['title' => '3. Ödeme Onayı ve Teslimat', 'text' => 'Siparişler yalnızca sunucu taraflı ağ geçidi imzası doğrulandıktan sonra ödenmiş sayılır ve Mod A/B kurallarıyla teslim edilir.'],
+        ],
         'refunds_title' => 'İade Politikası',
         'refunds_body' => 'Teslim edilmemiş veya teknik olarak sağlanamamış siparişler tam iade incelemesine uygundur. Teslim edilip görüntülenen dijital kodlar yalnızca yayıncı destek doğrulamasıyla kusurlu kanıtlanırsa iade edilebilir.',
+        'refunds_sections' => [
+            ['title' => '1. İade Kapsamı', 'text' => 'Ödemesi onaylanıp teslim edilemeyen siparişler veya teslim öncesi geçersiz olduğu yayıncı tarafından doğrulanan kodlar tam iadeye uygundur.'],
+            ['title' => '2. İade Edilemeyen Durumlar', 'text' => 'Teslim edilip görüntülenen geçerli dijital kodlarda yanlış bölge seçimi veya fikir değişikliği nedeniyle iade yapılmaz.'],
+            ['title' => '3. Başvuru', 'text' => '72 saat içinde Müşteri Paneli veya :email / :telegram üzerinden sipariş numaranızla talep oluşturabilirsiniz.'],
+        ],
     ],
     'footer' => [
         'disclaimer' => 'Bağımsız dijital ürün platformu. Tüm ticari markalar ilgili sahiplerine aittir; Sony Interactive Entertainment ile bağlantısı yoktur.',

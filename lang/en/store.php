@@ -160,12 +160,29 @@ return [
         ['q' => 'What if I buy a code for the wrong region?', 'a' => 'Digital voucher codes are region-locked by the publisher. Always verify your account region before purchasing.'],
     ],
     'legal' => [
+        'updated_label' => 'Effective Date: :date',
         'privacy_title' => 'Privacy Policy',
         'privacy_body' => 'We collect only the customer contact data (name, email, optional Telegram), order metadata, and payment verification events strictly required to fulfill digital orders, prevent fraud, and provide support. Digital codes are encrypted at rest.',
+        'privacy_sections' => [
+            ['title' => '1. Data We Collect', 'text' => ':brand processes your name, email address, optional Telegram handle, IP address, and order/payment verification logs strictly to deliver digital goods and prevent unauthorized transactions.'],
+            ['title' => '2. Encryption & Storage Security', 'text' => 'Digital activation codes are stored with AES-256 encryption at rest. Payment processing is handled via FKWallet.io / FreeKassa gateways; we never store raw bank card numbers.'],
+            ['title' => '3. Data Retention & Support Inquiries', 'text' => 'Order and verification records are retained for accounting, anti-fraud compliance, and dispute resolution. Contact :email or :telegram for data access or deletion requests.'],
+        ],
         'terms_title' => 'Terms of Sale',
         'terms_body' => 'All prices are displayed in USD. Each digital code is valid exclusively for the region specified on the product card. Orders are confirmed only after cryptographic payment verification from our payment provider.',
+        'terms_sections' => [
+            ['title' => '1. Independent Reseller Status & USD Pricing', 'text' => ':brand is an independent international digital goods platform. All product prices and order totals are denominated in USD. We sell redeemable digital codes for your own personal account only.'],
+            ['title' => '2. Regional Compatibility', 'text' => 'Digital vouchers and game keys are region-locked by publishers. The buyer must confirm their account region matches the product card before completing checkout.'],
+            ['title' => '3. Payment Verification & Delivery Modes', 'text' => 'Orders transition to Paid exclusively upon server-side cryptographic gateway confirmation. Mode A (Automatic) items are assigned immediately from encrypted stock; Mode B (Manual) items are fulfilled by an operator.'],
+            ['title' => '4. Disputes & Support Contact', 'text' => 'Before opening a payment dispute or chargeback, please contact our support desk at :email or :telegram with your order number so we can resolve any issue promptly.'],
+        ],
         'refunds_title' => 'Refund Policy',
         'refunds_body' => 'Unredeemed or undelivered orders where payment failed to deliver a valid code are eligible for a full refund review. Delivered and revealed digital codes cannot be returned once decrypted unless proven defective via publisher support verification.',
+        'refunds_sections' => [
+            ['title' => '1. Eligible Refund Cases', 'text' => 'A full refund is granted if payment succeeded but the digital code could not be delivered, or if an unredeemed code is proven invalid/used prior to delivery via official publisher verification.'],
+            ['title' => '2. Non-Refundable Cases', 'text' => 'Once a valid digital key has been delivered and revealed on your order page, returns are not accepted for accidental region mismatch or change of mind.'],
+            ['title' => '3. How to Request a Refund', 'text' => 'Submit a refund request from your Customer Cabinet or contact :email / :telegram within 72 hours of purchase. Approved refunds are processed back to the original payment direction or agreed FKWallet payout.'],
+        ],
     ],
     'footer' => [
         'disclaimer' => 'Independent digital goods platform. All trademarks belong to their respective owners; not affiliated with or endorsed by Sony Interactive Entertainment.',

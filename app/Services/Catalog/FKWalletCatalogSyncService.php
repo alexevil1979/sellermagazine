@@ -9,6 +9,7 @@ use App\Models\Supplier;
 use App\Services\Audit\AuditLogService;
 use App\Services\FKWallet\FKWalletOnlineProductsClient;
 use App\Services\Settings\SettingsService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class FKWalletCatalogSyncService
@@ -151,8 +152,8 @@ class FKWalletCatalogSyncService
                 $costUsd = $this->convertToUsd($priceRaw, $currency, $usdCourse);
                 $region = $this->detectRegion($item, $leafCat, $rootCat);
 
-                $enName = $this->cleanText($this->toScalarString($item['name_en'] ?? $item['name_ru'] ?? "Product {$externalId}"));
-                $ruName = $this->cleanText($this->toScalarString($item['name_ru'] ?? $enName));
+                $enName = $this->normalizeBrand($this->cleanText($this->toScalarString($item['name_en'] ?? $item['name_ru'] ?? "Product {$externalId}")));
+                $ruName = $this->normalizeBrand($this->cleanText($this->toScalarString($item['name_ru'] ?? $enName)));
                 $denomination = $this->extractDenomination($enName, $ruName);
 
                 $enDesc = $this->cleanText($this->toScalarString($item['description_en'] ?? $item['description_ru'] ?? ''));
@@ -281,6 +282,8 @@ class FKWalletCatalogSyncService
             actor: auth()->user(),
         );
 
+        $this->flushStorefrontCaches();
+
         return $summary;
     }
 
@@ -346,8 +349,8 @@ class FKWalletCatalogSyncService
     private function upsertRootCategory(array $cat): Category
     {
         $externalId = $this->toScalarString($cat['id']);
-        $enName = $this->cleanText($this->toScalarString($cat['name_en'] ?? $cat['name_ru'] ?? "Category {$externalId}"));
-        $ruName = $this->cleanText($this->toScalarString($cat['name_ru'] ?? $enName));
+        $enName = $this->normalizeBrand($this->cleanText($this->toScalarString($cat['name_en'] ?? $cat['name_ru'] ?? "Category {$externalId}")));
+        $ruName = $this->normalizeBrand($this->cleanText($this->toScalarString($cat['name_ru'] ?? $enName)));
         $enDesc = $this->cleanText($this->toScalarString($cat['description_en'] ?? $cat['description_ru'] ?? ''));
         $ruDesc = $this->cleanText($this->toScalarString($cat['description_ru'] ?? $enDesc));
 
@@ -587,6 +590,24 @@ class FKWalletCatalogSyncService
         $collapsed = preg_replace('/\s+/u', ' ', $decoded) ?? $decoded;
 
         return trim($collapsed);
+    }
+
+    private function normalizeBrand(string $text): string
+    {
+        return trim((string) preg_replace('/\bwalet\b/i', 'Wallet', $text));
+    }
+
+    private function flushStorefrontCaches(): void
+    {
+        foreach (['seo:sitemap:full', 'seo:sitemap:index', 'seo:sitemap:static', 'seo:sitemap:categories', 'seo:sitemap:guides', 'store:home:data'] as $key) {
+            Cache::forget($key);
+        }
+        $locales = array_keys(config('store.locales', ['en' => []]));
+        foreach ($locales as $locale) {
+            for ($p = 1; $p <= 10; $p++) {
+                Cache::forget("seo:sitemap:products:{$locale}:{$p}");
+            }
+        }
     }
 
     /**

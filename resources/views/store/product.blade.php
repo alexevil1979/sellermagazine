@@ -1,10 +1,13 @@
 @extends('layouts.store')
 
-@section('title', $product->t('name') . ' — ' . $brandName)
-@section('meta_description', $product->t('description'))
+@section('title', $seoTitle)
+@section('meta_description', $seoDescription)
 
 @push('schema')
 <script type="application/ld+json">@json($schemaProduct, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@if(isset($breadcrumbSchema))
+<script type="application/ld+json">@json($breadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endif
 @endpush
 
 @section('content')
@@ -18,8 +21,13 @@
                     {{ $product->category->t('name') }}
                 </a>
             </li>
+            <li class="breadcrumb-item">
+                <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $product->category->slug, 'region' => $product->region]) }}">
+                    {{ $product->region }}
+                </a>
+            </li>
         @endif
-        <li class="breadcrumb-item active" aria-current="page">{{ $product->t('name') }}</li>
+        <li class="breadcrumb-item active" aria-current="page">{{ $fullTitle }}</li>
     </ol>
 </nav>
 
@@ -29,7 +37,10 @@
             <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4 mb-4">
                 @if($product->displayImageUrl())
                     <img src="{{ $product->displayImageUrl() }}"
-                         alt="{{ $product->t('name') }}"
+                         alt="{{ $fullTitle }}"
+                         width="180"
+                         height="180"
+                         fetchpriority="high"
                          class="vk-product-hero-img"
                          data-fallback-logo="{{ $product->category?->logo_url ?? '' }}"
                          data-fallback-icon="{{ $product->category?->icon ?: 'bi-controller' }}">
@@ -43,7 +54,7 @@
                         <span class="badge text-bg-dark border border-secondary vk-mono">{{ __('store.product.sku') }}: {{ $product->sku }}</span>
                     </div>
 
-                    <h1 class="h2 fw-bold mb-2">{{ $product->t('name') }}</h1>
+                    <h1 class="h2 fw-bold mb-2">{{ $fullTitle }}</h1>
 
                     <div class="d-flex flex-wrap gap-2 small vk-mono text-info">
                         <span class="badge text-bg-dark border border-info border-opacity-25 text-info fw-normal"><i class="bi bi-lock-fill me-1"></i>{{ __('store.vault2027.vault_telemetry_encrypted') }}</span>
@@ -62,9 +73,36 @@
             @endif
 
             @if($product->t('activation_instructions'))
-                <div class="vk-card p-3 border-info border-opacity-25">
+                <div class="vk-card p-3 border-info border-opacity-25 mb-4">
                     <h2 class="h6 fw-bold text-info mb-2"><i class="bi bi-journal-check me-1"></i>{{ __('store.product.activation_instructions') }}</h2>
                     <div class="small vk-text-muted">{{ $product->t('activation_instructions') }}</div>
+                </div>
+            @endif
+
+            @if($product->category && isset($brandRegions) && $brandRegions->count() > 1)
+                <div class="vk-security-node mb-3">
+                    <div class="small fw-bold mb-2">{{ $product->category->t('name') }} — {{ __('store.product.region') }}:</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        @foreach($brandRegions->take(14) as $br)
+                            <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $product->category->slug, 'region' => $br]) }}"
+                               class="badge text-decoration-none {{ $br === $product->region ? 'vk-btn-primary' : 'vk-badge-region' }}">
+                                {{ $br }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @if(isset($relatedGuide) && $relatedGuide)
+                <div class="vk-security-node d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="small">
+                        <i class="bi bi-book text-info me-1"></i>
+                        <strong>{{ __('store.nav.guides') }}:</strong> {{ $relatedGuide['title'] }}
+                    </div>
+                    <a href="{{ route('store.guides.show', ['locale' => $currentLocale, 'slug' => $relatedGuide['slug']]) }}"
+                       class="btn btn-sm vk-btn-glass">
+                        &rarr;
+                    </a>
                 </div>
             @endif
         </div>
@@ -130,10 +168,31 @@
                 </button>
             @endif
 
+            <div class="d-flex flex-wrap gap-2 mb-3 small">
+                <a href="{{ route('store.security', ['locale' => $currentLocale]) }}" class="link-info text-decoration-none">
+                    <i class="bi bi-shield-lock me-1"></i>{{ __('store.nav.security') }}
+                </a>
+                <span class="vk-text-muted">•</span>
+                <a href="{{ route('store.refunds', ['locale' => $currentLocale]) }}" class="link-info text-decoration-none">
+                    {{ __('store.legal.refunds_title') }}
+                </a>
+            </div>
+
             <p class="small vk-text-muted mb-0"><i class="bi bi-info-circle me-1 text-info"></i>{{ __('store.product.reseller_notice') }}</p>
         </div>
     </div>
 </div>
+
+@if(isset($sameRegionProducts) && $sameRegionProducts->isNotEmpty())
+    <section class="mb-5 vk-reveal">
+        <h2 class="h4 fw-bold mb-3">{{ $product->category?->t('name') }} ({{ $product->region }})</h2>
+        <div class="row g-3">
+            @foreach($sameRegionProducts->take(4) as $sibling)
+                @include('store.partials._product_card', ['product' => $sibling])
+            @endforeach
+        </div>
+    </section>
+@endif
 
 @if($relatedProducts->isNotEmpty())
     <section class="vk-reveal">

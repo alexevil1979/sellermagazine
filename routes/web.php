@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\CatalogController;
 use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\CustomerAuthController;
+use App\Http\Controllers\Web\GuideController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\OrderLookupController;
 use App\Http\Controllers\Web\PageController;
@@ -16,8 +17,25 @@ use App\Http\Controllers\Web\VerificationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('seo.sitemap');
-Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('seo.robots');
+$statelessMiddlewares = [
+    \Illuminate\Cookie\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+];
+
+Route::withoutMiddleware($statelessMiddlewares)->group(function () {
+    Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('seo.sitemap');
+    Route::get('/sitemaps/static.xml', [SitemapController::class, 'staticSitemap'])->name('seo.sitemap.static');
+    Route::get('/sitemaps/categories.xml', [SitemapController::class, 'categoriesSitemap'])->name('seo.sitemap.categories');
+    Route::get('/sitemaps/guides.xml', [SitemapController::class, 'guidesSitemap'])->name('seo.sitemap.guides');
+    Route::get('/sitemaps/products-{locale}-{page}.xml', [SitemapController::class, 'productsSitemap'])
+        ->whereIn('locale', ['en', 'ru', 'zh', 'tr', 'fa', 'ar'])
+        ->whereNumber('page')
+        ->name('seo.sitemap.products');
+    Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('seo.robots');
+});
 
 Route::get('/', function (Request $request) {
     $supported = array_keys(config('store.locales', ['en' => []]));
@@ -37,6 +55,9 @@ Route::prefix('{locale}')
 
         Route::get('/catalog', [CatalogController::class, 'index'])->name('store.catalog');
         Route::get('/catalog/{categorySlug}', [CatalogController::class, 'category'])->name('store.category');
+        Route::get('/catalog/{categorySlug}/{region}', [CatalogController::class, 'categoryRegion'])
+            ->where('region', '[A-Za-z0-9_-]{2,20}')
+            ->name('store.category.region');
         Route::get('/product/{slug}', [ProductController::class, 'show'])->name('store.product');
 
         Route::get('/checkout/{slug}', [CheckoutController::class, 'show'])->name('store.checkout');
@@ -58,6 +79,12 @@ Route::prefix('{locale}')
 
         Route::get('/how-to-buy', [PageController::class, 'howToBuy'])->name('store.how-to-buy');
         Route::get('/faq', [PageController::class, 'faq'])->name('store.faq');
+        Route::get('/about', [PageController::class, 'about'])->name('store.about');
+        Route::get('/security', [PageController::class, 'security'])->name('store.security');
+        Route::get('/guides', [GuideController::class, 'index'])->name('store.guides');
+        Route::get('/guides/{slug}', [GuideController::class, 'show'])
+            ->where('slug', '[a-z0-9-]+')
+            ->name('store.guides.show');
 
         Route::get('/contacts', [SupportController::class, 'index'])->name('store.contacts');
         Route::post('/contacts', [SupportController::class, 'store'])

@@ -4,6 +4,9 @@ return [
     'nav' => [
         'home' => 'Ana Sayfa',
         'catalog' => 'Katalog',
+        'guides' => 'Rehberler',
+        'about' => 'Hakkımızda',
+        'security' => 'Güvenlik',
         'how_to_buy' => 'Nasıl Satın Alınır',
         'order_lookup' => 'Sipariş Sorgula',
         'faq' => 'SSS',

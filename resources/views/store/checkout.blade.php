@@ -1,6 +1,7 @@
 @extends('layouts.store')
 
 @section('title', __('store.checkout.title') . ' — ' . $brandName)
+@section('robots_meta', 'noindex, nofollow')
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">

@@ -4,6 +4,9 @@ return [
     'nav' => [
         'home' => '首页',
         'catalog' => '商品目录',
+        'guides' => '激活指南',
+        'about' => '关于我们',
+        'security' => '安全白皮书',
         'how_to_buy' => '购买指南',
         'order_lookup' => '订单查询',
         'faq' => '常见问题',

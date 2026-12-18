@@ -2,6 +2,15 @@
 
 @section('title', __('store.nav.faq') . ' — ' . $brandName)
 
+@push('schema')
+@if(isset($faqSchema))
+<script type="application/ld+json">@json($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endif
+@if(isset($breadcrumbSchema))
+<script type="application/ld+json">@json($breadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endif
+@endpush
+
 @section('content')
 <h1 class="h2 fw-bold mb-4">{{ __('store.sections.faq_title') }}</h1>
 <div class="accordion mb-4" id="faqPageAccordion">

@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -79,5 +80,74 @@ class SeoAndSecurityHeadersTest extends TestCase
 
         $this->artisan('payments:sync-pending')->assertExitCode(0);
         $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+    }
+
+    public function test_hreflang_x_default_and_product_seo_title_and_json_ld_schemas(): void
+    {
+        $this->seed();
+
+        $product = Product::query()->with('category')->where('is_active', true)->firstOrFail();
+        $expectedEnUrl = route('store.product', ['locale' => 'en', 'slug' => $product->slug]);
+
+        $response = $this->get("/ru/product/{$product->slug}");
+        $response->assertStatus(200)
+            ->assertSee('<link rel="alternate" hreflang="x-default" href="' . $expectedEnUrl . '">', false)
+            ->assertSee('"@type":"Organization"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"@type":"Product"', false)
+            ->assertSee('Купить ', false);
+    }
+
+    public function test_stateless_robots_and_sitemaps_emit_no_cookies_and_support_noindex_mode(): void
+    {
+        $this->seed();
+
+        $robots = $this->get('/robots.txt');
+        $robots->assertStatus(200)
+            ->assertSee('Disallow: /*/login')
+            ->assertSee('Disallow: /*/order-lookup')
+            ->assertSee('Disallow: /*?sort=');
+        $this->assertCount(0, $robots->headers->getCookies());
+
+        foreach (['/sitemap.xml', '/sitemaps/static.xml', '/sitemaps/categories.xml', '/sitemaps/guides.xml'] as $uri) {
+            $res = $this->get($uri);
+            $res->assertStatus(200);
+            $this->assertCount(0, $res->headers->getCookies());
+        }
+
+        config()->set('store.noindex_site', true);
+
+        $this->get('/en')
+            ->assertStatus(200)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+        $this->get('/robots.txt')
+            ->assertStatus(200)
+            ->assertSee("Disallow: /");
+    }
+
+    public function test_brand_region_landing_filtered_noindex_and_eeat_guides(): void
+    {
+        $this->seed();
+
+        $product = Product::query()->with('category')->where('is_active', true)->firstOrFail();
+
+        $this->get("/en/catalog/{$product->category->slug}/{$product->region}")
+            ->assertStatus(200)
+            ->assertSee('"@type":"AggregateOffer"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false);
+
+        $this->get('/en/catalog?sort=price_asc')
+            ->assertStatus(200)
+            ->assertSee('<meta name="robots" content="noindex, follow">', false);
+
+        $this->get('/en/about')->assertStatus(200)->assertSee('VaultKey Digital');
+        $this->get('/ru/security')->assertStatus(200)->assertSee('AES-256');
+        $this->get('/en/guides')->assertStatus(200)->assertSee('PlayStation');
+
+        $this->get('/ru/guides/how-to-check-psn-account-region')
+            ->assertStatus(200)
+            ->assertSee('"@type":"Article"', false)
+            ->assertSee('"@type":"FAQPage"', false);
     }
 }

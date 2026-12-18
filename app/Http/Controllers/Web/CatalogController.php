@@ -6,15 +6,23 @@ use App\Enums\DeliveryMode;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Seo\SeoService;
+use App\Services\Settings\SettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
+    public function __construct(
+        private readonly SeoService $seo,
+        private readonly SettingsService $settings,
+    ) {
+    }
+
     public function index(Request $request, string $locale): View|JsonResponse
     {
-        return $this->renderCatalog($request, null);
+        return $this->renderCatalog($request, $locale, null, null);
     }
 
     public function category(Request $request, string $locale, string $categorySlug): View|JsonResponse
@@ -24,11 +32,35 @@ class CatalogController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        return $this->renderCatalog($request, $category);
+        return $this->renderCatalog($request, $locale, $category, null);
     }
 
-    private function renderCatalog(Request $request, ?Category $activeCategory): View|JsonResponse
+    public function categoryRegion(Request $request, string $locale, string $categorySlug, string $region): View|JsonResponse
     {
+        $category = Category::query()
+            ->where('slug', $categorySlug)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        $normalizedRegion = strtoupper($region) === 'GLOBAL' ? 'Global' : strtoupper($region);
+
+        $hasProducts = Product::query()
+            ->active()
+            ->where('category_id', $category->id)
+            ->where('region', $normalizedRegion)
+            ->exists();
+
+        abort_unless($hasProducts, 404);
+
+        return $this->renderCatalog($request, $locale, $category, $normalizedRegion);
+    }
+
+    private function renderCatalog(
+        Request $request,
+        string $locale,
+        ?Category $activeCategory,
+        ?string $lockedRegion,
+    ): View|JsonResponse {
         $allCategories = Category::query()
             ->active()
             ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
@@ -54,8 +86,9 @@ class CatalogController extends Controller
             $query->where('category_id', $activeCategory->id);
         }
 
-        if ($request->filled('region')) {
-            $query->where('region', (string) $request->string('region'));
+        $selectedRegion = $lockedRegion ?: ($request->filled('region') ? (string) $request->string('region') : '');
+        if ($selectedRegion !== '') {
+            $query->where('region', $selectedRegion);
         }
 
         if ($request->boolean('in_stock')) {
@@ -80,6 +113,11 @@ class CatalogController extends Controller
             });
         }
 
+        $priceStats = (clone $query)->selectRaw('MIN(price_usd) as min_p, MAX(price_usd) as max_p, COUNT(*) as total_p')->first();
+        $minPrice = (float) ($priceStats->min_p ?? 1.00);
+        $maxPrice = (float) ($priceStats->max_p ?? $minPrice);
+        $totalCount = (int) ($priceStats->total_p ?? 0);
+
         $sort = (string) $request->string('sort', 'featured');
         match ($sort) {
             'price_asc' => $query->orderBy('price_usd', 'asc'),
@@ -89,7 +127,6 @@ class CatalogController extends Controller
         };
 
         $products = $query->paginate(24)->withQueryString();
-        $regions = Product::query()->active()->distinct()->orderBy('region')->pluck('region');
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -98,14 +135,96 @@ class CatalogController extends Controller
             ]);
         }
 
+        $regions = Product::query()->active()->distinct()->orderBy('region')->pluck('region');
+        $categoryRegions = $activeCategory
+            ? Product::query()
+                ->active()
+                ->where('category_id', $activeCategory->id)
+                ->distinct()
+                ->orderBy('region')
+                ->pluck('region')
+            : collect();
+
+        $brandName = $this->settings->brandName();
+        $hasDynamicFilters = $request->filled('q')
+            || ($lockedRegion === null && $request->filled('region'))
+            || ($request->filled('sort') && $sort !== 'featured')
+            || $request->boolean('in_stock');
+
+        $baseUrl = match (true) {
+            $activeCategory !== null && $lockedRegion !== null => route('store.category.region', [
+                'locale' => $locale,
+                'categorySlug' => $activeCategory->slug,
+                'region' => $lockedRegion,
+            ]),
+            $activeCategory !== null => route('store.category', [
+                'locale' => $locale,
+                'categorySlug' => $activeCategory->slug,
+            ]),
+            default => route('store.catalog', ['locale' => $locale]),
+        };
+
+        $canonicalUrl = (! $hasDynamicFilters && $products->currentPage() > 1)
+            ? $baseUrl . '?page=' . $products->currentPage()
+            : $baseUrl;
+
+        $robotsMeta = $hasDynamicFilters ? 'noindex, follow' : null;
+
+        if ($activeCategory) {
+            $seoTitle = $this->seo->categoryMetaTitle($activeCategory, $lockedRegion, $locale, $brandName);
+            $seoDescription = $this->seo->categoryMetaDescription($activeCategory, $lockedRegion, $locale, $minPrice, $totalCount);
+            $h1Title = $this->seo->categoryHeading($activeCategory, $lockedRegion, $locale);
+        } else {
+            $seoTitle = __('store.catalog.title') . ' — ' . $brandName;
+            $seoDescription = __('store.catalog.subtitle');
+            $h1Title = __('store.catalog.title');
+        }
+
+        $breadcrumbs = [
+            ['name' => __('store.nav.home'), 'url' => route('store.home', ['locale' => $locale])],
+            ['name' => __('store.nav.catalog'), 'url' => route('store.catalog', ['locale' => $locale])],
+        ];
+        if ($activeCategory) {
+            $breadcrumbs[] = [
+                'name' => $this->seo->normalizeBrandLabel((string) $activeCategory->t('name', $locale)),
+                'url' => route('store.category', ['locale' => $locale, 'categorySlug' => $activeCategory->slug]),
+            ];
+        }
+        if ($activeCategory && $lockedRegion) {
+            $breadcrumbs[] = [
+                'name' => $lockedRegion,
+                'url' => $baseUrl,
+            ];
+        }
+
+        $collectionSchema = $this->seo->collectionSchema(
+            name: $h1Title,
+            description: $seoDescription,
+            url: $baseUrl,
+            lowPrice: $minPrice,
+            highPrice: $maxPrice,
+            offerCount: $totalCount,
+        );
+        $breadcrumbSchema = $this->seo->breadcrumbSchema($breadcrumbs);
+
         return view('store.catalog', [
             'categories' => $categories,
             'activeCategory' => $activeCategory,
+            'lockedRegion' => $lockedRegion,
+            'categoryRegions' => $categoryRegions,
             'products' => $products,
             'regions' => $regions,
+            'seoTitle' => $seoTitle,
+            'seoDescription' => $seoDescription,
+            'h1Title' => $h1Title,
+            'canonicalUrl' => $canonicalUrl,
+            'robotsMeta' => $robotsMeta,
+            'breadcrumbs' => $breadcrumbs,
+            'collectionSchema' => $collectionSchema,
+            'breadcrumbSchema' => $breadcrumbSchema,
             'filters' => [
                 'q' => (string) $request->string('q'),
-                'region' => (string) $request->string('region'),
+                'region' => $selectedRegion,
                 'in_stock' => $request->boolean('in_stock'),
                 'sort' => $sort,
             ],

@@ -1,13 +1,41 @@
 @extends('layouts.store')
 
-@section('title', ($activeCategory ? $activeCategory->t('name') : __('store.catalog.title')) . ' — ' . $brandName)
+@section('title', $seoTitle)
+@section('meta_description', $seoDescription)
+@section('canonical', $canonicalUrl)
+@if(!empty($robotsMeta))
+@section('robots_meta', $robotsMeta)
+@endif
+
+@push('schema')
+@if(isset($collectionSchema))
+<script type="application/ld+json">@json($collectionSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endif
+@if(isset($breadcrumbSchema))
+<script type="application/ld+json">@json($breadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endif
+@endpush
 
 @section('content')
+@if(!empty($breadcrumbs))
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        @foreach($breadcrumbs as $idx => $crumb)
+            @if($loop->last)
+                <li class="breadcrumb-item active" aria-current="page">{{ $crumb['name'] }}</li>
+            @else
+                <li class="breadcrumb-item"><a href="{{ $crumb['url'] }}">{{ $crumb['name'] }}</a></li>
+            @endif
+        @endforeach
+    </ol>
+</nav>
+@endif
+
 <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
     <div>
         <span class="vk-status-pill mb-2"><span class="vk-pulse-dot"></span>{{ __('store.vault2027.status_live') }}</span>
-        <h1 class="h2 fw-bold mb-1">{{ $activeCategory ? $activeCategory->t('name') : __('store.catalog.title') }}</h1>
-        <p class="vk-text-muted mb-0">{{ $activeCategory ? $activeCategory->t('description') : __('store.catalog.subtitle') }}</p>
+        <h1 class="h2 fw-bold mb-1">{{ $h1Title }}</h1>
+        <p class="vk-text-muted mb-0">{{ $seoDescription }}</p>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
         <span id="vk-catalog-region-pill" class="d-none"></span>
@@ -16,6 +44,22 @@
         </span>
     </div>
 </div>
+
+@if($activeCategory && isset($categoryRegions) && $categoryRegions->count() > 1)
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <span class="small vk-text-muted vk-mono">{{ __('store.product.region') }}:</span>
+    <a href="{{ route('store.category', ['locale' => $currentLocale, 'categorySlug' => $activeCategory->slug]) }}"
+       class="badge text-decoration-none {{ empty($lockedRegion) ? 'vk-btn-primary' : 'vk-badge-region' }} px-2 py-1">
+        {{ __('store.catalog.all_regions') }}
+    </a>
+    @foreach($categoryRegions as $regLink)
+        <a href="{{ route('store.category.region', ['locale' => $currentLocale, 'categorySlug' => $activeCategory->slug, 'region' => $regLink]) }}"
+           class="badge text-decoration-none {{ ($lockedRegion ?? null) === $regLink ? 'vk-btn-primary' : 'vk-badge-region' }} px-2 py-1">
+            {{ $regLink }}
+        </a>
+    @endforeach
+</div>
+@endif
 
 <div class="vk-category-rail mb-4">
     <a href="{{ route('store.catalog', ['locale' => $currentLocale]) }}"
@@ -26,7 +70,7 @@
         <a href="{{ route('store.category', ['locale' => $currentLocale, 'categorySlug' => $category->slug]) }}"
            class="btn btn-sm flex-shrink-0 d-inline-flex align-items-center gap-1 {{ $activeCategory && $activeCategory->id === $category->id ? 'vk-btn-primary' : 'vk-btn-glass' }}">
             @if($category->logo_url)
-                <img src="{{ $category->logo_url }}" alt="" class="vk-cat-pill-logo" loading="lazy">
+                <img src="{{ $category->logo_url }}" alt="" class="vk-cat-pill-logo" width="18" height="18" loading="lazy">
             @endif
             <span>{{ $category->t('name') }}</span>
             @if(isset($category->products_count))
@@ -38,7 +82,7 @@
 
 <form id="vk-catalog-filter-form"
       method="GET"
-      action="{{ $activeCategory ? route('store.category', ['locale' => $currentLocale, 'categorySlug' => $category->slug ?? $activeCategory->slug]) : route('store.catalog', ['locale' => $currentLocale]) }}"
+      action="{{ $activeCategory ? route('store.category', ['locale' => $currentLocale, 'categorySlug' => $activeCategory->slug]) : route('store.catalog', ['locale' => $currentLocale]) }}"
       class="vk-card p-3 mb-4">
     <div class="row g-2 align-items-center">
         <div class="col-md-4">

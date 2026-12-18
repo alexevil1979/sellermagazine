@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDesktopViewport = window.innerWidth >= 768;
     const body = document.body;
     const currentLocale = body?.dataset.locale || 'en';
     const catalogApiUrl = body?.dataset.catalogApi || '/api/v1/catalog';
@@ -130,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const originalCipher = cipherEl ? cipherEl.textContent.trim() : '';
 
             card.addEventListener('pointermove', (e) => {
-                if (prefersReducedMotion) return;
+                if (prefersReducedMotion || !isDesktopViewport || e.pointerType !== 'mouse') return;
                 const rect = card.getBoundingClientRect();
                 if (!rect.width || !rect.height) return;
                 const x = e.clientX - rect.left;
@@ -587,7 +588,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 11. Ambient Quantum Particle Field (Lightweight Canvas, Reduced-Motion Safe)
     // ------------------------------------------------------------------
     const canvas = document.getElementById('vk-particle-canvas');
-    if (canvas && !prefersReducedMotion) {
+    if (canvas && !prefersReducedMotion && isDesktopViewport) {
         const ctx = canvas.getContext('2d');
         if (ctx) {
             let w = (canvas.width = window.innerWidth);

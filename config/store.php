@@ -9,6 +9,7 @@ return [
     'currency' => 'USD',
     'default_locale' => 'en',
     'fallback_locale' => 'en',
+    'noindex_site' => filter_var(env('SEO_NOINDEX_SITE', false), FILTER_VALIDATE_BOOLEAN),
 
     'locales' => [
         'en' => [

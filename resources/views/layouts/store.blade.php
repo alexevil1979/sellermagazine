@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', $brandName)</title>
     <meta name="description" content="@yield('meta_description', __('store.hero.subtitle'))">
+    @hasSection('robots_meta')
+        <meta name="robots" content="@yield('robots_meta')">
+    @endif
     @if(!empty($gscVerification))
         <meta name="google-site-verification" content="{{ $gscVerification }}">
     @endif
@@ -12,7 +15,8 @@
         <meta name="freekassa-verification" content="{{ $fkVerificationMeta }}">
     @endif
 
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    @php $altUrls = []; @endphp
     @foreach($allLocales as $code => $loc)
         @php
             $segments = request()->segments();
@@ -22,10 +26,11 @@
                 array_unshift($segments, $code);
             }
             $altUrl = url('/' . implode('/', $segments));
+            $altUrls[$code] = $altUrl;
         @endphp
         <link rel="alternate" hreflang="{{ $loc['hreflang'] }}" href="{{ $altUrl }}">
     @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ url('/en') }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $altUrls['en'] ?? url('/en') }}">
 
     <meta name="theme-color" content="#050508">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -53,6 +58,10 @@
     @endif
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/store.css') }}?v={{ filemtime(public_path('assets/css/store.css')) }}">
+    @php
+        $orgSchema = app(\App\Services\Seo\SeoService::class)->organizationSchema($brandName, $supportEmail, $supportTelegram);
+    @endphp
+    <script type="application/ld+json">@json($orgSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
     @stack('schema')
 
     @if(!empty($gaId))
@@ -92,6 +101,9 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link text-nowrap" href="{{ route('store.catalog', ['locale' => $currentLocale]) }}">{{ __('store.nav.catalog') }}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-nowrap" href="{{ route('store.guides', ['locale' => $currentLocale]) }}">{{ __('store.nav.guides') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link text-nowrap" href="{{ route('store.how-to-buy', ['locale' => $currentLocale]) }}">{{ __('store.nav.how_to_buy') }}</a>
@@ -181,6 +193,7 @@
                 <h6 class="text-uppercase small fw-bold mb-3 vk-mono text-info">{{ __('store.footer.navigation') }}</h6>
                 <ul class="list-unstyled small d-grid gap-2">
                     <li><a class="link-light text-decoration-none" href="{{ route('store.catalog', ['locale' => $currentLocale]) }}">{{ __('store.nav.catalog') }}</a></li>
+                    <li><a class="link-light text-decoration-none" href="{{ route('store.guides', ['locale' => $currentLocale]) }}">{{ __('store.nav.guides') }}</a></li>
                     <li><a class="link-light text-decoration-none" href="{{ route('store.how-to-buy', ['locale' => $currentLocale]) }}">{{ __('store.nav.how_to_buy') }}</a></li>
                     <li><a class="link-light text-decoration-none" href="{{ route('store.order-lookup', ['locale' => $currentLocale]) }}">{{ __('store.nav.order_lookup') }}</a></li>
                     <li><a class="link-light text-decoration-none" href="{{ route('store.faq', ['locale' => $currentLocale]) }}">{{ __('store.nav.faq') }}</a></li>
@@ -189,6 +202,8 @@
             <div class="col-6 col-lg-2">
                 <h6 class="text-uppercase small fw-bold mb-3 vk-mono text-info">{{ __('store.footer.legal') }}</h6>
                 <ul class="list-unstyled small d-grid gap-2">
+                    <li><a class="link-light text-decoration-none" href="{{ route('store.about', ['locale' => $currentLocale]) }}">{{ __('store.nav.about') }}</a></li>
+                    <li><a class="link-light text-decoration-none" href="{{ route('store.security', ['locale' => $currentLocale]) }}">{{ __('store.nav.security') }}</a></li>
                     <li><a class="link-light text-decoration-none" href="{{ route('store.privacy', ['locale' => $currentLocale]) }}">{{ __('store.legal.privacy_title') }}</a></li>
                     <li><a class="link-light text-decoration-none" href="{{ route('store.terms', ['locale' => $currentLocale]) }}">{{ __('store.legal.terms_title') }}</a></li>
                     <li><a class="link-light text-decoration-none" href="{{ route('store.refunds', ['locale' => $currentLocale]) }}">{{ __('store.legal.refunds_title') }}</a></li>

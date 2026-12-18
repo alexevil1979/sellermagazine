@@ -4,6 +4,9 @@ return [
     'nav' => [
         'home' => 'Home',
         'catalog' => 'Catalog',
+        'guides' => 'Guides',
+        'about' => 'About VaultKey',
+        'security' => 'Security Center',
         'how_to_buy' => 'How to Buy',
         'order_lookup' => 'Order Lookup',
         'faq' => 'FAQ',

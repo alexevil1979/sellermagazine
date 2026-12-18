@@ -2,6 +2,15 @@
 
 @section('title', $brandName . ' — ' . __('store.hero.title'))
 
+@push('schema')
+@if(isset($websiteSchema))
+<script type="application/ld+json">@json($websiteSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endif
+@if(isset($faqSchema))
+<script type="application/ld+json">@json($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endif
+@endpush
+
 @section('content')
 <section class="vk-hero mb-5">
     <div class="row align-items-center g-4 g-lg-5">
@@ -270,6 +279,31 @@
         @endforeach
     </div>
 </section>
+
+@if(!empty($featuredGuides))
+<section class="mb-5 vk-reveal">
+    <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+        <div>
+            <h2 class="h3 fw-bold mb-1">{{ __('store.nav.guides') }}</h2>
+        </div>
+        <a href="{{ route('store.guides', ['locale' => $currentLocale]) }}" class="btn vk-btn-glass btn-sm">
+            {{ __('store.sections.view_all') }} &rarr;
+        </a>
+    </div>
+    <div class="row g-3">
+        @foreach($featuredGuides as $g)
+            <div class="col-md-6 col-lg-3">
+                <a href="{{ route('store.guides.show', ['locale' => $currentLocale, 'slug' => $g['slug']]) }}"
+                   class="card vk-card vk-card-hover p-3 text-decoration-none link-light h-100">
+                    <span class="badge vk-badge-region align-self-start mb-2">{{ $g['badge'] }}</span>
+                    <h3 class="h6 fw-bold mb-1">{{ $g['title'] }}</h3>
+                    <p class="small vk-text-muted mb-0">{{ $g['excerpt'] }}</p>
+                </a>
+            </div>
+        @endforeach
+    </div>
+</section>
+@endif
 
 <section class="vk-card vk-card-spatial p-4 p-lg-5 text-center vk-reveal" data-tilt>
     <h2 class="h4 fw-bold mb-2">{{ __('store.sections.support_cta_title') }}</h2>

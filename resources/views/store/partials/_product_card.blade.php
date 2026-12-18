@@ -6,6 +6,8 @@
                 @if($thumb)
                     <img src="{{ $thumb }}"
                          alt="{{ $product->t('name') }}"
+                         width="140"
+                         height="112"
                          loading="lazy"
                          data-fallback-logo="{{ $product->category?->logo_url ?? '' }}"
                          data-fallback-icon="{{ $product->category?->icon ?: 'bi-controller' }}">

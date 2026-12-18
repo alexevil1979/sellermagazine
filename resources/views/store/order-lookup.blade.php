@@ -1,6 +1,7 @@
 @extends('layouts.store')
 
 @section('title', __('store.order.lookup_title') . ' — ' . $brandName)
+@section('robots_meta', 'noindex, nofollow')
 
 @section('content')
 <div class="row justify-content-center">

@@ -4,6 +4,9 @@ return [
     'nav' => [
         'home' => 'Главная',
         'catalog' => 'Каталог',
+        'guides' => 'Гайды',
+        'about' => 'О компании',
+        'security' => 'Безопасность',
         'how_to_buy' => 'Как купить',
         'order_lookup' => 'Проверка заказа',
         'faq' => 'FAQ',

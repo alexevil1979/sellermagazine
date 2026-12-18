@@ -147,16 +147,16 @@ class FKWalletCatalogSyncService
                     continue;
                 }
 
-                $currency = strtoupper((string) ($item['currency'] ?? 'RUB'));
+                $currency = strtoupper($this->toScalarString($item['currency'] ?? 'RUB') ?: 'RUB');
                 $costUsd = $this->convertToUsd($priceRaw, $currency, $usdCourse);
                 $region = $this->detectRegion($item, $leafCat, $rootCat);
 
-                $enName = $this->cleanText((string) ($item['name_en'] ?? $item['name_ru'] ?? "Product {$externalId}"));
-                $ruName = $this->cleanText((string) ($item['name_ru'] ?? $enName));
+                $enName = $this->cleanText($this->toScalarString($item['name_en'] ?? $item['name_ru'] ?? "Product {$externalId}"));
+                $ruName = $this->cleanText($this->toScalarString($item['name_ru'] ?? $enName));
                 $denomination = $this->extractDenomination($enName, $ruName);
 
-                $enDesc = $this->cleanText((string) ($item['description_en'] ?? $item['description_ru'] ?? ''));
-                $ruDesc = $this->cleanText((string) ($item['description_ru'] ?? $enDesc));
+                $enDesc = $this->cleanText($this->toScalarString($item['description_en'] ?? $item['description_ru'] ?? ''));
+                $ruDesc = $this->cleanText($this->toScalarString($item['description_ru'] ?? $enDesc));
                 if ($enDesc === '') {
                     $enDesc = "{$enName} — official digital voucher/top-up delivered automatically via {$rootModel->t('name', 'en')}.";
                 }
@@ -164,8 +164,8 @@ class FKWalletCatalogSyncService
                     $ruDesc = "{$ruName} — автоматическое пополнение / цифровой код через {$rootModel->t('name', 'ru')}.";
                 }
 
-                $enHelp = $this->cleanText((string) ($item['help_description_en'] ?? $item['help_description_ru'] ?? ''));
-                $ruHelp = $this->cleanText((string) ($item['help_description_ru'] ?? $enHelp));
+                $enHelp = $this->cleanText($this->toScalarString($item['help_description_en'] ?? $item['help_description_ru'] ?? ''));
+                $ruHelp = $this->cleanText($this->toScalarString($item['help_description_ru'] ?? $enHelp));
 
                 $regionRestrictions = null;
                 if ($region !== 'Global') {
@@ -221,7 +221,7 @@ class FKWalletCatalogSyncService
                     'cost_usd' => number_format($costUsd, 2, '.', ''),
                     'external_price_currency' => $currency,
                     'external_price_raw' => number_format($priceRaw, 2, '.', ''),
-                    'price_type' => strtoupper((string) ($item['price_type'] ?? 'FIXED')),
+                    'price_type' => strtoupper($this->toScalarString($item['price_type'] ?? 'FIXED') ?: 'FIXED'),
                     'min_amount' => isset($item['min_amount']) && is_numeric($item['min_amount']) ? (float) $item['min_amount'] : null,
                     'max_amount' => isset($item['max_amount']) && is_numeric($item['max_amount']) ? (float) $item['max_amount'] : null,
                     'required_fields' => $fields !== [] ? $fields : null,
@@ -345,11 +345,11 @@ class FKWalletCatalogSyncService
      */
     private function upsertRootCategory(array $cat): Category
     {
-        $externalId = (string) $cat['id'];
-        $enName = $this->cleanText((string) ($cat['name_en'] ?? $cat['name_ru'] ?? "Category {$externalId}"));
-        $ruName = $this->cleanText((string) ($cat['name_ru'] ?? $enName));
-        $enDesc = $this->cleanText((string) ($cat['description_en'] ?? $cat['description_ru'] ?? ''));
-        $ruDesc = $this->cleanText((string) ($cat['description_ru'] ?? $enDesc));
+        $externalId = $this->toScalarString($cat['id']);
+        $enName = $this->cleanText($this->toScalarString($cat['name_en'] ?? $cat['name_ru'] ?? "Category {$externalId}"));
+        $ruName = $this->cleanText($this->toScalarString($cat['name_ru'] ?? $enName));
+        $enDesc = $this->cleanText($this->toScalarString($cat['description_en'] ?? $cat['description_ru'] ?? ''));
+        $ruDesc = $this->cleanText($this->toScalarString($cat['description_ru'] ?? $enDesc));
 
         if ($enDesc === '') {
             $enDesc = "Digital vouchers & instant top-ups for {$enName}.";
@@ -363,7 +363,7 @@ class FKWalletCatalogSyncService
             ->where('external_id', $externalId)
             ->first();
 
-        $slugBase = Str::slug((string) ($cat['slug'] ?: $enName));
+        $slugBase = Str::slug($this->toScalarString($cat['slug'] ?? '') ?: $enName);
         if ($slugBase === '') {
             $slugBase = 'fk-cat';
         }
@@ -425,11 +425,11 @@ class FKWalletCatalogSyncService
     private function detectRegion(array $item, array $leafCat, array $rootCat): string
     {
         $haystacks = [
-            (string) ($item['name_en'] ?? ''),
-            (string) ($leafCat['name_en'] ?? ''),
-            (string) ($item['name_ru'] ?? ''),
-            (string) ($leafCat['name_ru'] ?? ''),
-            (string) ($rootCat['name_en'] ?? ''),
+            $this->toScalarString($item['name_en'] ?? ''),
+            $this->toScalarString($leafCat['name_en'] ?? ''),
+            $this->toScalarString($item['name_ru'] ?? ''),
+            $this->toScalarString($leafCat['name_ru'] ?? ''),
+            $this->toScalarString($rootCat['name_en'] ?? ''),
         ];
 
         $knownCodes = [
@@ -513,18 +513,56 @@ class FKWalletCatalogSyncService
             }
 
             $normalized[] = [
-                'key' => (string) $field['key'],
-                'label' => $this->cleanText((string) ($field['label'] ?? $field['placeholder'] ?? $field['key'])),
-                'placeholder' => $this->cleanText((string) ($field['placeholder'] ?? '')),
-                'info' => $this->cleanText((string) ($field['info'] ?? '')),
-                'regex' => is_string($field['regex'] ?? null) ? $field['regex'] : null,
-                'type' => (string) ($field['type'] ?? 'TEXT'),
+                'key' => $this->toScalarString($field['key']),
+                'label' => $this->cleanText($this->toScalarString($field['label'] ?? $field['placeholder'] ?? $field['key'])),
+                'placeholder' => $this->cleanText($this->toScalarString($field['placeholder'] ?? '')),
+                'info' => $this->cleanText($this->toScalarString($field['info'] ?? '')),
+                'regex' => is_string($field['regex'] ?? null) && trim($field['regex']) !== '' ? $field['regex'] : null,
+                'type' => $this->toScalarString($field['type'] ?? 'TEXT') ?: 'TEXT',
                 'required' => (bool) ($field['required'] ?? true),
                 'values' => is_array($field['values'] ?? null) ? array_values($field['values']) : null,
             ];
         }
 
         return $normalized;
+    }
+
+    private function toScalarString(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        if (is_int($value) || is_float($value)) {
+            return (string) $value;
+        }
+
+        if (is_bool($value)) {
+            return $value ? '1' : '';
+        }
+
+        if (is_array($value)) {
+            foreach (['en', 'ru'] as $preferredKey) {
+                if (isset($value[$preferredKey])) {
+                    $resolved = trim($this->toScalarString($value[$preferredKey]));
+                    if ($resolved !== '') {
+                        return $resolved;
+                    }
+                }
+            }
+
+            $parts = [];
+            foreach ($value as $item) {
+                $str = trim($this->toScalarString($item));
+                if ($str !== '') {
+                    $parts[] = $str;
+                }
+            }
+
+            return implode(' ', $parts);
+        }
+
+        return '';
     }
 
     private function buildProductSlug(string $enName, string $externalId): string

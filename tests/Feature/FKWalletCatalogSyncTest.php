@@ -130,6 +130,7 @@ class FKWalletCatalogSyncTest extends TestCase
                                     'key' => 'Input1',
                                     'label' => 'Telegram Username',
                                     'placeholder' => '@username',
+                                    'info' => ['ru' => 'Введите логин', 'en' => 'Enter your Telegram handle'],
                                     'regex' => '^@[a-zA-Z0-9_]{3,}$',
                                     'type' => 'TEXT',
                                     'required' => true,
@@ -178,6 +179,7 @@ class FKWalletCatalogSyncTest extends TestCase
         $this->assertFalse($stars->is_demo);
         $this->assertSame('Global', $stars->region);
         $this->assertSame('Input1', $stars->required_fields[0]['key'] ?? null);
+        $this->assertSame('Enter your Telegram handle', $stars->required_fields[0]['info'] ?? null);
 
         $apple = Product::where('external_provider', 'fkwallet')->where('external_id', '2001')->firstOrFail();
         $this->assertSame('2.00', (string) $apple->cost_usd);

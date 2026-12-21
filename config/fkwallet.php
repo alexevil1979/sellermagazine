@@ -19,11 +19,12 @@ return [
         'secret_word_1' => env('FREEKASSA_SECRET_WORD_1', ''),
         'secret_word_2' => env('FREEKASSA_SECRET_WORD_2', ''),
         'payment_system_id' => env('FREEKASSA_PAYMENT_SYSTEM_ID', ''),
+        'use_sci_checkout' => filter_var(env('FREEKASSA_USE_SCI_CHECKOUT', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'allowed_ips' => array_values(array_filter(array_map(
         'trim',
-        explode(',', env('FKWALLET_ALLOWED_IPS', '168.119.157.136,168.119.60.227,178.154.197.79,51.250.54.238'))
+        explode(',', env('FKWALLET_ALLOWED_IPS', '168.119.157.136,168.119.60.227,178.154.197.79,51.250.54.238,141.133.135.95'))
     ))),
 
     'verify_ip' => filter_var(env('FKWALLET_VERIFY_IP', true), FILTER_VALIDATE_BOOLEAN),

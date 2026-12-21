@@ -105,4 +105,4 @@ sudo supervisorctl start vaultkey-worker:*
 3. Configure **Fail URL** to:
    `https://vaultkey.store/en/payment/return/fail`
 4. Verify your firewall allows inbound HTTPS from FKWallet/FreeKassa official server IPs:
-   `168.119.157.136`, `168.119.60.227`, `178.154.197.79`, `51.250.54.238`.
+   `168.119.157.136`, `168.119.60.227`, `178.154.197.79`, `51.250.54.238`, `141.133.135.95`.

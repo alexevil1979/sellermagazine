@@ -28,6 +28,7 @@ Based on the official FKWallet API v1 documentation (`https://api.fkwallet.io/v1
   - `168.119.60.227`
   - `178.154.197.79`
   - `51.250.54.238`
+  - `141.133.135.95`
 - **Idempotency & Concurrency:** Webhook processing acquires pessimistic row locks (`SELECT ... FOR UPDATE`) on `orders` and `payments`, checks `provider_transaction_id` uniqueness and current order/payment state, logs `duplicate_ignored`, and returns `200 YES` without triggering duplicate digital delivery.
 - **Full Auditability:** Every outbound request, response, status poll, rejection, and verified callback is persisted in `payment_events` with scrubbed headers.
 

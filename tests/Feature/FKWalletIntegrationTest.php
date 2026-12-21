@@ -26,11 +26,13 @@ class FKWalletIntegrationTest extends TestCase
 
     private function createOrderWithInventory(int $codeCount = 2): array
     {
-        $category = Category::create([
-            'slug' => 'psn',
-            'name' => ['en' => 'PSN'],
-            'is_active' => true,
-        ]);
+        $category = Category::firstOrCreate(
+            ['slug' => 'psn'],
+            [
+                'name' => ['en' => 'PSN'],
+                'is_active' => true,
+            ]
+        );
 
         $product = Product::create([
             'category_id' => $category->id,
@@ -49,10 +51,10 @@ class FKWalletIntegrationTest extends TestCase
             $inv->addCode($product, "FK-KEY-{$product->id}-{$i}");
         }
 
-        $customer = Customer::create([
-            'name' => 'FK Buyer',
-            'email' => 'fkbuyer@example.test',
-        ]);
+        $customer = Customer::firstOrCreate(
+            ['email' => 'fkbuyer@example.test'],
+            ['name' => 'FK Buyer']
+        );
 
         return app(OrderService::class)->createOrder(
             $customer,
@@ -232,5 +234,57 @@ class FKWalletIntegrationTest extends TestCase
         $service->getWalletHistory();
 
         Http::assertSent(fn ($request) => $request->hasHeader('Authorization', $expectedBearer));
+    }
+
+    public function test_fk_merchant_uses_sci_checkout_when_enabled_and_keeps_api_key_for_status_check(): void
+    {
+        Http::fake([
+            'https://api.fk.life/v1/orders/create' => Http::response([
+                'type' => 'error',
+                'message' => 'i is required',
+            ], 400),
+        ]);
+
+        // 1. use_sci_checkout => true skips /orders/create and builds signed SCI URL
+        config([
+            'fkwallet.mode' => 'fk_merchant',
+            'fkwallet.freekassa.shop_id' => '78801',
+            'fkwallet.freekassa.api_key' => 'test_fk_api_key',
+            'fkwallet.freekassa.secret_word_1' => 'sec1',
+            'fkwallet.freekassa.secret_word_2' => 'sec2',
+            'fkwallet.freekassa.payment_system_id' => '',
+            'fkwallet.freekassa.use_sci_checkout' => true,
+        ]);
+
+        $created = $this->createOrderWithInventory();
+        $order = $created['order'];
+        $token = $created['public_token'];
+
+        $expectedSign = md5("78801:25.00:sec1:USD:{$order->order_number}");
+
+        $response = $this->post("/en/orders/{$order->order_number}/pay", ['token' => $token]);
+        $location = (string) $response->headers->get('Location');
+        $this->assertStringStartsWith('https://pay.fk.money/?', $location);
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+        $this->assertSame('78801', $query['m'] ?? null);
+        $this->assertSame('25.00', $query['oa'] ?? null);
+        $this->assertSame('USD', $query['currency'] ?? null);
+        $this->assertSame($order->order_number, $query['o'] ?? null);
+        $this->assertSame($expectedSign, $query['s'] ?? null);
+        Http::assertNothingSent();
+
+        // 2. Fallback to SCI when use_sci_checkout => false, payment_system_id empty, and /orders/create returns 400
+        config(['fkwallet.freekassa.use_sci_checkout' => false]);
+        $created2 = $this->createOrderWithInventory();
+        $order2 = $created2['order'];
+        $token2 = $created2['public_token'];
+
+        $expectedSign2 = md5("78801:25.00:sec1:USD:{$order2->order_number}");
+        $response2 = $this->post("/en/orders/{$order2->order_number}/pay", ['token' => $token2]);
+        $location2 = (string) $response2->headers->get('Location');
+        $this->assertStringStartsWith('https://pay.fk.money/?', $location2);
+        parse_str((string) parse_url($location2, PHP_URL_QUERY), $query2);
+        $this->assertSame($expectedSign2, $query2['s'] ?? null);
+        Http::assertSentCount(1);
     }
 }

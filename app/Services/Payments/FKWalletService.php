@@ -402,9 +402,12 @@ class FKWalletService implements PaymentGatewayInterface
     {
         $shopId = (string) config('fkwallet.freekassa.shop_id', '');
         $apiKey = (string) config('fkwallet.freekassa.api_key', '');
+        $secret1 = (string) config('fkwallet.freekassa.secret_word_1', '');
+        $paymentSystemId = config('fkwallet.freekassa.payment_system_id');
+        $useSciCheckout = (bool) config('fkwallet.freekassa.use_sci_checkout', false);
         $apiBase = rtrim((string) config('fkwallet.freekassa.api_base_url', 'https://api.fk.life/v1'), '/');
 
-        if ($shopId !== '' && $apiKey !== '') {
+        if ($shopId !== '' && $apiKey !== '' && ! $useSciCheckout) {
             $payload = [
                 'shopId' => (int) $shopId,
                 'nonce' => time() . random_int(100, 999),
@@ -415,7 +418,6 @@ class FKWalletService implements PaymentGatewayInterface
                 'ip' => $clientIp ?: '127.0.0.1',
             ];
 
-            $paymentSystemId = config('fkwallet.freekassa.payment_system_id');
             if (! empty($paymentSystemId)) {
                 $payload['i'] = (int) $paymentSystemId;
             }
@@ -464,7 +466,11 @@ class FKWalletService implements PaymentGatewayInterface
                     return new PaymentInitResult($payment->fresh(), $payUrl, 'fk_merchant', $providerTxId);
                 }
 
-                throw new PaymentGatewayException('FK Merchant API error: ' . ($json['message'] ?? $response->body()));
+                if (empty($paymentSystemId) && $secret1 !== '') {
+                    // Graceful fallback to universal SCI checkout when no fixed payment system ID is configured
+                } else {
+                    throw new PaymentGatewayException('FK Merchant API error: ' . ($json['message'] ?? $response->body()));
+                }
             } catch (Throwable $e) {
                 if ($e instanceof PaymentGatewayException) {
                     throw $e;

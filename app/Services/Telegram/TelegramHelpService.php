@@ -50,6 +50,20 @@ class TelegramHelpService
     public function article(string $key, string $locale = 'en'): array
     {
         $loc = $this->normalizeLocale($locale);
+
+        if (str_starts_with($key, 'guide:')) {
+            $slug = substr($key, 6);
+            $guide = $this->guides->findBySlug($slug, $loc);
+            if ($guide !== null) {
+                return [
+                    'key' => $key,
+                    'title' => (string) ($guide['title'] ?: $slug),
+                    'body' => $this->formatGuideText($guide),
+                    'url' => route('store.guides.show', ['locale' => $loc, 'slug' => $guide['slug']]),
+                ];
+            }
+        }
+
         $title = trans("telegram.help.topics.{$key}", [], $loc);
 
         $guideMap = [

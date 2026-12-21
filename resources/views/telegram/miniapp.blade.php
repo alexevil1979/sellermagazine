@@ -69,6 +69,6 @@
 
     <div id="vk-toast" class="vk-toast" hidden></div>
 
-    <script src="{{ asset('assets/telegram/miniapp.js') }}?v=2"></script>
+    <script src="{{ asset('assets/telegram/miniapp.js') }}?v=3"></script>
 </body>
 </html>

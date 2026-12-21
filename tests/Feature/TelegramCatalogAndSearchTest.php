@@ -128,5 +128,43 @@ class TelegramCatalogAndSearchTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.delivery_badge', 'instant')
             ->assertJsonPath('data.region', 'TR');
+
+        // Guide article lookup via guide:<slug> key
+        $this->withHeaders(['X-Telegram-Init-Data' => $this->initData])
+            ->getJson('/api/v1/tg/help?topic=guide:valorant-points-vp-redeem-without-region-error')
+            ->assertOk()
+            ->assertJsonPath('article.key', 'guide:valorant-points-vp-redeem-without-region-error');
+
+        // Games section maps real production game slugs like lol-941 and freefire-56
+        $lolCat = Category::create(['slug' => 'lol-941', 'name' => ['en' => 'League of Legends'], 'is_active' => true]);
+        Product::create([
+            'category_id' => $lolCat->id,
+            'sku' => 'LOL-RP-1',
+            'slug' => 'lol-rp-1',
+            'name' => ['en' => 'LoL RP'],
+            'description' => ['en' => 'RP'],
+            'region' => 'EU',
+            'price_usd' => 10.00,
+            'delivery_mode' => DeliveryMode::FkWalletApi,
+            'is_active' => true,
+        ]);
+        $ffCat = Category::create(['slug' => 'freefire-56', 'name' => ['en' => 'Free Fire CIS'], 'is_active' => true]);
+        Product::create([
+            'category_id' => $ffCat->id,
+            'sku' => 'FF-100',
+            'slug' => 'ff-100',
+            'name' => ['en' => 'Free Fire Diamonds'],
+            'description' => ['en' => 'Diamonds'],
+            'region' => 'CIS',
+            'price_usd' => 2.00,
+            'delivery_mode' => DeliveryMode::FkWalletApi,
+            'is_active' => true,
+        ]);
+
+        $reBoot = $this->withHeaders(['X-Telegram-Init-Data' => $this->initData])
+            ->getJson('/api/v1/tg/bootstrap')
+            ->assertOk();
+        $reSections = collect($reBoot->json('sections'))->keyBy('key');
+        $this->assertSame(4, $reSections['games']['count']);
     }
 }

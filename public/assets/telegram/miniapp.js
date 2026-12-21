@@ -298,9 +298,39 @@
         }
     }
 
+    function renderDynamicFieldHtml(fld, value, attrName, attrVal) {
+        const key = String(fld.key || '');
+        const label = String(fld.label || fld.placeholder || key);
+        const placeholder = String(fld.placeholder || '');
+        const info = String(fld.info || '');
+        const requiredAttr = fld.required ? ' *' : '';
+        const val = value != null ? String(value) : '';
+        const dataAttrs = `${attrName}="${esc(attrVal)}" data-field-key="${esc(key)}" data-field-required="${fld.required ? '1' : '0'}" data-field-label="${esc(label)}"`;
+
+        let controlHtml = '';
+        if (Array.isArray(fld.values) && fld.values.length > 0) {
+            const optionsHtml = fld.values.map((opt) => {
+                const optVal = (opt && typeof opt === 'object') ? String(opt.value ?? opt.id ?? opt.key ?? '') : String(opt);
+                const optLbl = (opt && typeof opt === 'object') ? String(opt.label ?? opt.name ?? optVal) : optVal;
+                return `<option value="${esc(optVal)}" ${optVal === val ? 'selected' : ''}>${esc(optLbl)}</option>`;
+            }).join('');
+            controlHtml = `<select class="vk-select" ${dataAttrs}><option value="">—</option>${optionsHtml}</select>`;
+        } else {
+            controlHtml = `<input type="text" class="vk-input" ${dataAttrs} value="${esc(val)}" placeholder="${esc(placeholder)}">`;
+        }
+
+        return `
+            <div>
+                <label class="vk-muted" style="font-size:11px;display:block;margin-bottom:4px;">${esc(label)}${requiredAttr}</label>
+                ${controlHtml}
+                ${info ? `<div class="vk-muted" style="font-size:10.5px;margin-top:3px;">${esc(info)}</div>` : ''}
+            </div>`;
+    }
+
     function renderCatalog() {
         const f = state.filters;
         const m = state.catalogMeta || { total: 0, current_page: 1, last_page: 1 };
+        const cats = (state.catalogFacets && Array.isArray(state.catalogFacets.categories)) ? state.catalogFacets.categories : [];
         $view.innerHTML = `
             <div class="vk-search-bar">
                 <input type="search" class="vk-input" id="vk-cat-q" value="${esc(f.q)}" placeholder="${esc(t('search_placeholder'))}">
@@ -312,6 +342,14 @@
                     <button type="button" class="vk-chip ${f.section === s.key ? 'is-active' : ''}" data-sec="${esc(s.key)}">${esc(s.label)}</button>
                 `).join('')}
             </div>
+            ${cats.length > 1 ? `
+                <div class="vk-chips">
+                    <button type="button" class="vk-chip ${f.category === '' ? 'is-active' : ''}" data-cat="">All brands</button>
+                    ${cats.map((c) => `
+                        <button type="button" class="vk-chip ${String(f.category) === String(c.id) ? 'is-active' : ''}" data-cat="${esc(c.id)}">${esc(c.name)} (${c.count})</button>
+                    `).join('')}
+                </div>
+            ` : ''}
             <div class="vk-chips">
                 <button type="button" class="vk-chip ${f.in_stock ? 'is-active' : ''}" id="vk-chip-stock">${esc(t('in_stock_only'))}</button>
                 <button type="button" class="vk-chip ${f.instant_only ? 'is-active' : ''}" id="vk-chip-instant">${esc(t('instant_only'))}</button>
@@ -333,6 +371,9 @@
         });
         $view.querySelectorAll('[data-sec]').forEach((c) => {
             c.addEventListener('click', () => { state.filters.section = c.dataset.sec; state.filters.category = ''; loadCatalog(1, false); });
+        });
+        $view.querySelectorAll('[data-cat]').forEach((c) => {
+            c.addEventListener('click', () => { state.filters.category = c.dataset.cat; loadCatalog(1, false); });
         });
         document.getElementById('vk-chip-stock').addEventListener('click', () => { state.filters.in_stock = !state.filters.in_stock; loadCatalog(1, false); });
         document.getElementById('vk-chip-instant').addEventListener('click', () => { state.filters.instant_only = !state.filters.instant_only; loadCatalog(1, false); });
@@ -379,6 +420,13 @@
                         </select>
                     </div>
                     <div>
+                        <label class="vk-muted" style="font-size:11px">eSIM Validity (days)</label>
+                        <select class="vk-select" id="flt-esim-days">
+                            <option value="">Any</option>
+                            ${(esim.validity_days || []).map((d) => `<option value="${esc(d)}" ${String(f.esim_days) === String(d) ? 'selected' : ''}>${esc(d)} days</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
                         <label class="vk-muted" style="font-size:11px">eSIM Plan</label>
                         <select class="vk-select" id="flt-esim-plan">
                             <option value="">Any</option>
@@ -395,7 +443,7 @@
 
         document.getElementById('flt-reset').addEventListener('click', () => {
             state.filters.region = ''; state.filters.min_price = ''; state.filters.max_price = '';
-            state.filters.esim_data = ''; state.filters.esim_plan = ''; state.filters.sort = 'popular';
+            state.filters.esim_data = ''; state.filters.esim_days = ''; state.filters.esim_plan = ''; state.filters.sort = 'popular';
             closeSheet(); loadCatalog(1, false);
         });
         document.getElementById('flt-apply').addEventListener('click', () => {
@@ -404,8 +452,10 @@
             state.filters.min_price = document.getElementById('flt-min').value;
             state.filters.max_price = document.getElementById('flt-max').value;
             const ed = document.getElementById('flt-esim-data');
+            const ey = document.getElementById('flt-esim-days');
             const ep = document.getElementById('flt-esim-plan');
             if (ed) state.filters.esim_data = ed.value;
+            if (ey) state.filters.esim_days = ey.value;
             if (ep) state.filters.esim_plan = ep.value;
             closeSheet(); loadCatalog(1, false);
         });
@@ -418,12 +468,7 @@
             const p = res.data;
             const badgeClass = p.is_instant ? 'vk-tag-instant' : 'vk-tag-manual';
             const badgeText = p.is_instant ? '🟢 ' + t('instant_badge') : '🟡 ' + t('manual_badge');
-            const fieldsHtml = (p.required_fields || []).map((fld) => `
-                <div>
-                    <label class="vk-muted" style="font-size:11px">${esc(fld.label || fld.key)} ${fld.required ? '*' : ''}</label>
-                    <input type="text" class="vk-input" data-req-field="${esc(fld.key)}" placeholder="${esc(fld.placeholder || '')}">
-                </div>
-            `).join('');
+            const fieldsHtml = (p.required_fields || []).map((fld) => renderDynamicFieldHtml(fld, '', 'data-req-field', fld.key)).join('');
 
             openSheet(p.name, `
                 <div class="vk-stack">
@@ -482,6 +527,14 @@
 
             const $buy = document.getElementById('prd-buy-now');
             if ($buy) $buy.addEventListener('click', () => {
+                const missingEl = Array.from($sheetBody.querySelectorAll('[data-req-field]')).find(
+                    (el) => el.dataset.fieldRequired === '1' && !el.value.trim()
+                );
+                if (missingEl) {
+                    toast((missingEl.dataset.fieldLabel || 'Field') + ' is required');
+                    missingEl.focus();
+                    return;
+                }
                 if (!document.getElementById('prd-region-ok').checked) {
                     toast(t('region_confirm_label'));
                     return;
@@ -566,11 +619,26 @@
         const total = opts.directProduct ? opts.directProduct.price_usd : (opts.cart ? opts.cart.subtotal_usd : '0.00');
         const idempKey = 'ma_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
 
+        let cartFieldsHtml = '';
+        if (opts.cart && Array.isArray(opts.cart.items)) {
+            cartFieldsHtml = opts.cart.items.map((item) => {
+                const reqs = (item.product && Array.isArray(item.product.required_fields)) ? item.product.required_fields : [];
+                if (!reqs.length) return '';
+                const existing = item.customer_fields || {};
+                return `
+                    <div class="vk-card vk-stack" style="gap:8px">
+                        <div style="font-size:12px;font-weight:600;color:var(--vk-cyan)">${esc(item.product.name)}</div>
+                        ${reqs.map((fld) => renderDynamicFieldHtml(fld, existing[fld.key] || '', 'data-cart-field-pid', item.product_id)).join('')}
+                    </div>`;
+            }).join('');
+        }
+
         openSheet(t('checkout'), `
             <div class="vk-stack">
                 <div class="vk-card" style="display:flex;justify-content:space-between;">
                     <span>Total (USD)</span><strong class="vk-price">$${esc(total)}</strong>
                 </div>
+                ${cartFieldsHtml}
                 <input type="text" class="vk-input" id="chk-name" placeholder="Name" value="${esc(u.name || '')}">
                 <input type="email" class="vk-input" id="chk-email" placeholder="Email" value="${esc(u.email || '')}">
                 <input type="text" class="vk-input" id="chk-tg" placeholder="@username" value="${esc(u.telegram || '')}">
@@ -598,13 +666,27 @@
                     payload.product_id = opts.directProduct.id;
                     payload.quantity = 1;
                     payload.customer_fields = opts.directFields || {};
+                } else {
+                    const itemFields = {};
+                    $sheetBody.querySelectorAll('[data-cart-field-pid]').forEach((el) => {
+                        const pid = el.dataset.cartFieldPid;
+                        const key = el.dataset.fieldKey;
+                        const val = el.value.trim();
+                        if (pid && key && val) {
+                            if (!itemFields[pid]) itemFields[pid] = {};
+                            itemFields[pid][key] = val;
+                        }
+                    });
+                    payload.item_fields = itemFields;
                 }
                 const res = await api('/checkout', { method: 'POST', body: payload });
                 if (!opts.directProduct) {
                     state.cartCount = 0;
                     updateChrome();
                 }
-                if (res.payment_url && /^https?:\/\//i.test(res.payment_url)) {
+                if (res.payment_error) {
+                    toast(res.payment_error);
+                } else if (res.payment_url && /^https?:\/\//i.test(res.payment_url)) {
                     if (tg && tg.openLink) tg.openLink(res.payment_url);
                     else window.open(res.payment_url, '_blank');
                 }
@@ -762,7 +844,10 @@
                 </div>
                 <div class="vk-stack" style="margin-bottom:14px">
                     <a class="vk-btn vk-btn-primary" href="https://t.me/${esc(supportHandle)}" target="_blank" rel="noopener">${esc(t('contact_tg'))}</a>
-                    <button type="button" class="vk-btn vk-btn-secondary" id="vk-new-ticket-btn">${esc(t('create_ticket'))}</button>
+                    <div class="vk-btn-row">
+                        <button type="button" class="vk-btn vk-btn-secondary" id="vk-new-ticket-btn">${esc(t('create_ticket'))}</button>
+                        <button type="button" class="vk-btn vk-btn-secondary" id="vk-my-tickets-btn">${esc(t('my_tickets', 'My Tickets'))}</button>
+                    </div>
                 </div>
                 <div class="vk-stack">
                     ${(res.data || []).map((item) => `
@@ -780,16 +865,54 @@
                 if (e.key === 'Enter') loadHelp(e.target.value.trim());
             });
             document.getElementById('vk-new-ticket-btn').addEventListener('click', openTicketSheet);
+            document.getElementById('vk-my-tickets-btn').addEventListener('click', openMyTicketsSheet);
             $view.querySelectorAll('[data-help-key]').forEach((b) => {
                 b.addEventListener('click', async () => {
                     const key = b.dataset.helpKey;
-                    if (key.startsWith('guide:')) return;
-                    const art = await api('/help?topic=' + encodeURIComponent(key));
-                    openSheet(art.article.title, `<div style="font-size:13px;line-height:1.55">${art.article.body}</div>`);
+                    try {
+                        const art = await api('/help?topic=' + encodeURIComponent(key));
+                        openSheet(art.article.title, `<div style="font-size:13px;line-height:1.55">${art.article.body}</div>`);
+                    } catch (err) {
+                        toast(err.message);
+                    }
                 });
             });
         } catch (err) {
             $view.innerHTML = `<div class="vk-empty">${esc(err.message)}</div>`;
+        }
+    }
+
+    async function openMyTicketsSheet() {
+        openSheet(t('my_tickets', 'My Tickets'), `<div class="vk-loader-wrap"><div class="vk-spinner"></div></div>`);
+        try {
+            const res = await api('/tickets');
+            const list = res.data || [];
+            if (!list.length) {
+                openSheet(t('my_tickets', 'My Tickets'), `<div class="vk-empty">No tickets yet.</div>`);
+                return;
+            }
+            openSheet(t('my_tickets', 'My Tickets'), `
+                <div class="vk-stack">
+                    ${list.map((tk) => `
+                        <div class="vk-card vk-stack" style="gap:6px">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                                <span class="vk-mono" style="font-size:11.5px;color:var(--vk-cyan)">${esc(tk.ticket_number)}</span>
+                                <span class="vk-tag">${esc(tk.status_label)}</span>
+                            </div>
+                            <div style="font-weight:600;font-size:13px">${esc(tk.subject)}</div>
+                            ${tk.order_number ? `<div class="vk-muted vk-mono" style="font-size:11px">${esc(tk.order_number)}</div>` : ''}
+                            ${(tk.messages || []).map((m) => `
+                                <div style="font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04)">
+                                    <span class="vk-muted" style="font-size:10px;text-transform:uppercase">${esc(m.sender_type)}</span>
+                                    <div>${esc(m.body)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `).join('')}
+                </div>
+            `);
+        } catch (err) {
+            openSheet(t('my_tickets', 'My Tickets'), `<div class="vk-empty">${esc(err.message)}</div>`);
         }
     }
 

@@ -21,8 +21,13 @@ class CatalogQueryService
         'games' => [
             'steam', 'playstation', 'psn', 'xbox', 'nintendo', 'roblox', 'minecraft',
             'battle', 'blizzard', 'valorant', 'fortnite', 'pubg', 'genshin', 'free-fire',
-            'mobile-legends', 'brawl', 'ea-play', 'epic', 'riot', 'game', 'gaming', 'warcraft',
-            'call-of-duty', 'fifa', 'fc-', 'honkai', 'stumble', 'counter-strike',
+            'free fire', 'freefire', 'mobile-legends', 'mlbb', 'mla-', 'brawl', 'ea-play',
+            'epic', 'riot', 'game', 'gaming', 'warcraft', 'call-of-duty', 'fifa', 'fc-',
+            'fc 26', 'fc26', 'honkai', 'star rail', 'hsr-', 'stumble', 'counter-strike',
+            'league of legends', 'lol-', 'arena breakout', 'abreak', 'marvel rivals', 'marv-',
+            'punishing gray raven', 'pgr-', 'zenless', 'zzz-', 'wuthering', 'wuwa-', 'nikke',
+            'delta force', 'deltaf-', 'afk journey', 'afkjourney', 'deepspace', 'loved-',
+            'magic chess', 'mcgogo-', 'honor of kings', 'hok-',
         ],
         'gift_cards' => [
             'gift', 'apple', 'itunes', 'google-play', 'google', 'amazon', 'razer',

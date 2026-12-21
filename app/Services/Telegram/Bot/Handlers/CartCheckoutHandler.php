@@ -7,6 +7,7 @@ use App\Exceptions\PaymentGatewayException;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\TelegramUser;
+use App\Services\Orders\ProductFieldsValidator;
 use App\Services\Telegram\Bot\BotResponder;
 use App\Services\Telegram\TelegramAnalyticsService;
 use App\Services\Telegram\TelegramCartService;
@@ -22,6 +23,7 @@ class CartCheckoutHandler
         private readonly TelegramCartService $cart,
         private readonly TelegramCheckoutService $checkout,
         private readonly TelegramAnalyticsService $analytics,
+        private readonly ProductFieldsValidator $fieldsValidator,
     ) {
     }
 
@@ -210,6 +212,52 @@ class CartCheckoutHandler
             $pid = (int) ($draft['awaiting_product_id'] ?? 0);
             $fkey = (string) ($draft['awaiting_field_key'] ?? '');
             if ($pid > 0 && $fkey !== '') {
+                $product = Product::query()->find($pid);
+                $fieldDef = null;
+                if ($product && is_array($product->required_fields)) {
+                    foreach ($product->required_fields as $def) {
+                        if ((string) ($def['key'] ?? '') === $fkey) {
+                            $fieldDef = $def;
+                            break;
+                        }
+                    }
+                }
+
+                if ($fieldDef !== null) {
+                    $errorMsg = null;
+                    if (! empty($fieldDef['values']) && is_array($fieldDef['values'])) {
+                        $allowed = [];
+                        foreach ($fieldDef['values'] as $opt) {
+                            $allowed[] = is_array($opt)
+                                ? (string) ($opt['value'] ?? $opt['id'] ?? $opt['key'] ?? '')
+                                : (string) $opt;
+                        }
+                        $allowed = array_values(array_filter($allowed, fn (string $v): bool => $v !== ''));
+                        if ($allowed !== [] && ! in_array($trimmed, $allowed, true)) {
+                            $errorMsg = 'Allowed values: ' . implode(', ', array_slice($allowed, 0, 10));
+                        }
+                    }
+
+                    if ($errorMsg === null && ! empty($fieldDef['regex']) && is_string($fieldDef['regex'])) {
+                        $safeRegex = $this->fieldsValidator->normalizeSafeRegex($fieldDef['regex']);
+                        if ($safeRegex !== null && @preg_match($safeRegex, $trimmed) !== 1) {
+                            $hint = trim((string) ($fieldDef['info'] ?? $fieldDef['placeholder'] ?? ''));
+                            $errorMsg = 'Invalid format' . ($hint !== '' ? " ({$hint})" : '') . '.';
+                        }
+                    }
+
+                    if ($errorMsg !== null) {
+                        $label = (string) ($fieldDef['label'] ?? $fkey);
+                        $this->responder->render(
+                            $user,
+                            "⚠ <b>" . e($label) . ":</b> " . e($errorMsg) . "\n\n" . e(trans('telegram.checkout.enter_field', ['label' => $label, 'hint' => (string) ($fieldDef['placeholder'] ?? $fieldDef['info'] ?? '')], $locale)),
+                            ['inline_keyboard' => [$this->responder->navRow($locale, 'cart:view')]]
+                        );
+
+                        return;
+                    }
+                }
+
                 $draft['item_fields'][$pid][$fkey] = $trimmed;
             }
             unset($draft['awaiting_product_id'], $draft['awaiting_field_key']);
@@ -393,11 +441,13 @@ class CartCheckoutHandler
                 $user->setState('checkout_field', $draft);
 
                 $label = (string) ($field['label'] ?? $key);
-                $hint = (string) ($field['placeholder'] ?? $field['info'] ?? $product->t('name', $locale));
+                $hint = trim((string) ($field['placeholder'] ?? ''));
+                $info = trim((string) ($field['info'] ?? ''));
+                $combinedHint = $info !== '' ? $info : ($hint !== '' ? $hint : (string) $product->t('name', $locale));
 
                 $this->responder->render(
                     $user,
-                    e(trans('telegram.checkout.enter_field', ['label' => $label, 'hint' => $hint], $locale)),
+                    e(trans('telegram.checkout.enter_field', ['label' => $label, 'hint' => $combinedHint], $locale)),
                     ['inline_keyboard' => [$this->responder->navRow($locale, 'cart:view')]]
                 );
 

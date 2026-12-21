@@ -198,6 +198,7 @@ return [
         'support' => 'دعم العملاء',
         'popular_categories' => 'الفئات الأكثر طلباً',
         'rights' => 'جميع الحقوق محفوظة.',
+        'tech_badges' => '6 لغات • USD • خزينة AES-256',
     ],
     'vault2027' => [
         'status_live' => 'الخزينة متصلة • AES-256',

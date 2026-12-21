@@ -58,8 +58,8 @@
         <div class="vk-card p-4">
             <h2 class="h5 fw-bold mb-3">{{ __('store.footer.support') }}</h2>
             <ul class="list-unstyled d-grid gap-3 vk-text-muted mb-0">
-                <li><i class="bi bi-envelope text-info me-2"></i>{{ $supportEmail }}</li>
-                <li><i class="bi bi-telegram text-info me-2"></i>{{ $supportTelegram }}</li>
+                <li><i class="bi bi-envelope text-info me-2"></i><a href="mailto:{{ $supportEmail }}" class="link-light text-decoration-none">{{ $supportEmail }}</a></li>
+                <li><i class="bi bi-telegram text-info me-2"></i><a href="https://t.me/{{ ltrim($supportTelegram, '@') }}" target="_blank" rel="noopener" class="link-light text-decoration-none">{{ $supportTelegram }}</a></li>
                 <li class="small">{{ __('store.footer.disclaimer') }}</li>
             </ul>
         </div>

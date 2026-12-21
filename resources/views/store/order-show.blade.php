@@ -69,7 +69,7 @@
     @if(count($deliveredCodes) > 0)
         <div class="d-grid gap-3">
             @foreach($deliveredCodes as $delivered)
-                <div class="vk-code-box p-3">
+                <div class="vk-code-box p-3" dir="ltr">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <div>
                             <strong class="text-light">{{ $delivered['product_name'] }}</strong>
@@ -102,10 +102,10 @@
                 <table class="table table-dark table-borderless align-middle mb-0">
                     <thead>
                         <tr class="border-bottom border-secondary">
-                            <th>Product</th>
-                            <th>Region</th>
-                            <th>Qty</th>
-                            <th class="text-end">Total</th>
+                            <th>{{ __('store.order.items') }}</th>
+                            <th>{{ __('store.product.region') }}</th>
+                            <th>{{ __('store.checkout.quantity') }}</th>
+                            <th class="text-end">{{ __('store.checkout.total') }}</th>
                         </tr>
                     </thead>
                     <tbody>

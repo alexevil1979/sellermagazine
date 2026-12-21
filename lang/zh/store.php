@@ -198,6 +198,7 @@ return [
         'support' => '客户支持',
         'popular_categories' => '热门分类',
         'rights' => '保留所有权利。',
+        'tech_badges' => '6 种语言 • USD • AES-256 加密金库',
     ],
     'vault2027' => [
         'status_live' => '金库在线 • AES-256',

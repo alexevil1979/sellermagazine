@@ -198,6 +198,7 @@ return [
         'support' => 'Müşteri Desteği',
         'popular_categories' => 'Popüler Kategoriler',
         'rights' => 'Tüm hakları saklıdır.',
+        'tech_badges' => '6 Dil • USD • AES-256 Kasa',
     ],
     'vault2027' => [
         'status_live' => 'Kasa Çevrimiçi • AES-256',

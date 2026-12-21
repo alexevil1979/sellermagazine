@@ -199,6 +199,7 @@ return [
         'support' => 'Customer Support',
         'popular_categories' => 'Popular Categories',
         'rights' => 'All rights reserved.',
+        'tech_badges' => '6 Languages • USD • AES-256 Vault',
     ],
     'vault2027' => [
         'status_live' => 'Vault Online • AES-256',

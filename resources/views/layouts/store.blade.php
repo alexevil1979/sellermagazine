@@ -226,8 +226,8 @@
             <div class="col-lg-3">
                 <h6 class="text-uppercase small fw-bold mb-3 vk-mono text-info">{{ __('store.footer.support') }}</h6>
                 <ul class="list-unstyled small vk-text-muted d-grid gap-2">
-                    <li><i class="bi bi-envelope me-1 text-info"></i> {{ $supportEmail }}</li>
-                    <li><i class="bi bi-telegram me-1 text-info"></i> {{ $supportTelegram }}</li>
+                    <li><i class="bi bi-envelope me-1 text-info"></i> <a href="mailto:{{ $supportEmail }}" class="link-light text-decoration-none">{{ $supportEmail }}</a></li>
+                    <li><i class="bi bi-telegram me-1 text-info"></i> <a href="https://t.me/{{ ltrim($supportTelegram, '@') }}" target="_blank" rel="noopener" class="link-light text-decoration-none">{{ $supportTelegram }}</a></li>
                     <li><a class="link-info text-decoration-none fw-semibold" href="{{ route('store.contacts', ['locale' => $currentLocale]) }}">{{ __('store.sections.contact_support') }} &rarr;</a></li>
                 </ul>
             </div>
@@ -248,7 +248,7 @@
         <hr class="border-secondary border-opacity-25 my-4">
         <div class="small vk-text-muted d-flex justify-content-between flex-wrap gap-2">
             <span>&copy; {{ date('Y') }} {{ $brandName }}. {{ __('store.footer.rights') }}</span>
-            <span class="vk-mono">6 Languages • USD • AES-256 Vault</span>
+            <span class="vk-mono">{{ __('store.footer.tech_badges') }}</span>
         </div>
     </div>
 </footer>

@@ -511,11 +511,25 @@ class FKWalletCatalogSyncService
                 continue;
             }
 
+            $rawInfo = $field['info'] ?? '';
+            if (is_array($rawInfo)) {
+                $infoText = '';
+                foreach (['en', 'ru', 'text', 'description', 'hint', 'label'] as $infoKey) {
+                    if (isset($rawInfo[$infoKey]) && is_scalar($rawInfo[$infoKey]) && trim((string) $rawInfo[$infoKey]) !== '') {
+                        $infoText = trim((string) $rawInfo[$infoKey]);
+                        break;
+                    }
+                }
+            } else {
+                $infoText = $this->toScalarString($rawInfo);
+            }
+            $infoText = (string) preg_replace('/\s*\^[^\s]*\$\s*\d*\s*$/u', '', $infoText);
+
             $normalized[] = [
                 'key' => $this->toScalarString($field['key']),
                 'label' => $this->cleanText($this->toScalarString($field['label'] ?? $field['placeholder'] ?? $field['key'])),
                 'placeholder' => $this->cleanText($this->toScalarString($field['placeholder'] ?? '')),
-                'info' => $this->cleanText($this->toScalarString($field['info'] ?? '')),
+                'info' => $this->cleanText($infoText),
                 'regex' => is_string($field['regex'] ?? null) && trim($field['regex']) !== '' ? $field['regex'] : null,
                 'type' => $this->toScalarString($field['type'] ?? 'TEXT') ?: 'TEXT',
                 'required' => (bool) ($field['required'] ?? true),

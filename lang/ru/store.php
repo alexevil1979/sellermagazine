@@ -199,6 +199,7 @@ return [
         'support' => 'Поддержка',
         'popular_categories' => 'Популярные категории',
         'rights' => 'Все права защищены.',
+        'tech_badges' => '6 языков • USD • Хранилище AES-256',
     ],
     'vault2027' => [
         'status_live' => 'Хранилище онлайн • AES-256',

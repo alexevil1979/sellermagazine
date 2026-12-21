@@ -198,6 +198,7 @@ return [
         'support' => 'پشتیبانی مشتریان',
         'popular_categories' => 'دسته‌بندی‌های محبوب',
         'rights' => 'تمامی حقوق محفوظ است.',
+        'tech_badges' => '۶ زبان • USD • گاوصندوق AES-256',
     ],
     'vault2027' => [
         'status_live' => 'گاوصندوق آنلاین • AES-256',

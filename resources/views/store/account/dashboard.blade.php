@@ -49,10 +49,10 @@
                 <thead>
                     <tr class="border-bottom border-secondary">
                         <th>#</th>
-                        <th>Status</th>
-                        <th>Total</th>
-                        <th>Date</th>
-                        <th class="text-end">Actions</th>
+                        <th>{{ __('store.order.status') }}</th>
+                        <th>{{ __('store.checkout.total') }}</th>
+                        <th>{{ __('store.order.created_at') }}</th>
+                        <th class="text-end">{{ __('store.account.open_order') }}</th>
                     </tr>
                 </thead>
                 <tbody>

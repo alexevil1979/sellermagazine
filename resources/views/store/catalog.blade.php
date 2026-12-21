@@ -44,8 +44,10 @@
         <p class="vk-text-muted mb-0">{{ $seoDescription }}</p>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
-        <span id="vk-catalog-region-pill" class="d-none"></span>
-        <span class="badge text-bg-dark border border-secondary px-3 py-2 vk-mono">
+        <button type="button" id="vk-catalog-region-pill" class="btn btn-sm vk-btn-glass vk-mono d-none"></button>
+        <span id="vk-catalog-count-badge"
+              data-template="{{ __('store.catalog.products_count', ['count' => '__COUNT__']) }}"
+              class="badge text-bg-dark border border-secondary px-3 py-2 vk-mono">
             {{ __('store.catalog.products_count', ['count' => $products->total()]) }}
         </span>
     </div>

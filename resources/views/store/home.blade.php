@@ -86,6 +86,7 @@
                     </div>
 
                     <div class="vk-vault-cipher-display mb-3"
+                         dir="ltr"
                          id="vk-hero-cipher-text"
                          data-encrypted="VKEY-••••-9F4A-••••"
                          data-decrypted="VKEY-PSN2-7X9K-VERIFIED">
@@ -244,6 +245,7 @@
             </div>
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 vk-security-node">
                 <div class="vk-mono small text-info"
+                     dir="ltr"
                      id="vk-trust-cipher-preview"
                      data-encrypted="SHA256::ENC[8a3f...c91b] // LOCKED"
                      data-decrypted="KEY::VK-9027-X4M2-88QP // UNLOCKED">
@@ -313,7 +315,11 @@
         <a href="{{ route('store.contacts', ['locale' => $currentLocale]) }}" class="btn vk-btn-primary px-4">
             {{ __('store.sections.contact_support') }}
         </a>
-        <span class="btn vk-btn-glass disabled vk-mono">{{ $supportEmail }} • {{ $supportTelegram }}</span>
+        <div class="btn vk-btn-glass vk-mono d-inline-flex flex-wrap align-items-center justify-content-center gap-2">
+            <a href="mailto:{{ $supportEmail }}" class="link-info text-decoration-none">{{ $supportEmail }}</a>
+            <span class="opacity-50">•</span>
+            <a href="https://t.me/{{ ltrim($supportTelegram, '@') }}" target="_blank" rel="noopener" class="link-info text-decoration-none">{{ $supportTelegram }}</a>
+        </div>
     </div>
 </section>
 @endsection

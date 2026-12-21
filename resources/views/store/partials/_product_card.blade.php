@@ -51,13 +51,14 @@
                 <span class="vk-mono"><i class="bi bi-upc me-1"></i>{{ $product->sku }}</span>
             </div>
 
-            <div class="vk-cipher-strip mb-3" data-decrypt-text="{{ __('store.vault2027.decrypted_ready') }}">
+            <div class="vk-cipher-strip mb-3" dir="ltr" data-decrypt-text="{{ __('store.vault2027.decrypted_ready') }}">
                 AES-256 // ••••-••••
             </div>
 
             <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
                 <span class="vk-price fs-5">${{ number_format((float) $product->price_usd, 2) }} <small class="fs-6 fw-normal vk-text-muted">USD</small></span>
-                <span class="btn btn-sm btn-outline-info position-relative z-1 rounded-3">{{ __('store.product.buy_now') }}</span>
+                <a href="{{ route('store.product', ['locale' => $currentLocale, 'slug' => $product->slug]) }}"
+                   class="btn btn-sm btn-outline-info position-relative z-2 rounded-3">{{ __('store.product.buy_now') }}</a>
             </div>
         </div>
     </div>

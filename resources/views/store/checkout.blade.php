@@ -76,7 +76,7 @@
                     };
                 @endphp
                 <input type="number" name="quantity" id="vk-checkout-qty" class="form-control" min="1" max="{{ $maxQty }}"
-                       value="{{ old('quantity', 1) }}" required>
+                       value="{{ old('quantity', 1) }}" @readonly($maxQty === 1) required>
             </div>
 
             @if(is_array($product->required_fields) && count($product->required_fields) > 0)
@@ -117,6 +117,9 @@
                                        value="{{ old("customer_fields.{$fieldKey}") }}"
                                        @required($fieldRequired)>
                             @endif
+                            @php
+                                $fieldInfo = trim((string) preg_replace('/\s*\^[^\s]*\$\s*\d*\s*$/u', '', $fieldInfo));
+                            @endphp
                             @if($fieldInfo !== '')
                                 <div class="form-text vk-text-muted small">{{ $fieldInfo }}</div>
                             @endif
@@ -132,7 +135,13 @@
 
             <div class="form-check mb-4">
                 <input class="form-check-input" type="checkbox" name="accept_terms" value="1" id="acceptTerms" required>
-                <label class="form-check-label small" for="acceptTerms">{{ __('store.checkout.accept_terms') }}</label>
+                <label class="form-check-label small" for="acceptTerms">
+                    {{ __('store.checkout.accept_terms') }}
+                    <span class="d-inline-flex flex-wrap gap-2 ms-1">
+                        <a href="{{ route('store.terms', ['locale' => $currentLocale]) }}" target="_blank" rel="noopener" class="link-info text-decoration-underline">{{ __('store.legal.terms_title') }}</a>
+                        <a href="{{ route('store.refunds', ['locale' => $currentLocale]) }}" target="_blank" rel="noopener" class="link-info text-decoration-underline">{{ __('store.legal.refunds_title') }}</a>
+                    </span>
+                </label>
             </div>
 
             <button type="submit" id="vk-checkout-submit" class="btn vk-btn-primary btn-lg w-100">

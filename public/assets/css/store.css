@@ -512,8 +512,27 @@ main,
     -webkit-appearance: none !important;
     -moz-appearance: none !important;
     appearance: none !important;
-    padding-inline-end: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-size: 12px 12px !important;
+    background-position: right 0.65rem center !important;
+    line-height: 1.4;
+    padding-inline-start: 0.75rem;
+    padding-inline-end: 2.1rem;
     white-space: nowrap;
+}
+
+[dir="rtl"] .vk-body .form-select,
+[dir="rtl"] .vk-lang-select {
+    background-position: left 0.65rem center !important;
+}
+
+.vk-body select::picker-icon {
+    display: none;
+}
+
+.vk-body select::-ms-expand {
+    display: none;
 }
 
 .vk-body .form-control:focus,
@@ -525,7 +544,18 @@ main,
 }
 
 .vk-lang-select {
-    min-width: 78px;
+    min-width: 84px;
+}
+
+.vk-hero .badge {
+    white-space: normal;
+    text-align: start;
+    line-height: 1.35;
+    max-width: 100%;
+}
+
+.min-w-0 {
+    min-width: 0;
 }
 
 .vk-flex-min-0 {
@@ -707,6 +737,8 @@ main,
     border: 1px solid transparent;
     text-decoration: none;
     color: var(--vk-text);
+    max-width: 100%;
+    overflow: hidden;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -719,9 +751,11 @@ main,
 .vk-cmd-result img {
     width: 36px;
     height: 36px;
+    flex-shrink: 0;
     border-radius: 0.5rem;
     object-fit: contain;
-    background: #070910;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     padding: 3px;
 }
 
@@ -756,6 +790,15 @@ main,
 
 /* ---------- Mobile Core Web Vitals Optimization ---------- */
 @media (max-width: 767.98px) {
+    .vk-checkout-stepper {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .vk-checkout-step {
+        padding: 0.6rem 0.85rem;
+    }
+
     .vk-noise-layer {
         display: none;
     }

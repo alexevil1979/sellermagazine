@@ -100,6 +100,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 encryptHero();
             }
         });
+        heroVaultCard.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!heroVaultCard.classList.contains('is-decrypted')) {
+                    decryptHero();
+                } else {
+                    encryptHero();
+                }
+            }
+        });
     }
 
     // Trust Center Simulate Decryption Button
@@ -243,14 +253,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const txt = document.createElement('span');
         txt.textContent = `${label}: `;
         const regBadge = document.createElement('strong');
-        regBadge.className = 'vk-mono text-info';
+        regBadge.className = 'vk-mono text-info text-nowrap';
         regBadge.textContent = `${detectedRegion} / Global`;
         left.append(icon, txt, regBadge);
 
         const cta = document.createElement('a');
         cta.href = `${baseCatalogUrl}?region=${encodeURIComponent(detectedRegion)}`;
-        cta.className = 'btn btn-sm btn-outline-info vk-mono';
-        cta.textContent = `${detectedRegion} →`;
+        cta.className = 'btn btn-sm btn-outline-info vk-mono text-nowrap';
+        cta.textContent = document.documentElement.dir === 'rtl' ? `${detectedRegion} ←` : `${detectedRegion} →`;
 
         wrap.append(left, cta);
         regionAssistant.appendChild(wrap);
@@ -305,11 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const catalogRegionPill = document.getElementById('vk-catalog-region-pill');
     const catalogForm = document.getElementById('vk-catalog-filter-form');
     if (catalogRegionPill && catalogForm) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-sm vk-btn-glass vk-mono';
-        btn.textContent = `${regionMatchLabel}: ${detectedRegion}`;
-        btn.addEventListener('click', () => {
+        const triggerRegionFilter = () => {
             const regionSelect = catalogForm.querySelector('select[name="region"]');
             if (regionSelect) {
                 const optionExists = Array.from(regionSelect.options).some((o) => o.value === detectedRegion);
@@ -318,8 +324,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     regionSelect.dispatchEvent(new Event('change'));
                 }
             }
-        });
-        catalogRegionPill.appendChild(btn);
+        };
+
+        if (catalogRegionPill.tagName === 'BUTTON') {
+            catalogRegionPill.textContent = `${regionMatchLabel}: ${detectedRegion}`;
+            catalogRegionPill.addEventListener('click', triggerRegionFilter);
+        } else {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-sm vk-btn-glass vk-mono';
+            btn.textContent = `${regionMatchLabel}: ${detectedRegion}`;
+            btn.addEventListener('click', triggerRegionFilter);
+            catalogRegionPill.appendChild(btn);
+        }
         catalogRegionPill.classList.remove('d-none');
     }
 
@@ -346,6 +363,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof data.html === 'string') {
                     catalogGrid.innerHTML = data.html;
                     window.history.replaceState({}, '', targetUrl);
+                    const countBadge = document.getElementById('vk-catalog-count-badge');
+                    if (countBadge && typeof data.total === 'number' && countBadge.dataset.template) {
+                        countBadge.textContent = countBadge.dataset.template.replace('__COUNT__', String(data.total));
+                    }
                     initSpatialCards(catalogGrid);
                     applySmartRegionBadges(catalogGrid);
                     initImageFallbacks(catalogGrid);
@@ -495,21 +516,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalEl = document.getElementById('vk-checkout-total');
     if (qtyInput && totalEl) {
         const unitPrice = parseFloat(totalEl.dataset.unitPrice || '0');
-        const updateTotal = () => {
-            const qty = Math.max(1, parseInt(qtyInput.value || '1', 10) || 1);
+        const minQty = parseInt(qtyInput.min || '1', 10) || 1;
+        const maxQty = parseInt(qtyInput.max || '999', 10) || 999;
+        const updateTotal = (clampInputValue = false) => {
+            const parsed = parseInt(qtyInput.value || String(minQty), 10) || minQty;
+            const qty = Math.min(maxQty, Math.max(minQty, parsed));
+            if (clampInputValue && String(qty) !== String(qtyInput.value)) {
+                qtyInput.value = String(qty);
+            }
             totalEl.textContent = `$${(unitPrice * qty).toFixed(2)} USD`;
         };
-        qtyInput.addEventListener('input', updateTotal);
-        qtyInput.addEventListener('change', updateTotal);
+        qtyInput.addEventListener('input', () => updateTotal(false));
+        qtyInput.addEventListener('change', () => updateTotal(true));
     }
 
     const checkoutForm = document.getElementById('vk-checkout-form');
     const checkoutSubmit = document.getElementById('vk-checkout-submit');
     if (checkoutForm && checkoutSubmit) {
+        checkoutSubmit.dataset.originalHtml = checkoutSubmit.innerHTML;
         checkoutForm.addEventListener('submit', () => {
             const label = checkoutForm.dataset.encryptingLabel || 'Encrypting...';
             checkoutSubmit.disabled = true;
             checkoutSubmit.textContent = label;
+        });
+        window.addEventListener('pageshow', () => {
+            if (checkoutSubmit.disabled && checkoutSubmit.dataset.originalHtml) {
+                checkoutSubmit.disabled = false;
+                checkoutSubmit.innerHTML = checkoutSubmit.dataset.originalHtml;
+            }
         });
     }
 

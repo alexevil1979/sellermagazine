@@ -49,6 +49,9 @@ class SettingsPage extends Page implements HasForms
             'email_enabled' => (bool) $settings->get('notifications.email_enabled', true),
             'telegram_enabled' => (bool) $settings->get('notifications.telegram_enabled', false),
             'telegram_admin_chat_id' => $settings->get('telegram.admin_chat_id', config('telegram.admin_chat_id')),
+            'telegram_bot_username' => $settings->get('telegram.bot_username', config('telegram.bot_username')),
+            'telegram_mini_app_url' => $settings->get('telegram.mini_app_url', config('telegram.mini_app_url')),
+            'telegram_admin_ids' => $settings->get('telegram.admin_ids', implode(',', (array) config('telegram.admin_ids', []))),
         ]);
     }
 
@@ -87,6 +90,20 @@ class SettingsPage extends Page implements HasForms
                         Forms\Components\TextInput::make('telegram_admin_chat_id')->disabled(! $canEdit),
                         Forms\Components\Toggle::make('email_enabled')->disabled(! $canEdit),
                         Forms\Components\Toggle::make('telegram_enabled')->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('telegram_bot_username')
+                            ->label('Telegram Bot Username (no @)')
+                            ->placeholder('VaultKeyDigitalBot')
+                            ->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('telegram_mini_app_url')
+                            ->label('Telegram Mini App URL')
+                            ->placeholder('https://vaultkeydigital.com/tg-app')
+                            ->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('telegram_admin_ids')
+                            ->label('Allowed Telegram Admin IDs')
+                            ->placeholder('123456789,987654321')
+                            ->helperText('Comma-separated Telegram user IDs. Tokens & webhook secret remain strictly in .env.')
+                            ->columnSpanFull()
+                            ->disabled(! $canEdit),
                     ]),
                 Forms\Components\Section::make('FKWallet Online Products Catalog Sync')
                     ->columns(3)
@@ -156,6 +173,9 @@ class SettingsPage extends Page implements HasForms
         $settings->set('notifications.email_enabled', (bool) ($state['email_enabled'] ?? true), 'notifications', false, 'boolean');
         $settings->set('notifications.telegram_enabled', (bool) ($state['telegram_enabled'] ?? false), 'notifications', false, 'boolean');
         $settings->set('telegram.admin_chat_id', $state['telegram_admin_chat_id'] ?? '', 'notifications');
+        $settings->set('telegram.bot_username', ltrim(trim((string) ($state['telegram_bot_username'] ?? '')), '@'), 'notifications');
+        $settings->set('telegram.mini_app_url', trim((string) ($state['telegram_mini_app_url'] ?? '')), 'notifications');
+        $settings->set('telegram.admin_ids', trim((string) ($state['telegram_admin_ids'] ?? '')), 'notifications');
 
         $audit->log('settings.updated', newValues: ['fkwallet_mode' => $state['fkwallet_mode']], actor: auth()->user());
 

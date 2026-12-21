@@ -2,13 +2,16 @@
 
 namespace App\Services\Notifications;
 
+use App\Enums\DeliveryMode;
 use App\Mail\StoreEventMail;
 use App\Models\Customer;
 use App\Models\NotificationLog;
 use App\Models\Order;
 use App\Models\Refund;
 use App\Models\SupportTicket;
+use App\Models\TelegramUser;
 use App\Services\Settings\SettingsService;
+use App\Services\Telegram\TelegramAnalyticsService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -18,6 +21,7 @@ class NotificationService
     public function __construct(
         private readonly TelegramBotService $telegram,
         private readonly SettingsService $settings,
+        private readonly ?TelegramAnalyticsService $analytics = null,
     ) {
     }
 
@@ -78,6 +82,44 @@ class NotificationService
             notifiable: $order,
             orderId: $order->id,
         );
+
+        $this->sendCustomerTelegram(
+            telegramUserId: $this->resolveOrderTelegramId($order),
+            eventType: 'order.created.customer',
+            text: trans('telegram.notifications.order_created', [
+                'order' => $order->order_number,
+                'total' => number_format((float) $order->total_usd, 2, '.', ''),
+            ], $this->resolveOrderLocale($order)),
+            replyMarkup: [
+                'inline_keyboard' => [[
+                    ['text' => trans('telegram.notifications.btn_open_order', [], $this->resolveOrderLocale($order)), 'callback_data' => "ord:view:{$order->order_number}"],
+                ]],
+            ],
+            notifiable: $order,
+            orderId: $order->id,
+        );
+    }
+
+    public function notifyPaymentPending(Order $order, ?string $paymentUrl = null): void
+    {
+        $locale = $this->resolveOrderLocale($order);
+        $buttons = [];
+        if ($paymentUrl && filter_var($paymentUrl, FILTER_VALIDATE_URL)) {
+            $buttons[] = [['text' => trans('telegram.notifications.btn_pay', [], $locale), 'url' => $paymentUrl]];
+        }
+        $buttons[] = [['text' => trans('telegram.notifications.btn_open_order', [], $locale), 'callback_data' => "ord:view:{$order->order_number}"]];
+
+        $this->sendCustomerTelegram(
+            telegramUserId: $this->resolveOrderTelegramId($order),
+            eventType: 'order.payment_pending',
+            text: trans('telegram.notifications.payment_pending', [
+                'order' => $order->order_number,
+                'total' => number_format((float) $order->total_usd, 2, '.', ''),
+            ], $locale),
+            replyMarkup: ['inline_keyboard' => $buttons],
+            notifiable: $order,
+            orderId: $order->id,
+        );
     }
 
     public function notifyOrderPaid(Order $order): void
@@ -106,6 +148,39 @@ class NotificationService
             notifiable: $order,
             orderId: $order->id,
         );
+
+        $tgId = $this->resolveOrderTelegramId($order);
+        if ($tgId !== null) {
+            $order->loadMissing('items');
+            $hasManual = $order->items->contains(fn ($i) => $i->delivery_mode === DeliveryMode::Manual);
+            $tgLocale = $this->resolveOrderLocale($order);
+            $key = $hasManual ? 'telegram.notifications.order_paid_manual' : 'telegram.notifications.order_paid_auto';
+
+            $this->sendCustomerTelegram(
+                telegramUserId: $tgId,
+                eventType: 'order.paid.customer',
+                text: trans($key, [
+                    'order' => $order->order_number,
+                    'total' => number_format((float) $order->total_usd, 2, '.', ''),
+                ], $tgLocale),
+                replyMarkup: [
+                    'inline_keyboard' => [[
+                        ['text' => trans('telegram.notifications.btn_open_order', [], $tgLocale), 'callback_data' => "ord:view:{$order->order_number}"],
+                    ]],
+                ],
+                notifiable: $order,
+                orderId: $order->id,
+            );
+
+            $this->analytics?->track(
+                eventName: 'payment_confirmed',
+                telegramId: $tgId,
+                channel: 'system',
+                locale: $tgLocale,
+                ids: ['order_id' => $order->id, 'customer_id' => $order->customer_id],
+                metadata: ['order_number' => $order->order_number, 'total_usd' => (string) $order->total_usd],
+            );
+        }
     }
 
     public function notifyOrderDelivered(Order $order): void
@@ -134,6 +209,41 @@ class NotificationService
             notifiable: $order,
             orderId: $order->id,
         );
+
+        $tgId = $this->resolveOrderTelegramId($order);
+        if ($tgId !== null) {
+            $tgLocale = $this->resolveOrderLocale($order);
+            $miniAppOrderUrl = $this->telegram->miniAppUrl(['order' => $order->order_number]);
+
+            // Security: NEVER send plaintext digital codes in chat notifications
+            $this->sendCustomerTelegram(
+                telegramUserId: $tgId,
+                eventType: 'order.delivered.customer',
+                text: trans('telegram.notifications.order_delivered', [
+                    'order' => $order->order_number,
+                ], $tgLocale),
+                replyMarkup: [
+                    'inline_keyboard' => [
+                        [['text' => trans('telegram.notifications.btn_view_code', [], $tgLocale), 'web_app' => ['url' => $miniAppOrderUrl]]],
+                        [
+                            ['text' => trans('telegram.notifications.btn_guide', [], $tgLocale), 'callback_data' => 'help:menu'],
+                            ['text' => trans('telegram.notifications.btn_open_order', [], $tgLocale), 'callback_data' => "ord:view:{$order->order_number}"],
+                        ],
+                    ],
+                ],
+                notifiable: $order,
+                orderId: $order->id,
+            );
+
+            $this->analytics?->track(
+                eventName: 'item_delivered',
+                telegramId: $tgId,
+                channel: 'system',
+                locale: $tgLocale,
+                ids: ['order_id' => $order->id, 'customer_id' => $order->customer_id],
+                metadata: ['order_number' => $order->order_number],
+            );
+        }
     }
 
     public function notifyManualDeliveryRequired(Order $order): void
@@ -144,6 +254,26 @@ class NotificationService
             notifiable: $order,
             orderId: $order->id,
         );
+
+        $tgId = $this->resolveOrderTelegramId($order);
+        if ($tgId !== null) {
+            $tgLocale = $this->resolveOrderLocale($order);
+            $this->sendCustomerTelegram(
+                telegramUserId: $tgId,
+                eventType: 'order.manual_review.customer',
+                text: trans('telegram.notifications.manual_review', [
+                    'order' => $order->order_number,
+                    'total' => number_format((float) $order->total_usd, 2, '.', ''),
+                ], $tgLocale),
+                replyMarkup: [
+                    'inline_keyboard' => [[
+                        ['text' => trans('telegram.notifications.btn_support', [], $tgLocale), 'callback_data' => 'sup:menu'],
+                    ]],
+                ],
+                notifiable: $order,
+                orderId: $order->id,
+            );
+        }
 
         $supportEmail = (string) $this->settings->get('store.support_email', config('store.support_email'));
         if ($supportEmail !== '') {
@@ -161,6 +291,32 @@ class NotificationService
                 orderId: $order->id,
             );
         }
+    }
+
+    public function notifyPaymentFailed(Order $order, ?string $reason = null): void
+    {
+        $tgId = $this->resolveOrderTelegramId($order);
+        if ($tgId === null) {
+            return;
+        }
+
+        $tgLocale = $this->resolveOrderLocale($order);
+        $this->sendCustomerTelegram(
+            telegramUserId: $tgId,
+            eventType: 'order.payment_failed.customer',
+            text: trans('telegram.notifications.payment_failed', [
+                'order' => $order->order_number,
+                'reason' => e($reason ?: 'Payment was not completed within the expected window.'),
+            ], $tgLocale),
+            replyMarkup: [
+                'inline_keyboard' => [[
+                    ['text' => trans('telegram.notifications.btn_open_order', [], $tgLocale), 'callback_data' => "ord:view:{$order->order_number}"],
+                    ['text' => trans('telegram.notifications.btn_support', [], $tgLocale), 'callback_data' => 'sup:menu'],
+                ]],
+            ],
+            notifiable: $order,
+            orderId: $order->id,
+        );
     }
 
     public function notifyRefundUpdated(Refund $refund): void
@@ -202,20 +358,22 @@ class NotificationService
         $brand = $this->settings->brandName();
         $locale = $ticket->locale ?: 'en';
 
-        $this->sendEmail(
-            eventType: 'support_ticket.created',
-            recipient: $ticket->email,
-            subject: "{$brand}: Ticket {$ticket->ticket_number} Received",
-            headline: "Support Ticket {$ticket->ticket_number}",
-            lines: [
-                "Subject: {$ticket->subject}",
-                'Our support team has received your inquiry and will respond shortly.',
-            ],
-            actionUrl: route('store.contacts', ['locale' => $locale]),
-            actionLabel: 'Support Center',
-            notifiable: $ticket,
-            orderId: $ticket->order_id,
-        );
+        if (! str_ends_with($ticket->email, '@telegram.local')) {
+            $this->sendEmail(
+                eventType: 'support_ticket.created',
+                recipient: $ticket->email,
+                subject: "{$brand}: Ticket {$ticket->ticket_number} Received",
+                headline: "Support Ticket {$ticket->ticket_number}",
+                lines: [
+                    "Subject: {$ticket->subject}",
+                    'Our support team has received your inquiry and will respond shortly.',
+                ],
+                actionUrl: route('store.contacts', ['locale' => $locale]),
+                actionLabel: 'Support Center',
+                notifiable: $ticket,
+                orderId: $ticket->order_id,
+            );
+        }
 
         $this->sendAdminTelegram(
             eventType: 'support_ticket.created',
@@ -223,6 +381,61 @@ class NotificationService
             notifiable: $ticket,
             orderId: $ticket->order_id,
         );
+
+        if ($ticket->telegram_user_id) {
+            $tgLocale = $this->resolveUserLocale((int) $ticket->telegram_user_id, $locale);
+            $this->sendCustomerTelegram(
+                telegramUserId: (int) $ticket->telegram_user_id,
+                eventType: 'support_ticket.created.customer',
+                text: trans('telegram.notifications.ticket_created', [
+                    'ticket' => $ticket->ticket_number,
+                    'subject' => e($ticket->subject),
+                ], $tgLocale),
+                notifiable: $ticket,
+                orderId: $ticket->order_id,
+            );
+        }
+    }
+
+    public function notifySupportTicketReplied(SupportTicket $ticket, string $replyBody): void
+    {
+        $brand = $this->settings->brandName();
+        $locale = $ticket->locale ?: 'en';
+
+        if (! str_ends_with($ticket->email, '@telegram.local')) {
+            $this->sendEmail(
+                eventType: 'support_ticket.replied',
+                recipient: $ticket->email,
+                subject: "{$brand}: Reply on Ticket {$ticket->ticket_number}",
+                headline: "Support Reply ({$ticket->ticket_number})",
+                lines: [
+                    $replyBody,
+                ],
+                actionUrl: route('store.contacts', ['locale' => $locale]),
+                actionLabel: 'Support Center',
+                notifiable: $ticket,
+                orderId: $ticket->order_id,
+            );
+        }
+
+        if ($ticket->telegram_user_id) {
+            $tgLocale = $this->resolveUserLocale((int) $ticket->telegram_user_id, $locale);
+            $this->sendCustomerTelegram(
+                telegramUserId: (int) $ticket->telegram_user_id,
+                eventType: 'support_ticket.replied.customer',
+                text: trans('telegram.notifications.ticket_replied', [
+                    'ticket' => $ticket->ticket_number,
+                    'reply' => e(mb_substr($replyBody, 0, 1500)),
+                ], $tgLocale),
+                replyMarkup: [
+                    'inline_keyboard' => [[
+                        ['text' => trans('telegram.support.my_tickets', [], $tgLocale), 'callback_data' => 'sup:tickets'],
+                    ]],
+                ],
+                notifiable: $ticket,
+                orderId: $ticket->order_id,
+            );
+        }
     }
 
     public function resend(NotificationLog $log): NotificationLog
@@ -248,6 +461,7 @@ class NotificationService
                 eventType: $log->event_type,
                 chatId: $log->recipient,
                 text: (string) ($payload['text'] ?? ''),
+                replyMarkup: is_array($payload['reply_markup'] ?? null) ? $payload['reply_markup'] : null,
                 orderId: $log->order_id,
                 existingLog: $log,
             );
@@ -354,14 +568,48 @@ class NotificationService
         );
     }
 
+    /**
+     * @param  array<string, mixed>|null  $replyMarkup
+     */
+    private function sendCustomerTelegram(
+        ?int $telegramUserId,
+        string $eventType,
+        string $text,
+        ?array $replyMarkup = null,
+        ?Model $notifiable = null,
+        ?int $orderId = null,
+    ): ?NotificationLog {
+        if ($telegramUserId === null || $telegramUserId <= 0 || ! $this->telegram->isEnabled()) {
+            return null;
+        }
+
+        return $this->dispatchTelegram(
+            eventType: $eventType,
+            chatId: (string) $telegramUserId,
+            text: $text,
+            replyMarkup: $replyMarkup,
+            notifiable: $notifiable,
+            orderId: $orderId,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $replyMarkup
+     */
     private function dispatchTelegram(
         string $eventType,
         string $chatId,
         string $text,
+        ?array $replyMarkup = null,
         ?Model $notifiable = null,
         ?int $orderId = null,
         ?NotificationLog $existingLog = null,
     ): NotificationLog {
+        $payload = ['text' => $text];
+        if ($replyMarkup !== null) {
+            $payload['reply_markup'] = $replyMarkup;
+        }
+
         $log = $existingLog ?? NotificationLog::create([
             'channel' => 'telegram',
             'event_type' => $eventType,
@@ -370,12 +618,12 @@ class NotificationService
             'notifiable_id' => $notifiable?->getKey(),
             'order_id' => $orderId,
             'subject' => $eventType,
-            'payload' => ['text' => $text],
+            'payload' => $payload,
             'status' => 'queued',
             'attempts' => 0,
         ]);
 
-        $result = $this->telegram->sendMessage($chatId, $text);
+        $result = $this->telegram->sendMessage($chatId, $text, $replyMarkup);
 
         $log->update([
             'status' => $result['ok'] ? 'sent' : 'failed',
@@ -385,5 +633,38 @@ class NotificationService
         ]);
 
         return $log;
+    }
+
+    private function resolveOrderTelegramId(Order $order): ?int
+    {
+        if (! empty($order->telegram_user_id)) {
+            return (int) $order->telegram_user_id;
+        }
+
+        $order->loadMissing('customer');
+        if (! empty($order->customer?->telegram_user_id)) {
+            return (int) $order->customer->telegram_user_id;
+        }
+
+        return null;
+    }
+
+    private function resolveOrderLocale(Order $order): string
+    {
+        $tgId = $this->resolveOrderTelegramId($order);
+        if ($tgId !== null) {
+            return $this->resolveUserLocale($tgId, $order->locale ?: 'en');
+        }
+
+        return $order->locale ?: 'en';
+    }
+
+    private function resolveUserLocale(int $telegramUserId, string $fallback = 'en'): string
+    {
+        $userLocale = TelegramUser::query()
+            ->where('telegram_id', $telegramUserId)
+            ->value('preferred_locale');
+
+        return is_string($userLocale) && $userLocale !== '' ? $userLocale : $fallback;
     }
 }

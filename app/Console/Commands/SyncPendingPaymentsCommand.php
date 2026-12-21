@@ -57,6 +57,8 @@ class SyncPendingPaymentsCommand extends Command
                     comment: 'Auto-cancelled after payment window expired',
                     actorType: 'system',
                 );
+                app(\App\Services\Notifications\NotificationService::class)
+                    ->notifyPaymentFailed($order->fresh(), 'Payment window expired (2 hours).');
                 $cancelled++;
             } catch (Throwable $e) {
                 Log::warning('Failed cancelling expired unpaid order', [

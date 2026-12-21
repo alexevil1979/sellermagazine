@@ -61,5 +61,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('order-lookup', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('support', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('webhook', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+        RateLimiter::for('telegram-webhook', fn (Request $request) => Limit::perMinute(300)->by($request->ip()));
+        RateLimiter::for('telegram-api', function (Request $request) {
+            $tgUser = $request->attributes->get('telegram_user');
+            $key = $tgUser?->telegram_id ? 'tg:' . $tgUser->telegram_id : 'ip:' . $request->ip();
+
+            return Limit::perMinute(max(30, (int) config('telegram.rate_limit_per_minute', 90)))->by($key);
+        });
     }
 }

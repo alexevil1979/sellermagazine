@@ -117,6 +117,9 @@ Route::prefix(config('admin.path', 'admin') . '/2fa')
         Route::post('/challenge', [TwoFactorController::class, 'verifyChallenge'])->name('admin.2fa.challenge.verify');
     });
 
+Route::get('/tg-app', [\App\Http\Controllers\Web\TelegramMiniAppPageController::class, 'index'])
+    ->name('telegram.miniapp');
+
 Route::get('/fk-verify/{filename}', [VerificationController::class, 'serve'])
     ->where('filename', '[A-Za-z0-9._-]+\.(html|txt)')
     ->name('verification.prefixed');

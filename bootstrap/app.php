@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'set-locale' => SetLocale::class,
+            'telegram.webapp' => \App\Http\Middleware\VerifyTelegramWebApp::class,
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request) {

@@ -125,6 +125,9 @@ class SupportTicketResource extends Resource
                             actor: auth()->user(),
                         );
 
+                        app(\App\Services\Notifications\NotificationService::class)
+                            ->notifySupportTicketReplied($record->fresh(), trim($data['body']));
+
                         Notification::make()->title('Reply saved')->success()->send();
                     }),
             ]);

@@ -19,6 +19,8 @@ class Customer extends Authenticatable
         'email',
         'password',
         'telegram',
+        'telegram_user_id',
+        'telegram_username',
         'preferred_locale',
         'status',
         'orders_count',

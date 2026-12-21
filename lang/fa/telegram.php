@@ -14,7 +14,7 @@ return array_replace_recursive($en, [
         'check_order' => 'پیگیری سفارش',
         'help' => 'راهنما و آموزش',
         'support' => 'پشتیبانی',
-        'language' => 'زبان',
+        'language' => 'زبان / Lang',
         'admin' => 'پنل مدیریت',
         'back' => 'بازگشت',
         'main_menu' => 'منوی اصلی',
@@ -64,6 +64,6 @@ return array_replace_recursive($en, [
         'reveal_codes' => 'نمایش کدهای دیجیتال',
         'copy' => 'کپی',
         'copied' => 'کپی شد',
-        'language' => 'زبان',
+        'language' => 'زبان / Lang',
     ],
 ]);

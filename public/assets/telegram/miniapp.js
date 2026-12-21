@@ -115,7 +115,7 @@
     function updateChrome() {
         document.documentElement.lang = (state.user && state.user.locale) || 'en';
         document.documentElement.dir = (state.user && state.user.dir) || 'ltr';
-        $langBtn.textContent = ((state.user && state.user.locale) || 'en').toUpperCase();
+        $langBtn.textContent = 'Lang · ' + ((state.user && state.user.locale) || 'en').toUpperCase();
         document.querySelectorAll('[data-i18n]').forEach((el) => {
             const key = el.getAttribute('data-i18n');
             if (state.i18n[key]) el.textContent = state.i18n[key];

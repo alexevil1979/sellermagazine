@@ -24,7 +24,7 @@
                     <div class="vk-brand-sub" id="vk-brand-sub">Digital Vault • USD</div>
                 </div>
             </div>
-            <button type="button" class="vk-pill-btn" id="vk-lang-btn" aria-label="Language">EN</button>
+            <button type="button" class="vk-pill-btn" id="vk-lang-btn" aria-label="Language">Lang · EN</button>
         </header>
 
         <main id="vk-view" class="vk-main">
@@ -69,6 +69,6 @@
 
     <div id="vk-toast" class="vk-toast" hidden></div>
 
-    <script src="{{ asset('assets/telegram/miniapp.js') }}?v=1"></script>
+    <script src="{{ asset('assets/telegram/miniapp.js') }}?v=2"></script>
 </body>
 </html>

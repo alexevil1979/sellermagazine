@@ -14,7 +14,7 @@ return array_replace_recursive($en, [
         'check_order' => 'Sipariş Sorgula',
         'help' => 'Rehber ve Yardım',
         'support' => 'Destek',
-        'language' => 'Dil',
+        'language' => 'Dil / Lang',
         'admin' => 'Yönetim Paneli',
         'back' => 'Geri',
         'main_menu' => 'Ana Menü',
@@ -64,6 +64,6 @@ return array_replace_recursive($en, [
         'reveal_codes' => 'Kodları Göster',
         'copy' => 'Kopyala',
         'copied' => 'Kopyalandı',
-        'language' => 'Dil',
+        'language' => 'Dil / Lang',
     ],
 ]);

@@ -14,7 +14,7 @@ return array_replace_recursive($en, [
         'check_order' => '查询订单',
         'help' => '指南与帮助',
         'support' => '客服支持',
-        'language' => '界面语言',
+        'language' => '语言 / Lang',
         'admin' => '管理控制台',
         'back' => '返回',
         'main_menu' => '主菜单',

@@ -60,6 +60,10 @@ class TelegramBotFlowsTest extends TestCase
         $user = TelegramUser::query()->where('telegram_id', 400111)->firstOrFail();
         $this->assertSame('ru', $user->preferred_locale);
 
+        foreach (['en', 'ru', 'zh', 'tr', 'fa', 'ar'] as $loc) {
+            $this->assertStringContainsString('Lang', trans('telegram.menu.language', [], $loc));
+        }
+
         // Switch language to Arabic (RTL locale)
         $this->sendUpdate([
             'update_id' => 2,

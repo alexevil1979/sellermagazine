@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="stylesheet" href="{{ asset('assets/telegram/miniapp.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('assets/telegram/miniapp.css') }}?v=2">
 </head>
 <body data-api-base="{{ url('/api/v1/tg') }}" data-support-handle="{{ $supportTelegram }}">
     <div class="vk-bg-glow" aria-hidden="true"></div>

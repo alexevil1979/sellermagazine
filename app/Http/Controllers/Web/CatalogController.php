@@ -181,8 +181,12 @@ class CatalogController extends Controller
             default => route('store.catalog', ['locale' => $locale]),
         };
 
-        $canonicalUrl = (! $hasDynamicFilters && $products->currentPage() > 1)
-            ? $baseUrl . '?page=' . $products->currentPage()
+        $currentPage = $products->currentPage();
+        $isPaginatedClean = ! $hasDynamicFilters && $currentPage > 1;
+        $hreflangQuery = $isPaginatedClean ? '?page=' . $currentPage : '';
+
+        $canonicalUrl = $isPaginatedClean
+            ? $baseUrl . $hreflangQuery
             : $baseUrl;
 
         $robotsMeta = $hasDynamicFilters ? 'noindex, follow' : null;
@@ -195,6 +199,18 @@ class CatalogController extends Controller
             $seoTitle = __('store.catalog.title') . ' — ' . $brandName;
             $seoDescription = __('store.catalog.subtitle');
             $h1Title = __('store.catalog.title');
+        }
+
+        if ($isPaginatedClean) {
+            $pageLabel = match ($locale) {
+                'ru' => "Стр. {$currentPage}",
+                'zh' => "第 {$currentPage} 页",
+                'tr' => "Sayfa {$currentPage}",
+                'fa' => "صفحه {$currentPage}",
+                'ar' => "صفحة {$currentPage}",
+                default => "Page {$currentPage}",
+            };
+            $seoTitle = "{$seoTitle} — {$pageLabel}";
         }
 
         $breadcrumbs = [
@@ -243,6 +259,7 @@ class CatalogController extends Controller
             'seoDescription' => $seoDescription,
             'h1Title' => $h1Title,
             'canonicalUrl' => $canonicalUrl,
+            'hreflangQuery' => $hreflangQuery,
             'robotsMeta' => $robotsMeta,
             'breadcrumbs' => $breadcrumbs,
             'collectionSchema' => $collectionSchema,

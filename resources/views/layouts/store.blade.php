@@ -16,7 +16,10 @@
     @endif
 
     <link rel="canonical" href="@yield('canonical', url()->current())">
-    @php $altUrls = []; @endphp
+    @php
+        $altUrls = [];
+        $hreflangSuffix = trim((string) $__env->yieldContent('hreflang_query', ''));
+    @endphp
     @foreach($allLocales as $code => $loc)
         @php
             $segments = request()->segments();
@@ -25,12 +28,12 @@
             } else {
                 array_unshift($segments, $code);
             }
-            $altUrl = url('/' . implode('/', $segments));
+            $altUrl = url('/' . implode('/', $segments)) . $hreflangSuffix;
             $altUrls[$code] = $altUrl;
         @endphp
         <link rel="alternate" hreflang="{{ $loc['hreflang'] }}" href="{{ $altUrl }}">
     @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ $altUrls['en'] ?? url('/en') }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $altUrls['en'] ?? (url('/en') . $hreflangSuffix) }}">
 
     <meta name="theme-color" content="#050508">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -39,12 +42,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('title', $brandName)">
     <meta property="og:description" content="@yield('meta_description', __('store.hero.subtitle'))">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:site_name" content="{{ $brandName }}">
-    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta property="og:image" content="@yield('og_image', asset('og-image.png'))">
     <meta name="twitter:card" content="summary_large_image">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

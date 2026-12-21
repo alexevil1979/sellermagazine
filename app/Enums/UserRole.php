@@ -68,6 +68,7 @@ enum UserRole: string
                 'users.create',
                 'users.update',
                 'settings.view',
+                'video_factory.*',
             ],
             self::Manager => [
                 'categories.*',
@@ -86,6 +87,7 @@ enum UserRole: string
                 'customers.update',
                 'support_tickets.view',
                 'support_tickets.update',
+                'video_factory.*',
             ],
             self::Support => [
                 'customers.view',

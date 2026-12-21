@@ -3,6 +3,9 @@
 @section('title', $seoTitle)
 @section('meta_description', $seoDescription)
 @section('canonical', $canonicalUrl)
+@if(!empty($hreflangQuery))
+@section('hreflang_query', $hreflangQuery)
+@endif
 @if(!empty($robotsMeta))
 @section('robots_meta', $robotsMeta)
 @endif

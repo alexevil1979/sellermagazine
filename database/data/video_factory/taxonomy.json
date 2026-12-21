@@ -1,0 +1,210 @@
+{
+  "categories": [
+    {
+      "code": "A",
+      "slug": "memes-internet-culture",
+      "name": "Memes & Internet Culture",
+      "name_ru": "Мемы и интернет-культура",
+      "description": "Fast, absurd, highly shareable internet-native comedy reflecting AI, social feeds, modern habits, and digital life.",
+      "sort_order": 1,
+      "genres": [
+        { "slug": "absurd-internet-meme", "name": "Absurd Internet Meme", "description": "Unexpected visual escalation and meme-ready reaction comedy." },
+        { "slug": "ai-robot-meme", "name": "AI & Robot Humor", "description": "Playful satire of smart assistants, algorithms, and futuristic glitches." },
+        { "slug": "generation-work-meme", "name": "Generations, Work & Money", "description": "Relatable contrast between hustle culture, bills, and online habits." }
+      ]
+    },
+    {
+      "code": "B",
+      "slug": "cinematic-parodies",
+      "name": "Cinematic Parodies",
+      "name_ru": "Кинематографические пародии",
+      "description": "High-craft genre spoofs of Hollywood action, spy thrillers, noir detectives, heist films, and luxury commercials.",
+      "sort_order": 2,
+      "genres": [
+        { "slug": "action-spy-parody", "name": "Action & Spy Thriller Parody", "description": "Over-the-top espionage tension applied to tiny everyday problems." },
+        { "slug": "noir-heist-parody", "name": "Crime, Noir & Heist Parody", "description": "Dramatic lighting, trench coats, and deadpan criminal comedy." },
+        { "slug": "luxury-ad-parody", "name": "Trailer & Luxury Ad Parody", "description": "Ultra-glossy commercial aesthetics subverted by absurd reveals." }
+      ]
+    },
+    {
+      "code": "C",
+      "slug": "comedy-genres",
+      "name": "Comedy Genres",
+      "name_ru": "Комедийные жанры",
+      "description": "Character-driven situational comedy, dry wit, awkward encounters, irony, and corporate satire.",
+      "sort_order": 3,
+      "genres": [
+        { "slug": "situational-comedy", "name": "Situational Comedy", "description": "Relatable everyday scenarios spiraling into comedic chaos." },
+        { "slug": "dry-intellectual-humor", "name": "Dry & Intellectual Humor", "description": "Deadpan delivery, razor-sharp understatement, and clever irony." },
+        { "slug": "corporate-satire", "name": "Corporate & Office Satire", "description": "Meetings, jargon, Slack pings, and painfully familiar workplace rituals." }
+      ]
+    },
+    {
+      "code": "D",
+      "slug": "celebrity-parody-archetypes",
+      "name": "Celebrity Parody Archetypes",
+      "name_ru": "Пародийные кинотипажи",
+      "description": "100% original fictional parody archetypes inspired by classic movie tropes — never impersonating real actors or implying fake endorsements.",
+      "sort_order": 4,
+      "genres": [
+        { "slug": "action-hero-archetype", "name": "Action Hero Archetype", "description": "Original brooding tough-guy parody who treats minor glitches like explosions." },
+        { "slug": "villain-detective-archetype", "name": "Villain & Detective Archetype", "description": "Original theatrical mastermind or sharp-eyed investigator spoofs." },
+        { "slug": "classic-comedy-archetype", "name": "Classic Comedy & Old Hollywood", "description": "Timeless physical comedy and golden-era glamour archetypes." }
+      ]
+    },
+    {
+      "code": "E",
+      "slug": "real-life-situations",
+      "name": "Real-Life Situations",
+      "name_ru": "Ситуации из реальной жизни",
+      "description": "Airports, cafes, family dinners, dating, hotels, shopping, and modern everyday headaches.",
+      "sort_order": 5,
+      "genres": [
+        { "slug": "travel-airport-comedy", "name": "Travel, Airport & Hotel", "description": "Roaming panic, tiny airplane seats, and hotel Wi-Fi struggles." },
+        { "slug": "home-family-friends", "name": "Home, Family & Relationships", "description": "Warm, punchy comedy around gifts, roommates, and group chats." },
+        { "slug": "cafe-shopping-nightlife", "name": "Cafe, Shopping & Nightlife", "description": "Public awkwardness, QR menus, and spontaneous nights out." }
+      ]
+    },
+    {
+      "code": "F",
+      "slug": "gaming-culture",
+      "name": "Gaming Culture",
+      "name_ru": "Игровая культура",
+      "description": "Gamer memes, real-life boss fights, regional store struggles, loot drops, and console rivalry.",
+      "sort_order": 6,
+      "genres": [
+        { "slug": "gamer-memes", "name": "Gamer Memes & Reactions", "description": "Universal multiplayer pain, lag, rage-quits, and patch-day joy." },
+        { "slug": "real-life-boss-fight", "name": "RPG & Boss Fight IRL", "description": "Mundane chores reframed as dramatic video-game encounters." },
+        { "slug": "console-wallet-comedy", "name": "Consoles & Digital Purchases", "description": "PlayStation, Steam, Xbox, Roblox, and regional voucher mishaps." }
+      ]
+    },
+    {
+      "code": "G",
+      "slug": "scifi-unusual-worlds",
+      "name": "Sci-Fi & Unusual Worlds",
+      "name_ru": "Фантастика и необычные миры",
+      "description": "Cyberpunk alleys, neon futurism, time loops, polite aliens, robots, and parallel dimensions.",
+      "sort_order": 7,
+      "genres": [
+        { "slug": "cyberpunk-futurism", "name": "Cyberpunk & Neon Future", "description": "High-tech dystopias colliding with hilariously low-tech inconveniences." },
+        { "slug": "time-travel-parallel", "name": "Time Travel & Multiverse", "description": "Looping timelines and alternate versions of ordinary people." },
+        { "slug": "aliens-superpowers", "name": "Aliens & Everyday Superpowers", "description": "Extraterrestrials baffled by human digital habits and useless powers." }
+      ]
+    },
+    {
+      "code": "H",
+      "slug": "premium-visual-content",
+      "name": "Premium Visual Content",
+      "name_ru": "Премиальный визуальный контент",
+      "description": "Ultra-sleek global brand aesthetics featuring supercars, penthouses, yachts, neon cities, and VaultKey's Encrypted Future Commerce palette.",
+      "sort_order": 8,
+      "genres": [
+        { "slug": "luxury-lifestyle-visual", "name": "Luxury Travel & Architecture", "description": "Editorial-grade visuals in penthouses, jets, yachts, and designer hotels." },
+        { "slug": "neon-city-aesthetic", "name": "Neon City & Supercar Visual", "description": "Rain-slicked hyper-modern cities, speed ramps, and sleek automotive craft." },
+        { "slug": "encrypted-vault-commercial", "name": "Encrypted Future Commerce Spot", "description": "High-contrast cyan/violet/gold brand visuals presenting factual VaultKey advantages." }
+      ]
+    }
+  ],
+  "audiences": [
+    { "slug": "youth-18-24", "name": "Youth 18–24", "age_segment": "18-24", "interests_summary": "Short-form trends, fast edits, absurdist memes, gaming nights, creator culture.", "humor_preferences": "Hyper-fast punchlines, irony, deadpan surrealism." },
+    { "slug": "adults-25-34", "name": "Young Adults 25–34", "age_segment": "25-34", "interests_summary": "Remote work, travel, gaming nostalgia, streaming subscriptions, digital gifting.", "humor_preferences": "Relatable life irony, smart sarcasm, polished parodies." },
+    { "slug": "adults-35-44", "name": "Adults 35–44", "age_segment": "35-44", "interests_summary": "Family gifts, console gaming, international trips, practical tech.", "humor_preferences": "Clever situational comedy, crisp cinematic nostalgia." },
+    { "slug": "adults-45-plus", "name": "Adults 45+", "age_segment": "45+", "interests_summary": "Clear tech solutions, travel convenience, classic Hollywood parody, family gifting.", "humor_preferences": "Warm observational humor, classic movie tropes, uncluttered pacing." },
+    { "slug": "gamers", "name": "Gamers", "age_segment": "18-34", "interests_summary": "PlayStation, Steam, Xbox, Nintendo, Roblox, Valorant, RPGs, co-op nights.", "humor_preferences": "Patch-day chaos, boss-fight satire, regional key anxiety." },
+    { "slug": "cinema-fans", "name": "Cinema Fans", "age_segment": "25-44", "interests_summary": "Action, noir, espionage, sci-fi epics, cinematography, trailers.", "humor_preferences": "Sharp genre parody, lighting gags, dramatic anti-climax." },
+    { "slug": "scifi-fans", "name": "Sci-Fi Fans", "age_segment": "18-44", "interests_summary": "Cyberpunk, space operas, AI futures, time travel, alternate realities.", "humor_preferences": "High-concept twists grounded in mundane humor." },
+    { "slug": "comedy-lovers", "name": "Comedy Lovers", "age_segment": "18-44", "interests_summary": "Sketches, stand-up timing, awkward pauses, sharp dialogue.", "humor_preferences": "Subverted expectations, crisp timing, rewatchable beats." },
+    { "slug": "tech-audience", "name": "Tech Audience", "age_segment": "18-44", "interests_summary": "AI tools, gadgets, cybersecurity, apps, developer culture, automation.", "humor_preferences": "Smart tech satire, encryption metaphors, zero jargon overload." },
+    { "slug": "entrepreneurs", "name": "Entrepreneurs", "age_segment": "25-44", "interests_summary": "Productivity, business travel, global digital tools, clean aesthetics.", "humor_preferences": "Elevated wit, corporate parody, luxury visual minimalism." },
+    { "slug": "travelers", "name": "Travelers", "age_segment": "18-45+", "interests_summary": "Airports, Turkey & Europe trips, eSIM connectivity, digital nomads.", "humor_preferences": "Roaming bill dread, instant landing relief, visual contrast." },
+    { "slug": "digital-service-users", "name": "Digital Service Users", "age_segment": "18-44", "interests_summary": "Subscriptions, gift cards, Telegram Stars, Apple/Google ecosystems.", "humor_preferences": "Everyday friction turned into snappy 15-second payoff." },
+    { "slug": "pop-culture-fans", "name": "Pop-Culture Fans", "age_segment": "18-34", "interests_summary": "Viral aesthetics, trending tropes, music moods, meme formats.", "humor_preferences": "Playful callbacks, unexpected genre mashups." },
+    { "slug": "meme-lovers", "name": "Meme Lovers", "age_segment": "18-34", "interests_summary": "Absurd internet reactions, seamless loops, visual punchlines.", "humor_preferences": "Instant visual hook, chaotic twist, comment-bait endings." },
+    { "slug": "international-mass", "name": "International Mass Audience", "age_segment": "18-45+", "interests_summary": "Universal human moments understandable across languages and borders.", "humor_preferences": "Visual comedy, clear body language, universally readable conflict." }
+  ],
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "native_name": "English",
+      "direction": "ltr",
+      "cultural_notes": "Primary global feed. Crisp conversational rhythm, fast comedic timing, avoid region-locked slang when targeting mass international reach.",
+      "default_cta": "Explore VaultKey Digital — link in bio.",
+      "is_primary": true
+    },
+    {
+      "code": "ru",
+      "name": "Russian",
+      "native_name": "Русский",
+      "direction": "ltr",
+      "cultural_notes": "Play to sharp irony, dry understatement, and instantly recognizable gaming/travel/office life humor without stiff translated phrasing.",
+      "default_cta": "Цифровые ключи и eSIM — ссылка в профиле.",
+      "is_primary": false
+    },
+    {
+      "code": "tr",
+      "name": "Turkish",
+      "native_name": "Türkçe",
+      "direction": "ltr",
+      "cultural_notes": "Warm, expressive humor around gaming cafes, family hospitality, tea culture, PSN TR/US regions, and travel connectivity.",
+      "default_cta": "Dijital kodlar ve eSIM için profildeki bağlantıya göz at.",
+      "is_primary": false
+    },
+    {
+      "code": "ar",
+      "name": "Arabic",
+      "native_name": "العربية",
+      "direction": "rtl",
+      "cultural_notes": "Respectful, witty family/friend/gaming humor with warm modern energy. Avoid political, religious, or regional stereotypes.",
+      "default_cta": "البطاقات الرقمية وeSIM عبر الرابط في البايو.",
+      "is_primary": false
+    },
+    {
+      "code": "fa",
+      "name": "Persian",
+      "native_name": "فارسی",
+      "direction": "rtl",
+      "cultural_notes": "Clever, warm observational comedy celebrating hospitality, gaming nights, and smart digital problem-solving. Respectful and culturally natural.",
+      "default_cta": "کدهای دیجیتال و eSIM در لینک بیو.",
+      "is_primary": false
+    },
+    {
+      "code": "zh",
+      "name": "Chinese (Simplified)",
+      "native_name": "简体中文",
+      "direction": "ltr",
+      "cultural_notes": "Sleek visual pacing, expressive reaction beats, modern tech/gaming/travel humor resonating with young global Chinese-speaking audiences.",
+      "default_cta": "更多数字礼品卡与 eSIM，请查看主页链接。",
+      "is_primary": false
+    }
+  ],
+  "campaigns": [
+    {
+      "slug": "global-launch-wave-1",
+      "name": "Global Launch — Wave 1 (Showcase 30)",
+      "goal": "Establish VaultKey Digital's Shorts identity across 6 genres and 6 languages using 60/25/15 viral/soft/direct mix.",
+      "ad_type_target": { "viral_entertainment": 60, "soft_integration": 25, "direct_promotion": 15 },
+      "target_product_line": "Multi-Category (PSN, Steam, eSIM, Apple, Telegram Stars, Gift Cards)",
+      "status": "active",
+      "notes": "Phase 1 benchmark batch used to validate quality scoring, originality, Grok Imagine outputs, and audience retention."
+    },
+    {
+      "slug": "gamers-without-borders",
+      "name": "Gamers Without Borders",
+      "goal": "Grow organic gamer reach and educate on regional compatibility (PSN, Steam, Xbox, Roblox, Valorant).",
+      "ad_type_target": { "viral_entertainment": 55, "soft_integration": 30, "direct_promotion": 15 },
+      "target_product_line": "Gaming Top-Ups & Game Keys",
+      "status": "active",
+      "notes": "Series-driven shorts featuring Gaming Universe recurring characters."
+    },
+    {
+      "slug": "smart-travel-esim",
+      "name": "Smart Travel & Encrypted Vault",
+      "goal": "Capture travelers, entrepreneurs, and premium visual audiences with airport eSIM moments and 2027 Vault aesthetic.",
+      "ad_type_target": { "viral_entertainment": 50, "soft_integration": 30, "direct_promotion": 20 },
+      "target_product_line": "Travel eSIM & Digital Gift Cards",
+      "status": "active",
+      "notes": "High-contrast cinematic spots aligned with VaultKey's Encrypted Future Commerce palette."
+    }
+  ]
+}

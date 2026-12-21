@@ -1,0 +1,86 @@
+{
+  "version": "1.0",
+  "project": "VaultKey Digital — AI Viral Video Factory",
+  "total_target_scenarios": 1000,
+  "batch_size_range": [25, 50],
+  "quality_gate": {
+    "min_approval_score": 75,
+    "max_similarity_threshold": 0.45,
+    "require_zero_safety_flags": true
+  },
+  "ad_mix_targets": {
+    "viral_entertainment": { "ratio_pct": 60, "target_count": 600 },
+    "soft_integration": { "ratio_pct": 25, "target_count": 250 },
+    "direct_promotion": { "ratio_pct": 15, "target_count": 150 }
+  },
+  "category_targets": {
+    "A_memes_internet_culture": { "target_count": 160, "batch_1_count": 5 },
+    "B_cinematic_parodies": { "target_count": 140, "batch_1_count": 5 },
+    "C_comedy_genres": { "target_count": 140, "batch_1_count": 5 },
+    "D_celebrity_parody_archetypes": { "target_count": 110, "batch_1_count": 0 },
+    "E_real_life_situations": { "target_count": 120, "batch_1_count": 0 },
+    "F_gaming_culture": { "target_count": 130, "batch_1_count": 5 },
+    "G_scifi_unusual_worlds": { "target_count": 110, "batch_1_count": 5 },
+    "H_premium_visual_content": { "target_count": 90, "batch_1_count": 5 }
+  },
+  "language_targets": {
+    "en": { "target_count": 550, "ratio_pct": 55, "batch_1_count": 18 },
+    "ru": { "target_count": 180, "ratio_pct": 18, "batch_1_count": 4 },
+    "tr": { "target_count": 80, "ratio_pct": 8, "batch_1_count": 2 },
+    "ar": { "target_count": 70, "ratio_pct": 7, "batch_1_count": 2 },
+    "fa": { "target_count": 60, "ratio_pct": 6, "batch_1_count": 2 },
+    "zh": { "target_count": 60, "ratio_pct": 6, "batch_1_count": 2 }
+  },
+  "audience_target_count_per_segment": {
+    "youth-18-24": 80,
+    "adults-25-34": 90,
+    "adults-35-44": 60,
+    "adults-45-plus": 40,
+    "gamers": 120,
+    "cinema-fans": 80,
+    "scifi-fans": 70,
+    "comedy-lovers": 90,
+    "tech-audience": 75,
+    "entrepreneurs": 50,
+    "travelers": 60,
+    "digital-service-users": 65,
+    "pop-culture-fans": 40,
+    "meme-lovers": 40,
+    "international-mass": 40
+  },
+  "product_focus_targets_for_types_b_and_c": {
+    "playstation": 70,
+    "steam": 70,
+    "esim": 60,
+    "gift-cards": 50,
+    "telegram-stars": 35,
+    "apple": 30,
+    "xbox": 25,
+    "roblox": 25,
+    "chatgpt": 20,
+    "netflix": 15
+  },
+  "batches": [
+    { "batch": 1, "file": "batch_001_demo_30.json", "count": 30, "status": "phase_1_showcase", "focus": "5 Memes, 5 Cinematic Parodies, 5 Situational Comedies, 5 Tech/Sci-Fi, 5 Gaming, 5 Premium Visual across all 6 languages" },
+    { "batch": 2, "count": 50, "status": "planned", "focus": "Memes & Internet Culture (EN/RU/TR)" },
+    { "batch": 3, "count": 50, "status": "planned", "focus": "Memes & AI/Tech Reactions (EN/AR/FA/ZH)" },
+    { "batch": 4, "count": 50, "status": "planned", "focus": "Cinematic Action & Spy Parodies" },
+    { "batch": 5, "count": 50, "status": "planned", "focus": "Sci-Fi, Noir & Historical Parodies" },
+    { "batch": 6, "count": 50, "status": "planned", "focus": "Situational Office & Remote-Work Comedy" },
+    { "batch": 7, "count": 50, "status": "planned", "focus": "Dry, Intellectual & Awkward Comedy" },
+    { "batch": 8, "count": 50, "status": "planned", "focus": "Original Celebrity Parody Archetypes — Action/Comedy" },
+    { "batch": 9, "count": 50, "status": "planned", "focus": "Original Celebrity Parody Archetypes — Villain/Detective/Classic" },
+    { "batch": 10, "count": 50, "status": "planned", "focus": "Real-Life Travel, Airport & eSIM Moments" },
+    { "batch": 11, "count": 50, "status": "planned", "focus": "Real-Life Home, Family, Cafes & Digital Gifts" },
+    { "batch": 12, "count": 50, "status": "planned", "focus": "Gaming Culture — Bosses, Loot & Console Wars" },
+    { "batch": 13, "count": 50, "status": "planned", "focus": "Gaming Culture — PSN/Steam/Xbox/Roblox/Valorant" },
+    { "batch": 14, "count": 50, "status": "planned", "focus": "Cyberpunk, Neon Futurism & Time Travel" },
+    { "batch": 15, "count": 50, "status": "planned", "focus": "Robots, AI Assistants & Parallel Universes" },
+    { "batch": 16, "count": 48, "status": "planned", "focus": "Premium Visual — Luxury Travel, Supercars & Architecture" },
+    { "batch": 17, "count": 48, "status": "planned", "focus": "Premium Visual — Encrypted Vault Brand Spots" },
+    { "batch": 18, "count": 46, "status": "planned", "focus": "Regional Deep-Dive — RU & TR Culturally Native Comedy" },
+    { "batch": 19, "count": 46, "status": "planned", "focus": "Regional Deep-Dive — AR & FA Culturally Native Comedy" },
+    { "batch": 20, "count": 46, "status": "planned", "focus": "Regional Deep-Dive — ZH & Global Visual-Only Loops" },
+    { "batch": 21, "count": 46, "status": "planned", "focus": "High-Retention Remix Pack Informed by Analytics" }
+  ]
+}

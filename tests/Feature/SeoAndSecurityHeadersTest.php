@@ -92,11 +92,24 @@ class SeoAndSecurityHeadersTest extends TestCase
         $response = $this->get("/ru/product/{$product->slug}");
         $response->assertStatus(200)
             ->assertSee('<link rel="alternate" hreflang="x-default" href="' . $expectedEnUrl . '">', false)
+            ->assertSee('<meta property="og:type" content="product">', false)
             ->assertSee('"@type":"Organization"', false)
             ->assertSee('"@type":"BreadcrumbList"', false)
             ->assertSee('"@type":"Product"', false)
             ->assertSee('"@type":"OfferShippingDetails"', false)
+            ->assertSee('"shippingDestination"', false)
+            ->assertSee('"@type":"DefinedRegion"', false)
+            ->assertSee('"applicableCountry"', false)
+            ->assertSee('ReturnByMail', false)
+            ->assertSee('FreeReturn', false)
             ->assertSee('Купить ', false);
+
+        $page2 = $this->get('/ru/catalog?page=2');
+        $page2->assertStatus(200)
+            ->assertSee('Стр. 2', false)
+            ->assertSee('<link rel="canonical" href="' . url('/ru/catalog?page=2') . '">', false)
+            ->assertSee('<link rel="alternate" hreflang="ru" href="' . url('/ru/catalog?page=2') . '">', false)
+            ->assertSee('<link rel="alternate" hreflang="en" href="' . url('/en/catalog?page=2') . '">', false);
     }
 
     public function test_stateless_robots_and_sitemaps_emit_no_cookies_and_support_noindex_mode(): void

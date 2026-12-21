@@ -268,6 +268,8 @@ class SeoService
             : null;
         $productUrl = route('store.product', ['locale' => $locale, 'slug' => $product->slug]);
 
+        $schemaCountry = $this->resolveSchemaCountry($product->region);
+
         return [
             '@context' => 'https://schema.org',
             '@type' => 'Product',
@@ -301,6 +303,10 @@ class SeoService
                         'value' => '0.00',
                         'currency' => 'USD',
                     ],
+                    'shippingDestination' => [
+                        '@type' => 'DefinedRegion',
+                        'addressCountry' => $schemaCountry,
+                    ],
                     'deliveryTime' => [
                         '@type' => 'ShippingDeliveryTime',
                         'handlingTime' => [
@@ -319,12 +325,41 @@ class SeoService
                 ],
                 'hasMerchantReturnPolicy' => [
                     '@type' => 'MerchantReturnPolicy',
+                    'applicableCountry' => $schemaCountry,
                     'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
                     'merchantReturnDays' => 3,
+                    'returnMethod' => 'https://schema.org/ReturnByMail',
+                    'returnFees' => 'https://schema.org/FreeReturn',
                     'url' => route('store.refunds', ['locale' => $locale]),
                 ],
             ],
         ];
+    }
+
+    /**
+     * @return string|array<int, string>
+     */
+    private function resolveSchemaCountry(?string $region): string|array
+    {
+        $code = strtoupper(trim((string) $region));
+        if ($code === 'UK') {
+            return 'GB';
+        }
+        if ($code === 'UAE') {
+            return 'AE';
+        }
+
+        $isoCountries = [
+            'US', 'GB', 'DE', 'TR', 'RU', 'JP', 'PL', 'KZ', 'AE', 'IN', 'BR', 'FR', 'IT',
+            'ES', 'NL', 'CA', 'AU', 'HK', 'SG', 'ID', 'SA', 'UA', 'CN', 'MX', 'RO', 'CZ',
+            'AT', 'BE', 'CH', 'PT', 'IE', 'LU', 'NZ', 'QA', 'SK', 'TH', 'MY', 'CL', 'CO',
+        ];
+
+        if (in_array($code, $isoCountries, true)) {
+            return $code;
+        }
+
+        return ['US', 'GB', 'DE', 'TR', 'RU', 'AE'];
     }
 
     /**

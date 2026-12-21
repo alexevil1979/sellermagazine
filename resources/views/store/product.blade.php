@@ -2,6 +2,10 @@
 
 @section('title', $seoTitle)
 @section('meta_description', $seoDescription)
+@section('og_type', 'product')
+@if($product->displayImageUrl())
+@section('og_image', $product->displayImageUrl())
+@endif
 
 @push('schema')
 <script type="application/ld+json">@json($schemaProduct, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>

@@ -47,8 +47,14 @@
     <meta property="og:description" content="@yield('meta_description', __('store.hero.subtitle'))">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:site_name" content="{{ $brandName }}">
-    <meta property="og:image" content="@yield('og_image', asset('og-image.png'))">
+    @php
+        $ogImageUrl = asset('og-image.png') . '?v=' . filemtime(public_path('og-image.png'));
+    @endphp
+    <meta property="og:image" content="@yield('og_image', $ogImageUrl)">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="@yield('og_image', $ogImageUrl)">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

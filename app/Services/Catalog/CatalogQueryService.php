@@ -41,7 +41,7 @@ class CatalogQueryService
             'midjourney', 'notion', 'zoom', 'capcut',
         ],
         'telegram' => [
-            'telegram', 'stars', 'tg-', 'ton',
+            'telegram', 'tg-', 'ton',
         ],
         'esim' => [
             'esim', 'e-sim', 'sim', 'roaming', 'travel-data',

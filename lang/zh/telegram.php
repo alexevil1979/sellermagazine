@@ -3,7 +3,7 @@
 $en = require dirname(__DIR__) . '/en/telegram.php';
 
 return array_replace_recursive($en, [
-    'welcome_body' => "国际数字商品商店（USD 结算）。\n游戏密钥、礼品卡、订阅服务、Telegram Stars 和旅行 eSIM。\n\n• AES-256 加密数字金库\n• FKWallet 服务端签名验证支付\n• 下单前明确显示即时或人工发货",
+    'welcome_body' => "国际数字商品商店（USD 结算）。\n游戏密钥、礼品卡、订阅服务和旅行 eSIM。\n\n• AES-256 加密数字金库\n• FKWallet 服务端签名验证支付\n• 下单前明确显示即时或人工发货",
     'menu' => [
         'open_miniapp' => '打开商店 (Mini App)',
         'catalog' => '商品目录',

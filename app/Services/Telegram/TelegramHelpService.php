@@ -25,7 +25,6 @@ class TelegramHelpService
             'psn_region',
             'gift_cards',
             'esim',
-            'telegram_stars',
             'code_issue',
             'refunds',
             'faq',
@@ -72,7 +71,6 @@ class TelegramHelpService
             'psn_region' => 'how-to-check-psn-account-region',
             'gift_cards' => 'apple-gift-card-turkey-us-redemption-guide',
             'esim' => 'how-to-install-activate-esim-iphone-android',
-            'telegram_stars' => 'how-to-buy-telegram-stars-safely',
         ];
 
         if (isset($guideMap[$key])) {

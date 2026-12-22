@@ -27,7 +27,7 @@ return [
         'stat_currency' => 'Transparent USD Pricing',
         'stat_support' => '24/7 Ticket & Telegram Support',
         'seo_title' => 'Buy PSN, Steam, Roblox, eSIM & Apple Gift Cards in USD — :brand',
-        'seo_description' => 'Official PSN, Steam, Roblox, Valorant, Netflix, Apple & Telegram Stars digital codes and travel eSIM in USD. Instant AES-256 vault delivery & FKWallet checkout.',
+        'seo_description' => 'Official PSN, Steam, Roblox, Valorant, Netflix, Apple & Xbox digital codes and travel eSIM in USD. Instant AES-256 vault delivery & FKWallet checkout.',
     ],
     'sections' => [
         'categories_title' => 'Digital Categories',

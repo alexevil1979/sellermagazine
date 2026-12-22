@@ -27,7 +27,7 @@ return [
         'stat_currency' => 'Прозрачные цены в USD',
         'stat_support' => 'Поддержка по тикетам и в Telegram',
         'seo_title' => 'Купить коды PSN, Steam, Roblox, Apple, eSIM и Netflix в USD — :brand',
-        'seo_description' => 'Цифровые карты пополнения PSN, Steam, Roblox, Apple, Netflix, Telegram Stars и eSIM с оплатой через FKWallet. Честные регионы, реальные остатки, мгновенная выдача.',
+        'seo_description' => 'Цифровые карты пополнения PSN, Steam, Roblox, Apple, Netflix, Xbox и eSIM с оплатой через FKWallet. Честные регионы, реальные остатки, мгновенная выдача.',
     ],
     'sections' => [
         'categories_title' => 'Категории цифровых товаров',

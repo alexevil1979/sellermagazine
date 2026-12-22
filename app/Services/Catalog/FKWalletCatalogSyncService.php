@@ -51,7 +51,7 @@ class FKWalletCatalogSyncService
         $fixedMarkupUsd = (float) $this->settings->get('catalog.fkwallet_fixed_markup_usd', '0');
         $excludedRootIds = $onlyRootIds !== null
             ? []
-            : $this->parseIntList((string) $this->settings->get('catalog.fkwallet_excluded_root_ids', '825,826'));
+            : $this->parseIntList((string) $this->settings->get('catalog.fkwallet_excluded_root_ids', '1,825,826'));
 
         $supplier = $this->ensureSupplier();
         $apiCategories = $this->client->getCategories();

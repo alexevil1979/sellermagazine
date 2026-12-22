@@ -2,7 +2,7 @@
 
 return [
     'welcome_title' => 'VaultKey Digital',
-    'welcome_body' => "International digital goods store in USD.\nOfficial keys, gift cards, subscriptions, Telegram Stars & travel eSIM.\n\n• Encrypted AES-256 vault\n• Verified FKWallet payments\n• Instant & manual delivery status shown before checkout",
+    'welcome_body' => "International digital goods store in USD.\nOfficial keys, gift cards, subscriptions & travel eSIM.\n\n• Encrypted AES-256 vault\n• Verified FKWallet payments\n• Instant & manual delivery status shown before checkout",
     'menu' => [
         'open_miniapp' => 'Open VaultKey Store (Mini App)',
         'catalog' => 'Catalog',
@@ -150,7 +150,6 @@ return [
             'psn_region' => 'Check PSN Region',
             'gift_cards' => 'Gift Cards Guide',
             'esim' => 'Install eSIM',
-            'telegram_stars' => 'Telegram Stars',
             'code_issue' => 'Code Not Working',
             'refunds' => 'Refund Policy',
             'faq' => 'FAQ',

@@ -177,7 +177,6 @@ class GuideRepository
             ['slug' => 'best-travel-esim-turkey-2026-2027', 'badge' => 'eSIM', 'category_keywords' => ['esim'], 'updated_at' => '2026-12-18', 'read_minutes' => 4],
             ['slug' => 'best-travel-esim-europe-guide', 'badge' => 'eSIM', 'category_keywords' => ['esim'], 'updated_at' => '2026-12-18', 'read_minutes' => 3],
             ['slug' => 'how-to-install-activate-esim-iphone-android', 'badge' => 'eSIM', 'category_keywords' => ['esim'], 'updated_at' => '2026-12-18', 'read_minutes' => 3],
-            ['slug' => 'how-to-buy-telegram-stars-safely', 'badge' => 'Telegram', 'category_keywords' => ['telegram'], 'updated_at' => '2026-12-18', 'read_minutes' => 3],
             ['slug' => 'apple-gift-card-turkey-us-redemption-guide', 'badge' => 'Apple', 'category_keywords' => ['apple'], 'updated_at' => '2026-12-18', 'read_minutes' => 3],
             ['slug' => 'roblox-gift-card-regions-robux-guide', 'badge' => 'Roblox', 'category_keywords' => ['roblox'], 'updated_at' => '2026-12-18', 'read_minutes' => 3],
             ['slug' => 'valorant-points-vp-redeem-without-region-error', 'badge' => 'Valorant', 'category_keywords' => ['valorant'], 'updated_at' => '2026-12-18', 'read_minutes' => 3],

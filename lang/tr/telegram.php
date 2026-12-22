@@ -3,7 +3,7 @@
 $en = require dirname(__DIR__) . '/en/telegram.php';
 
 return array_replace_recursive($en, [
-    'welcome_body' => "USD fiyatlı uluslararası dijital ürün mağazası.\nOyun anahtarları, hediye kartları, abonelikler, Telegram Stars ve eSIM.\n\n• AES-256 şifreli kasa\n• FKWallet sunucu doğrulamalı ödeme\n• Anında veya manuel teslimat satın alma öncesi gösterilir",
+    'welcome_body' => "USD fiyatlı uluslararası dijital ürün mağazası.\nOyun anahtarları, hediye kartları, abonelikler ve eSIM.\n\n• AES-256 şifreli kasa\n• FKWallet sunucu doğrulamalı ödeme\n• Anında veya manuel teslimat satın alma öncesi gösterilir",
     'menu' => [
         'open_miniapp' => 'Mağazayı Aç (Mini App)',
         'catalog' => 'Katalog',

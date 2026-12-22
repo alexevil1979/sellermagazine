@@ -51,6 +51,17 @@ class FKWalletCatalogSyncTest extends TestCase
                     'logo' => 'https://cdn.fkwallet.io/images/tg-stars.png',
                 ],
                 [
+                    'id' => 2,
+                    'name_ru' => 'Telegram Premium',
+                    'name_en' => 'Telegram Premium',
+                    'description_ru' => 'Подписка Telegram Premium',
+                    'description_en' => 'Telegram Premium subscription',
+                    'slug' => 'telegram-premium',
+                    'sort' => 2,
+                    'parent_id' => null,
+                    'logo' => 'https://cdn.fkwallet.io/images/tg-premium.png',
+                ],
+                [
                     'id' => 11,
                     'name_ru' => 'Apple Wallet Code',
                     'name_en' => 'Apple Wallet Code',
@@ -112,16 +123,16 @@ class FKWalletCatalogSyncTest extends TestCase
             if (str_contains($url, '/currencies')) {
                 return Http::response($currenciesPayload, 200);
             }
-            if (str_contains($url, '/op/categories/1/products')) {
+            if (str_contains($url, '/op/categories/2/products')) {
                 return Http::response([
                     'status' => 'ok',
                     'data' => [
                         [
                             'id' => 1001,
-                            'name_ru' => 'Telegram 50 Звезд',
-                            'name_en' => 'Telegram 50 Stars',
-                            'description_en' => '50 Stars instant',
-                            'logo' => 'https://cdn.fkwallet.io/images/stars-50.png',
+                            'name_ru' => 'Telegram Premium 3 Месяца',
+                            'name_en' => 'Telegram Premium 3 Months',
+                            'description_en' => '3 Months instant',
+                            'logo' => 'https://cdn.fkwallet.io/images/premium-3m.png',
                             'price' => 80,
                             'price_type' => 'FIXED',
                             'currency' => 'RUB',
@@ -170,16 +181,17 @@ class FKWalletCatalogSyncTest extends TestCase
         $this->assertSame(2, $summary['categories_synced']);
         $this->assertSame(2, $summary['products_created']);
         $this->assertSame(1, $summary['products_skipped']);
+        $this->assertNull(Category::where('external_provider', 'fkwallet')->where('external_id', '1')->first());
         $this->assertNull(Category::where('external_provider', 'fkwallet')->where('external_id', '826')->first());
 
-        $stars = Product::where('external_provider', 'fkwallet')->where('external_id', '1001')->firstOrFail();
-        $this->assertSame('1.00', (string) $stars->cost_usd);
-        $this->assertSame('1.10', (string) $stars->price_usd); // 10% default markup
-        $this->assertSame(DeliveryMode::FkWalletApi, $stars->delivery_mode);
-        $this->assertFalse($stars->is_demo);
-        $this->assertSame('Global', $stars->region);
-        $this->assertSame('Input1', $stars->required_fields[0]['key'] ?? null);
-        $this->assertSame('Enter your Telegram handle', $stars->required_fields[0]['info'] ?? null);
+        $tgPremium = Product::where('external_provider', 'fkwallet')->where('external_id', '1001')->firstOrFail();
+        $this->assertSame('1.00', (string) $tgPremium->cost_usd);
+        $this->assertSame('1.10', (string) $tgPremium->price_usd); // 10% default markup
+        $this->assertSame(DeliveryMode::FkWalletApi, $tgPremium->delivery_mode);
+        $this->assertFalse($tgPremium->is_demo);
+        $this->assertSame('Global', $tgPremium->region);
+        $this->assertSame('Input1', $tgPremium->required_fields[0]['key'] ?? null);
+        $this->assertSame('Enter your Telegram handle', $tgPremium->required_fields[0]['info'] ?? null);
 
         $apple = Product::where('external_provider', 'fkwallet')->where('external_id', '2001')->firstOrFail();
         $this->assertSame('2.00', (string) $apple->cost_usd);
@@ -193,7 +205,7 @@ class FKWalletCatalogSyncTest extends TestCase
 
         $this->assertSame(1, $summary2['products_deactivated']);
         $this->assertFalse($apple->fresh()->is_active);
-        $this->assertTrue($stars->fresh()->is_active);
+        $this->assertTrue($tgPremium->fresh()->is_active);
     }
 
     public function test_checkout_validates_dynamic_required_fields_and_saves_customer_fields(): void

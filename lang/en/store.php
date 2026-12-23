@@ -176,7 +176,7 @@ return [
             ['title' => '2. Encryption & Storage Security', 'text' => 'Digital activation codes are stored with AES-256 encryption at rest. Payment processing is handled via FKWallet.io / FreeKassa gateways; we never store raw bank card numbers.'],
             ['title' => '3. Data Retention & Support Inquiries', 'text' => 'Order and verification records are retained for accounting, anti-fraud compliance, and dispute resolution. Contact :email or :telegram for data access or deletion requests.'],
         ],
-        'terms_title' => 'Terms of Sale',
+        'terms_title' => 'Public Offer & Terms of Sale',
         'terms_body' => 'All prices are displayed in USD. Each digital code is valid exclusively for the region specified on the product card. Orders are confirmed only after cryptographic payment verification from our payment provider.',
         'terms_sections' => [
             ['title' => '1. Independent Reseller Status & USD Pricing', 'text' => ':brand is an independent international digital goods platform. All product prices and order totals are denominated in USD. We sell redeemable digital codes for your own personal account only.'],

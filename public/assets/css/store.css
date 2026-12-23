@@ -837,3 +837,37 @@ main,
         transition: none !important;
     }
 }
+
+/* ---------- Legal Document Print / PDF Styling ---------- */
+@media print {
+    body,
+    main,
+    .vk-card,
+    .vk-card section,
+    .bg-black {
+        background: #ffffff !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+        border-color: #d1d5db !important;
+    }
+
+    .vk-navbar,
+    .vk-footer,
+    #vk-particle-canvas,
+    .vk-noise-layer,
+    .breadcrumb,
+    .d-print-none {
+        display: none !important;
+    }
+
+    .vk-text-muted,
+    .text-info,
+    a {
+        color: #111827 !important;
+    }
+
+    .vk-card {
+        padding: 0 !important;
+        border: none !important;
+    }
+}

@@ -176,7 +176,7 @@ return [
             ['title' => '2. Şifreleme ve Ödeme Güvenliği', 'text' => 'Tüm dijital anahtarlar AES-256 ile şifrelenir. Ödemeler FKWallet.io / FreeKassa üzerinden işlenir; kart bilgileri saklanmaz.'],
             ['title' => '3. İletişim', 'text' => 'Veri talepleri için :email veya :telegram üzerinden bize ulaşabilirsiniz.'],
         ],
-        'terms_title' => 'Satış Koşulları',
+        'terms_title' => 'Genel Teklif ve Satış Koşulları',
         'terms_body' => 'Tüm fiyatlar USD cinsindendir. Her kod yalnızca ürün kartında belirtilen bölge için geçerlidir. Siparişler yalnızca kriptografik ödeme doğrulaması sonrası onaylanır.',
         'terms_sections' => [
             ['title' => '1. Bağımsız Satıcı ve USD Fiyatlandırma', 'text' => ':brand bağımsız bir uluslararası dijital ürün platformudur. Tüm fiyatlar USD cinsindendir ve yalnızca kişisel hesaplarda kullanılacak resmi kodlar satılır.'],

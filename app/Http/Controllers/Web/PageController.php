@@ -69,34 +69,52 @@ class PageController extends Controller
 
     public function privacy(string $locale): View
     {
+        $title = (string) __('legal.privacy_title');
+
         return view('store.pages.legal', [
             'pageType' => 'privacy',
-            'pageTitle' => __('store.legal.privacy_title'),
-            'pageBody' => __('store.legal.privacy_body'),
-            'sections' => (array) __('store.legal.privacy_sections'),
-            'lastUpdated' => date('Y-m-d'),
+            'pageTitle' => $title,
+            'pageBody' => __('legal.privacy_intro', ['brand' => config('store.brand_name'), 'url' => url('/')]),
+            'sections' => (array) __('legal.privacy_sections'),
+            'lastUpdated' => (string) __('legal.effective_date'),
+            'breadcrumbSchema' => $this->seo->breadcrumbSchema([
+                ['name' => __('store.nav.home'), 'url' => route('store.home', ['locale' => $locale])],
+                ['name' => $title, 'url' => route('store.privacy', ['locale' => $locale])],
+            ]),
         ]);
     }
 
     public function terms(string $locale): View
     {
+        $title = (string) __('legal.terms_title');
+
         return view('store.pages.legal', [
             'pageType' => 'terms',
-            'pageTitle' => __('store.legal.terms_title'),
-            'pageBody' => __('store.legal.terms_body'),
-            'sections' => (array) __('store.legal.terms_sections'),
-            'lastUpdated' => date('Y-m-d'),
+            'pageTitle' => $title,
+            'pageBody' => __('legal.terms_intro', ['brand' => config('store.brand_name'), 'url' => url('/')]),
+            'sections' => (array) __('legal.terms_sections'),
+            'lastUpdated' => (string) __('legal.effective_date'),
+            'breadcrumbSchema' => $this->seo->breadcrumbSchema([
+                ['name' => __('store.nav.home'), 'url' => route('store.home', ['locale' => $locale])],
+                ['name' => $title, 'url' => route('store.terms', ['locale' => $locale])],
+            ]),
         ]);
     }
 
     public function refunds(string $locale): View
     {
+        $title = (string) __('legal.refunds_title');
+
         return view('store.pages.legal', [
             'pageType' => 'refunds',
-            'pageTitle' => __('store.legal.refunds_title'),
-            'pageBody' => __('store.legal.refunds_body'),
-            'sections' => (array) __('store.legal.refunds_sections'),
-            'lastUpdated' => date('Y-m-d'),
+            'pageTitle' => $title,
+            'pageBody' => __('legal.refunds_intro', ['brand' => config('store.brand_name'), 'url' => url('/')]),
+            'sections' => (array) __('legal.refunds_sections'),
+            'lastUpdated' => (string) __('legal.effective_date'),
+            'breadcrumbSchema' => $this->seo->breadcrumbSchema([
+                ['name' => __('store.nav.home'), 'url' => route('store.home', ['locale' => $locale])],
+                ['name' => $title, 'url' => route('store.refunds', ['locale' => $locale])],
+            ]),
         ]);
     }
 }

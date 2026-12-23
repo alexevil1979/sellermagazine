@@ -139,6 +139,7 @@
                     {{ __('store.checkout.accept_terms') }}
                     <span class="d-inline-flex flex-wrap gap-2 ms-1">
                         <a href="{{ route('store.terms', ['locale' => $currentLocale]) }}" target="_blank" rel="noopener" class="link-info text-decoration-underline">{{ __('store.legal.terms_title') }}</a>
+                        <a href="{{ route('store.privacy', ['locale' => $currentLocale]) }}" target="_blank" rel="noopener" class="link-info text-decoration-underline">{{ __('store.legal.privacy_title') }}</a>
                         <a href="{{ route('store.refunds', ['locale' => $currentLocale]) }}" target="_blank" rel="noopener" class="link-info text-decoration-underline">{{ __('store.legal.refunds_title') }}</a>
                     </span>
                 </label>

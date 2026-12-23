@@ -33,7 +33,25 @@ class LaunchReadinessTest extends TestCase
 
         $this->get('/en/privacy-policy')
             ->assertStatus(200)
-            ->assertSee('2. Encryption & Storage Security');
+            ->assertSee('2. Encryption & Storage Security')
+            ->assertSee('14. Final Provisions & Contact Information');
+
+        $this->get('/ru/terms-of-sale')
+            ->assertStatus(200)
+            ->assertSee('Публичная оферта')
+            ->assertSee('12. Разрешение споров, уведомления и контакты поддержки')
+            ->assertSee(url('/'));
+
+        $this->get('/ru/privacy-policy')
+            ->assertStatus(200)
+            ->assertSee('152-ФЗ')
+            ->assertSee('14. Заключительные положения и контакты');
+
+        foreach (['en', 'ru', 'zh', 'tr', 'fa', 'ar'] as $locale) {
+            $this->get("/{$locale}/terms-of-sale")->assertStatus(200);
+            $this->get("/{$locale}/privacy-policy")->assertStatus(200);
+            $this->get("/{$locale}/refund-policy")->assertStatus(200);
+        }
     }
 
     public function test_merchant_domain_verification_meta_and_file_endpoints_work(): void

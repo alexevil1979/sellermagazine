@@ -79,6 +79,10 @@ class NotificationsTest extends TestCase
         $service->notifySupportTicketCreated($ticket);
 
         Mail::assertSent(StoreEventMail::class, 6);
+        Mail::assertSent(StoreEventMail::class, function (StoreEventMail $mail): bool {
+            return $mail->hasFrom((string) config('mail.from.address'))
+                && $mail->hasReplyTo((string) config('mail.reply_to.address'));
+        });
         Http::assertSentCount(6);
 
         $this->assertSame(6, NotificationLog::where('channel', 'email')->where('status', 'sent')->count());

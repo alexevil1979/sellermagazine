@@ -518,6 +518,11 @@ class NotificationService
         }
 
         try {
+            $replyTo = (string) $this->settings->get(
+                'store.support_email',
+                config('mail.reply_to.address', config('store.support_email', 'support@vaultkeydigital.com'))
+            );
+
             Mail::to($recipient)->send(new StoreEventMail(
                 mailSubject: $subject,
                 headline: $headline,
@@ -525,6 +530,7 @@ class NotificationService
                 actionUrl: $actionUrl,
                 actionLabel: $actionLabel,
                 brandName: $brand,
+                replyToAddress: $replyTo,
             ));
 
             $log->update([

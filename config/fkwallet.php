@@ -8,6 +8,12 @@ return [
         'public_key' => env('FKWALLET_PUBLIC_KEY', ''),
         'private_key' => env('FKWALLET_PRIVATE_KEY', ''),
         'currency_id' => (int) env('FKWALLET_CURRENCY_ID', 2), // USD currency ID in FKWallet
+        'preferred_currency_ids' => array_values(array_filter(array_map(
+            'intval',
+            explode(',', (string) env('FKWALLET_PREFERRED_CURRENCY_IDS', '2,11,1,3,20'))
+        ))), // USD -> USDT -> RUB -> EUR -> TON
+        'auto_retry_on_insufficient_balance' => filter_var(env('FKWALLET_AUTO_RETRY_INSUFFICIENT', true), FILTER_VALIDATE_BOOLEAN),
+        'auto_retry_max_minutes' => (int) env('FKWALLET_AUTO_RETRY_MAX_MINUTES', 180),
         'account' => env('FKWALLET_ACCOUNT', ''),
     ],
 

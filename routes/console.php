@@ -15,3 +15,7 @@ Schedule::command('payments:sync-pending')
 Schedule::command('fkwallet:sync-catalog')
     ->everyThirtyMinutes()
     ->withoutOverlapping();
+
+Schedule::command('orders:retry-fkwallet-fulfillment')
+    ->everyMinute()
+    ->withoutOverlapping();

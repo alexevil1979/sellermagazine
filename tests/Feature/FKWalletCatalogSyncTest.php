@@ -309,7 +309,7 @@ class FKWalletCatalogSyncTest extends TestCase
                 ], 200)
                 ->push([
                     'status' => 'error',
-                    'message' => 'Insufficient wallet balance',
+                    'message' => 'Product temporarily unavailable',
                 ], 422),
         ]);
 
@@ -336,6 +336,130 @@ class FKWalletCatalogSyncTest extends TestCase
 
         $manualOrder = $deliveryService->fulfillOrder($order2);
         $this->assertSame(OrderStatus::ManualReview, $manualOrder->status);
+    }
+
+    public function test_fkwallet_multi_currency_auto_select_and_delayed_balance_retry(): void
+    {
+        $this->seed();
+        $this->fakeFkWalletKeys();
+
+        $category = Category::firstOrFail();
+        $product = Product::create([
+            'category_id' => $category->id,
+            'external_provider' => 'fkwallet',
+            'external_id' => '3001',
+            'sku' => 'FKW-3001',
+            'slug' => 'psn-tr-250-3001',
+            'name' => ['en' => 'PSN TR 250 TRY'],
+            'description' => ['en' => 'PSN TR voucher'],
+            'region' => 'TR',
+            'price_usd' => '5.78',
+            'cost_usd' => '5.00',
+            'external_price_currency' => 'RUB',
+            'external_price_raw' => '410.00',
+            'delivery_mode' => DeliveryMode::FkWalletApi,
+            'is_active' => true,
+            'is_demo' => false,
+        ]);
+
+        $customer = Customer::create([
+            'name' => 'Retry Customer',
+            'email' => 'retry-buyer@example.com',
+            'status' => CustomerStatus::Active,
+        ]);
+
+        /** @var OrderService $orderService */
+        $orderService = app(OrderService::class);
+        /** @var DigitalDeliveryService $deliveryService */
+        $deliveryService = app(DigitalDeliveryService::class);
+
+        $walletRub = 4984.69;
+        $capturedCurrencyIds = [];
+        $opCreateCalls = 0;
+
+        Http::fake(function ($request) use (&$walletRub, &$capturedCurrencyIds, &$opCreateCalls) {
+            $url = $request->url();
+
+            if (str_contains($url, '/currencies')) {
+                return Http::response([
+                    'status' => 'ok',
+                    'data' => [
+                        ['id' => 1, 'code' => 'RUB', 'course' => 1],
+                        ['id' => 2, 'code' => 'USD', 'course' => 82.0],
+                        ['id' => 11, 'code' => 'USDT', 'course' => 86.0],
+                    ],
+                ], 200);
+            }
+
+            if (str_contains($url, '/balance')) {
+                return Http::response([
+                    'status' => 'ok',
+                    'data' => [
+                        ['currency_code' => 'USD', 'value' => 0],
+                        ['currency_code' => 'USDT', 'value' => 0],
+                        ['currency_code' => 'RUB', 'value' => $walletRub],
+                    ],
+                ], 200);
+            }
+
+            if (str_contains($url, '/op/create')) {
+                $opCreateCalls++;
+                $payload = json_decode($request->body(), true) ?: [];
+                $capturedCurrencyIds[] = (int) ($payload['currency_id'] ?? 0);
+
+                return Http::response([
+                    'status' => 'ok',
+                    'data' => [
+                        'order_id' => 'FKW-MULTI-' . $opCreateCalls,
+                        'status' => 'completed',
+                        'code' => 'PSN-RETRY-CODE-' . $opCreateCalls,
+                    ],
+                ], 200);
+            }
+
+            return Http::response(['status' => 'error'], 404);
+        });
+
+        // Case 1: USD is 0, RUB has 4984.69 -> auto-selects currency_id 1 (RUB)
+        $c1 = $orderService->createOrder($customer, [['product_id' => $product->id, 'quantity' => 1]]);
+        $o1 = $orderService->transitionStatus($c1['order'], OrderStatus::PendingPayment);
+        $o1 = $orderService->transitionStatus($o1, OrderStatus::Paid);
+        $d1 = $deliveryService->fulfillOrder($o1);
+
+        $this->assertSame(OrderStatus::Delivered, $d1->status);
+        $this->assertSame([1], $capturedCurrencyIds);
+
+        // Case 2: All balances are 0 -> stays in Processing without calling op/create
+        $walletRub = 0.0;
+        $c2 = $orderService->createOrder($customer, [['product_id' => $product->id, 'quantity' => 1]]);
+        $o2 = $orderService->transitionStatus($c2['order'], OrderStatus::PendingPayment);
+        $o2 = $orderService->transitionStatus($o2, OrderStatus::Paid);
+        $p2 = $deliveryService->fulfillOrder($o2);
+
+        $this->assertSame(OrderStatus::Processing, $p2->status);
+        $this->assertSame(1, $opCreateCalls);
+
+        // Auto-payout arrives in RUB -> retry command fulfills automatically
+        $walletRub = 500.0;
+        $this->artisan('orders:retry-fkwallet-fulfillment')->assertExitCode(0);
+        $this->assertSame(OrderStatus::Delivered, $o2->fresh()->status);
+        $this->assertSame(2, $opCreateCalls);
+        $this->assertSame([1, 1], $capturedCurrencyIds);
+
+        $inv2 = DigitalInventory::query()->where('order_item_id', $o2->fresh()->items->first()->id)->firstOrFail();
+        $this->assertSame('PSN-RETRY-CODE-2', Crypt::decryptString($inv2->code_encrypted));
+
+        // Case 3: Order exceeded retry window (4h ago) with zero balance -> escalates to ManualReview
+        $walletRub = 0.0;
+        $c3 = $orderService->createOrder($customer, [['product_id' => $product->id, 'quantity' => 1]]);
+        $o3 = $orderService->transitionStatus($c3['order'], OrderStatus::PendingPayment);
+        $o3 = $orderService->transitionStatus($o3, OrderStatus::Paid);
+        $o3 = $orderService->transitionStatus($o3, OrderStatus::Processing);
+        $o3->forceFill(['paid_at' => now()->subHours(4)])->save();
+
+        $this->artisan('orders:retry-fkwallet-fulfillment')->assertExitCode(0);
+        $this->assertSame(OrderStatus::ManualReview, $o3->fresh()->status);
+        $this->assertSame(2, $opCreateCalls);
     }
 
     public function test_storefront_catalog_in_stock_includes_fkwallet_api_and_exposes_image_url(): void

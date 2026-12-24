@@ -32,6 +32,18 @@ class FKWalletOnlineProductsClient
     }
 
     /**
+     * Fetch wallet balances across all currencies.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getBalances(): array
+    {
+        $json = $this->get('balance');
+
+        return is_array($json['data'] ?? null) ? $json['data'] : [];
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     public function getCategories(): array

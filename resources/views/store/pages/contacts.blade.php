@@ -10,6 +10,11 @@
 
         <form method="POST" action="{{ route('store.contacts.store', ['locale' => $currentLocale]) }}" class="vk-card p-4">
             @csrf
+            <input type="hidden" name="_vk_ts" value="{{ $formToken ?? '' }}">
+            <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                <label for="vk_website_hp">Website</label>
+                <input type="text" id="vk_website_hp" name="website" value="" tabindex="-1" autocomplete="off">
+            </div>
 
             @if($errors->any())
                 <div class="alert alert-danger small">

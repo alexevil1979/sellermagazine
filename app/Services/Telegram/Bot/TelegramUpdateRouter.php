@@ -169,8 +169,10 @@ class TelegramUpdateRouter
         $data = trim((string) ($callback['data'] ?? ''));
 
         $user = $this->users->upsertFromPayload($from);
+        $callbackMessageId = null;
         if (isset($callback['message']['message_id'])) {
-            $user->last_bot_message_id = (int) $callback['message']['message_id'];
+            $callbackMessageId = (int) $callback['message']['message_id'];
+            $user->last_bot_message_id = $callbackMessageId;
             $user->save();
         }
         App::setLocale($user->preferred_locale ?: 'en');
@@ -195,7 +197,7 @@ class TelegramUpdateRouter
             $this->responder->answerCallback($callbackId);
             $previous = $user->popNav();
             if ($previous && $previous !== 'nav:back' && $previous !== 'menu:home') {
-                $this->dispatchRoute($user, $previous, null);
+                $this->dispatchRoute($user, $previous, null, $callbackMessageId);
             } else {
                 $this->menu->showMainMenu($user);
             }
@@ -203,10 +205,10 @@ class TelegramUpdateRouter
             return;
         }
 
-        $this->dispatchRoute($user, $data, $callbackId);
+        $this->dispatchRoute($user, $data, $callbackId, $callbackMessageId);
     }
 
-    private function dispatchRoute(TelegramUser $user, string $data, ?string $callbackId): void
+    private function dispatchRoute(TelegramUser $user, string $data, ?string $callbackId, ?int $callbackMessageId = null): void
     {
         $parts = explode(':', $data);
         $p0 = $parts[0] ?? '';
@@ -374,6 +376,11 @@ class TelegramUpdateRouter
                     })(),
                     default => $this->admin->showDashboard($user, $callbackId),
                 };
+
+                return;
+
+            case 'ait':
+                $this->admin->handleAiTriageCallback($user, $p1, (int) $p2, $p3, $callbackId, $callbackMessageId);
 
                 return;
 

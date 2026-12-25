@@ -179,7 +179,10 @@ class CheckoutAndCustomerAccountTest extends TestCase
 
     public function test_support_ticket_submission_creates_ticket_and_initial_message(): void
     {
+        $token = app(\App\Services\Support\SupportAntiSpamService::class)->issueFormToken(now()->subSeconds(5));
+
         $response = $this->post('/en/contacts', [
+            '_vk_ts' => $token,
             'email' => 'help@example.test',
             'telegram' => '@helpuser',
             'subject' => 'Region verification question',
@@ -189,6 +192,7 @@ class CheckoutAndCustomerAccountTest extends TestCase
         $response->assertRedirect();
         $ticket = SupportTicket::firstOrFail();
         $this->assertStringStartsWith('TKT-', $ticket->ticket_number);
+        $this->assertSame('web', $ticket->source);
         $this->assertCount(1, $ticket->messages);
     }
 }

@@ -68,6 +68,7 @@ class TelegramSupportService
             'status' => TicketStatus::Open,
             'priority' => $topic === 'payment' || $topic === 'delivery' ? 'high' : 'normal',
             'locale' => $tgUser->preferred_locale ?: 'en',
+            'source' => 'telegram',
         ]);
 
         SupportTicketMessage::create([

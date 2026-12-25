@@ -9,8 +9,10 @@ use App\Models\SupportTicket;
 use App\Models\SupportTicketMessage;
 use App\Services\Audit\AuditLogService;
 use App\Services\Notifications\NotificationService;
+use App\Services\Support\SupportAntiSpamService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -19,6 +21,7 @@ class SupportController extends Controller
     public function __construct(
         private readonly AuditLogService $auditLogService,
         private readonly NotificationService $notifications,
+        private readonly SupportAntiSpamService $antiSpam,
     ) {
     }
 
@@ -26,11 +29,30 @@ class SupportController extends Controller
     {
         return view('store.pages.contacts', [
             'customer' => auth('customer')->user(),
+            'formToken' => $this->antiSpam->issueFormToken(),
         ]);
     }
 
     public function store(Request $request, string $locale): RedirectResponse
     {
+        $spamCheck = $this->antiSpam->inspect(
+            $request,
+            (string) $request->input('subject', ''),
+            (string) $request->input('message', ''),
+            (string) $request->input('email', ''),
+        );
+
+        if ($spamCheck['blocked']) {
+            Log::info('support.antispam.blocked', [
+                'reason' => $spamCheck['reason'],
+                'ip' => $request->ip(),
+                'email' => strtolower(trim((string) $request->input('email', ''))),
+                'subject' => mb_substr((string) $request->input('subject', ''), 0, 120),
+            ]);
+
+            return back()->with('status', __('store.support.ticket_created', ['number' => 'TKT-RECEIVED']));
+        }
+
         $validated = $request->validate([
             'email' => ['required', 'email', 'max:255'],
             'telegram' => ['nullable', 'string', 'max:100'],
@@ -61,6 +83,7 @@ class SupportController extends Controller
             'status' => TicketStatus::Open,
             'priority' => 'normal',
             'locale' => $locale,
+            'source' => 'web',
         ]);
 
         SupportTicketMessage::create([

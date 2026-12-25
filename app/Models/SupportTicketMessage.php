@@ -14,6 +14,7 @@ class SupportTicketMessage extends Model
         'sender_type',
         'sender_id',
         'body',
+        'external_message_id',
         'created_at',
     ];
 

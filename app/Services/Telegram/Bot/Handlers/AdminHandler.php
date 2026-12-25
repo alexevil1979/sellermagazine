@@ -11,6 +11,8 @@ use App\Models\TelegramUser;
 use App\Services\Analytics\DashboardMetricsService;
 use App\Services\Audit\AuditLogService;
 use App\Services\Notifications\NotificationService;
+use App\Services\Notifications\TelegramBotService;
+use App\Services\Support\SupportAiTriageService;
 use App\Services\Telegram\Bot\BotResponder;
 use App\Services\Telegram\TelegramAdminGuard;
 use App\Services\Telegram\TelegramAnalyticsService;
@@ -24,6 +26,8 @@ class AdminHandler
         private readonly TelegramAnalyticsService $analytics,
         private readonly AuditLogService $auditLog,
         private readonly NotificationService $notifications,
+        private readonly SupportAiTriageService $triage,
+        private readonly TelegramBotService $telegram,
     ) {
     }
 
@@ -251,6 +255,7 @@ class AdminHandler
         $locale = $user->preferred_locale ?: 'en';
         $admin = $this->guard->resolveAdminUser($user->telegram_id);
         $ticketId = (int) ($user->state_payload['ticket_id'] ?? 0);
+        $cardMessageId = (int) ($user->state_payload['card_message_id'] ?? 0);
         $user->clearState();
 
         if (! $admin || $ticketId <= 0) {
@@ -287,10 +292,198 @@ class AdminHandler
 
         $this->notifications->notifySupportTicketReplied($ticket->fresh(), $trimmed);
 
+        if ($cardMessageId > 0) {
+            $this->triage->sendOrUpdateAdminCard(
+                $ticket->fresh(['order', 'messages']),
+                forceNew: false,
+                statusFooter: '✅ Отправлен ручной ответ (' . e($admin->email) . ')',
+                mode: 'replied',
+                overrideMessageId: $cardMessageId,
+            );
+        }
+
         $this->responder->render(
             $user,
             '✓ ' . e(trans('telegram.admin.ticket_replied', [], $locale)),
             ['inline_keyboard' => [$this->responder->navRow($locale, 'adm:tickets')]]
         );
+    }
+
+    public function handleAiTriageCallback(
+        TelegramUser $user,
+        string $action,
+        int $ticketId,
+        string $arg,
+        ?string $callbackId,
+        ?int $messageId = null,
+    ): void {
+        $admin = $this->guard->resolveAdminUser($user->telegram_id);
+        if (! $admin) {
+            $this->responder->answerCallback($callbackId, 'Access denied.', alert: true);
+
+            return;
+        }
+
+        $ticket = SupportTicket::query()->with(['order', 'messages'])->find($ticketId);
+        if (! $ticket) {
+            $this->responder->answerCallback($callbackId, 'Тикет не найден или уже удалён', alert: true);
+
+            return;
+        }
+
+        $chatId = (string) $user->telegram_id;
+        $cardMsgId = $messageId ?: ($ticket->admin_tg_message_id ? (int) $ticket->admin_tg_message_id : null);
+
+        if ($action === 'send') {
+            $idx = (int) $arg;
+            $reply = $ticket->ai_analysis['suggested_replies'][$idx - 1] ?? null;
+            $body = is_array($reply) ? trim((string) ($reply['reply_customer_lang'] ?? '')) : '';
+
+            if ($body === '') {
+                $this->responder->answerCallback($callbackId, 'Вариант ответа не найден', alert: true);
+
+                return;
+            }
+
+            SupportTicketMessage::create([
+                'support_ticket_id' => $ticket->id,
+                'sender_type' => 'staff',
+                'sender_id' => $admin->id,
+                'body' => $body,
+                'created_at' => now(),
+            ]);
+
+            $ticket->update([
+                'status' => TicketStatus::WaitingCustomer,
+                'assigned_to' => $ticket->assigned_to ?: $admin->id,
+            ]);
+
+            $this->auditLog->log(
+                action: 'support_ticket.ai_reply_sent',
+                auditable: $ticket,
+                newValues: ['option' => $idx, 'via' => 'telegram_ai_triage'],
+                actor: $admin,
+            );
+
+            $this->notifications->notifySupportTicketReplied($ticket->fresh(), $body);
+
+            $this->triage->sendOrUpdateAdminCard(
+                $ticket->fresh(['order', 'messages']),
+                forceNew: false,
+                statusFooter: "✅ Отправлен вариант #{$idx} (" . e($admin->email) . ')',
+                mode: 'replied',
+                overrideMessageId: $cardMsgId,
+            );
+
+            $this->responder->answerCallback($callbackId, "Вариант #{$idx} отправлен клиенту");
+
+            return;
+        }
+
+        if ($action === 'custom') {
+            $user->setState('admin_ticket_reply', [
+                'ticket_id' => $ticket->id,
+                'card_message_id' => $cardMsgId,
+            ]);
+            $this->responder->answerCallback($callbackId, 'Напишите ответ');
+            $this->telegram->sendMessage(
+                $chatId,
+                '✏️ <b>[VaultKey Digital] Ответ на тикет</b> <code>' . e($ticket->ticket_number) . "</code>\n"
+                . 'Кому: <code>' . e($ticket->email) . "</code>\n\n"
+                . "Пришлите текст ответа одним сообщением.\nОтмена: /cancel"
+            );
+
+            return;
+        }
+
+        if ($action === 'orig') {
+            $this->responder->answerCallback($callbackId, 'Оригинал отправлен');
+            $raw = $this->triage->latestCustomerMessage($ticket);
+            $this->telegram->sendMessage(
+                $chatId,
+                '📄 <b>[VaultKey Digital] Оригинал</b> <code>' . e($ticket->ticket_number) . "</code>\n"
+                . '<b>От:</b> ' . e($ticket->email) . "\n"
+                . '<b>Тема:</b> ' . e((string) $ticket->subject) . "\n\n"
+                . e(mb_substr($raw, 0, 3500))
+            );
+
+            return;
+        }
+
+        if ($action === 'reanalyze') {
+            $this->responder->answerCallback($callbackId, 'Переанализирую...');
+            try {
+                $this->triage->analyzeTicket($ticket);
+                $footer = '🔄 Переанализировано ' . now()->format('H:i');
+            } catch (\Throwable $e) {
+                $footer = '⚠️ Ошибка ИИ: ' . e(mb_substr($e->getMessage(), 0, 120));
+            }
+
+            $this->triage->sendOrUpdateAdminCard(
+                $ticket->fresh(['order', 'messages']),
+                forceNew: false,
+                statusFooter: $footer,
+                overrideMessageId: $cardMsgId,
+            );
+
+            return;
+        }
+
+        if ($action === 'spam') {
+            $number = $ticket->ticket_number;
+            $email = $ticket->email;
+            $subject = (string) $ticket->subject;
+
+            $this->auditLog->log(
+                action: 'support_ticket.marked_spam',
+                auditable: $ticket,
+                newValues: ['ticket_number' => $number, 'email' => $email, 'via' => 'telegram_ai_triage'],
+                actor: $admin,
+            );
+
+            $ticket->messages()->delete();
+            $ticket->delete();
+
+            if ($cardMsgId) {
+                $this->telegram->editMessageText(
+                    $chatId,
+                    $cardMsgId,
+                    "🗑 <b>[VaultKey Digital] Спам удалён</b>\nТикет: <code>" . e($number) . "</code>\nОт: " . e($email) . "\nТема: " . e(mb_substr($subject, 0, 180)),
+                    ['inline_keyboard' => []]
+                );
+            }
+
+            $this->responder->answerCallback($callbackId, 'Удалено как спам');
+
+            return;
+        }
+
+        if ($action === 'close') {
+            $ticket->update([
+                'status' => TicketStatus::Closed,
+                'assigned_to' => $ticket->assigned_to ?: $admin->id,
+            ]);
+
+            $this->auditLog->log(
+                action: 'support_ticket.closed',
+                auditable: $ticket,
+                newValues: ['via' => 'telegram_ai_triage'],
+                actor: $admin,
+            );
+
+            $this->triage->sendOrUpdateAdminCard(
+                $ticket->fresh(['order', 'messages']),
+                forceNew: false,
+                statusFooter: '✅ Тикет закрыт (' . e($admin->email) . ')',
+                mode: 'closed',
+                overrideMessageId: $cardMsgId,
+            );
+
+            $this->responder->answerCallback($callbackId, 'Тикет закрыт');
+
+            return;
+        }
+
+        $this->responder->answerCallback($callbackId, 'Неизвестное действие');
     }
 }

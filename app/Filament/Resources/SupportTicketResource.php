@@ -56,6 +56,16 @@ class SupportTicketResource extends Resource
                     Infolists\Components\TextEntry::make('subject')->columnSpanFull(),
                     Infolists\Components\TextEntry::make('message')->columnSpanFull(),
                 ]),
+            Infolists\Components\Section::make('AI Triage')
+                ->columns(3)
+                ->visible(fn (SupportTicket $record): bool => is_array($record->ai_analysis))
+                ->schema([
+                    Infolists\Components\TextEntry::make('ai_analysis.category')->label('Category')->badge(),
+                    Infolists\Components\TextEntry::make('ai_analysis.spam_score')->label('Spam Score')->suffix('%'),
+                    Infolists\Components\TextEntry::make('ai_analysis.detected_language')->label('Language')->badge(),
+                    Infolists\Components\TextEntry::make('ai_analysis.summary_ru')->label('Summary (RU)')->columnSpanFull(),
+                    Infolists\Components\TextEntry::make('ai_analysis.translation_ru')->label('Translation (RU)')->columnSpanFull(),
+                ]),
             Infolists\Components\Section::make('Messages')
                 ->schema([
                     Infolists\Components\RepeatableEntry::make('messages')
@@ -74,6 +84,8 @@ class SupportTicketResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('ticket_number')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('source')->badge()->sortable(),
+                Tables\Columns\TextColumn::make('ai_analysis.category')->label('AI Category')->badge()->toggleable(),
                 Tables\Columns\TextColumn::make('email')->searchable(),
                 Tables\Columns\TextColumn::make('order.order_number')->label('Order')->searchable(),
                 Tables\Columns\TextColumn::make('subject')->limit(40)->searchable(),
@@ -92,6 +104,7 @@ class SupportTicketResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
                 Tables\Actions\Action::make('reply')
                     ->label('Reply')
                     ->icon('heroicon-o-chat-bubble-left-right')
@@ -130,6 +143,11 @@ class SupportTicketResource extends Resource
 
                         Notification::make()->title('Reply saved')->success()->send();
                     }),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
             ]);
     }
 

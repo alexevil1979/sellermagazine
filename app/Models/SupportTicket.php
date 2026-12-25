@@ -26,12 +26,20 @@ class SupportTicket extends Model
         'priority',
         'assigned_to',
         'locale',
+        'source',
+        'external_message_id',
+        'imap_uid',
+        'ai_analysis',
+        'ai_analyzed_at',
+        'admin_tg_message_id',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => TicketStatus::class,
+            'ai_analysis' => 'array',
+            'ai_analyzed_at' => 'datetime',
         ];
     }
 

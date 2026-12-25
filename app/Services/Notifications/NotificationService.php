@@ -3,6 +3,7 @@
 namespace App\Services\Notifications;
 
 use App\Enums\DeliveryMode;
+use App\Jobs\AnalyzeSupportTicketJob;
 use App\Mail\StoreEventMail;
 use App\Models\Customer;
 use App\Models\NotificationLog;
@@ -11,6 +12,7 @@ use App\Models\Refund;
 use App\Models\SupportTicket;
 use App\Models\TelegramUser;
 use App\Services\Settings\SettingsService;
+use App\Services\Support\SupportAiTriageService;
 use App\Services\Telegram\TelegramAnalyticsService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
@@ -358,7 +360,7 @@ class NotificationService
         $brand = $this->settings->brandName();
         $locale = $ticket->locale ?: 'en';
 
-        if (! str_ends_with($ticket->email, '@telegram.local')) {
+        if (! str_ends_with($ticket->email, '@telegram.local') && ($ticket->source ?? 'web') !== 'email') {
             $this->sendEmail(
                 eventType: 'support_ticket.created',
                 recipient: $ticket->email,
@@ -375,12 +377,16 @@ class NotificationService
             );
         }
 
-        $this->sendAdminTelegram(
-            eventType: 'support_ticket.created',
-            text: "<b>New Support Ticket</b> <code>{$ticket->ticket_number}</code>\nFrom: " . e($ticket->email) . "\nSubject: " . e($ticket->subject),
-            notifiable: $ticket,
-            orderId: $ticket->order_id,
-        );
+        if (app(SupportAiTriageService::class)->isEnabled()) {
+            AnalyzeSupportTicketJob::dispatch($ticket->id);
+        } else {
+            $this->sendAdminTelegram(
+                eventType: 'support_ticket.created',
+                text: "<b>New Support Ticket</b> <code>{$ticket->ticket_number}</code>\nFrom: " . e($ticket->email) . "\nSubject: " . e($ticket->subject),
+                notifiable: $ticket,
+                orderId: $ticket->order_id,
+            );
+        }
 
         if ($ticket->telegram_user_id) {
             $tgLocale = $this->resolveUserLocale((int) $ticket->telegram_user_id, $locale);

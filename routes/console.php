@@ -19,3 +19,7 @@ Schedule::command('fkwallet:sync-catalog')
 Schedule::command('orders:retry-fkwallet-fulfillment')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('support:sync-inbox')
+    ->everyTwoMinutes()
+    ->withoutOverlapping();

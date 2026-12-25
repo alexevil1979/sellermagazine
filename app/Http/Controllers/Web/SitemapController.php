@@ -146,6 +146,7 @@ class SitemapController extends Controller
             'Disallow: /*?q=',
             'Disallow: /*?sort=',
             'Disallow: /*?in_stock=',
+            'Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&fbclid',
             '',
             'Sitemap: ' . url('/sitemap.xml'),
         ];

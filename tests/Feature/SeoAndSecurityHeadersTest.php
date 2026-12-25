@@ -224,4 +224,29 @@ class SeoAndSecurityHeadersTest extends TestCase
         $this->assertStringContainsString('/' . $localizedProduct->category->slug . '/' . strtolower((string) $localizedProduct->region), $catsXml);
         $this->assertStringNotContainsString('/' . $localizedProduct->category->slug . '/' . strtoupper((string) $localizedProduct->region), $catsXml);
     }
+
+    public function test_yandex_webmaster_meta_and_metrika_counter_render_when_configured(): void
+    {
+        $this->get('/en')
+            ->assertStatus(200)
+            ->assertDontSee('yandex-verification', false)
+            ->assertDontSee('mc.yandex.ru/metrika/tag.js', false);
+
+        $settings = app(\App\Services\Settings\SettingsService::class);
+        $settings->set('seo.yandex_verification', 'abc123verify', 'seo');
+        $settings->set('seo.yandex_metrika_id', '98765432', 'seo');
+
+        foreach (['/en', '/ru'] as $path) {
+            $this->get($path)
+                ->assertStatus(200)
+                ->assertSee('<meta name="yandex-verification" content="abc123verify">', false)
+                ->assertSee('https://mc.yandex.ru/metrika/tag.js', false)
+                ->assertSee("ym(98765432, 'init'", false)
+                ->assertSee('https://mc.yandex.ru/watch/98765432', false);
+        }
+
+        $this->get('/robots.txt')
+            ->assertStatus(200)
+            ->assertSee('Clean-param: utm_source', false);
+    }
 }

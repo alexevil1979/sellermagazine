@@ -39,6 +39,8 @@ class SettingsPage extends Page implements HasForms
             'seo_description' => $settings->get('seo.default_description', ''),
             'google_analytics_id' => $settings->get('seo.google_analytics_id', ''),
             'google_site_verification' => $settings->get('seo.google_site_verification', ''),
+            'yandex_metrika_id' => $settings->get('seo.yandex_metrika_id', ''),
+            'yandex_verification' => $settings->get('seo.yandex_verification', ''),
             'fkwallet_mode' => $settings->get('payments.fkwallet_mode', config('fkwallet.mode', 'fk_merchant')),
             'fkwallet_markup_percent' => $settings->get('catalog.fkwallet_markup_percent', '10'),
             'fkwallet_fixed_markup_usd' => $settings->get('catalog.fkwallet_fixed_markup_usd', '0'),
@@ -75,6 +77,8 @@ class SettingsPage extends Page implements HasForms
                         Forms\Components\TextInput::make('seo_title')->disabled(! $canEdit),
                         Forms\Components\TextInput::make('google_analytics_id')->placeholder('G-XXXXXXXXXX')->disabled(! $canEdit),
                         Forms\Components\TextInput::make('google_site_verification')->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('yandex_metrika_id')->label('Yandex Metrika Counter ID')->placeholder('101234567')->numeric()->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('yandex_verification')->label('Yandex Webmaster Verification')->placeholder('verification-hash')->disabled(! $canEdit),
                         Forms\Components\Textarea::make('seo_description')->columnSpanFull()->disabled(! $canEdit),
                     ]),
                 Forms\Components\Section::make('Payments & Notifications')
@@ -163,6 +167,8 @@ class SettingsPage extends Page implements HasForms
         $settings->set('seo.default_description', $state['seo_description'] ?? '', 'seo');
         $settings->set('seo.google_analytics_id', $state['google_analytics_id'] ?? '', 'seo');
         $settings->set('seo.google_site_verification', $state['google_site_verification'] ?? '', 'seo');
+        $settings->set('seo.yandex_metrika_id', preg_replace('/\D+/', '', (string) ($state['yandex_metrika_id'] ?? '')) ?? '', 'seo');
+        $settings->set('seo.yandex_verification', trim((string) ($state['yandex_verification'] ?? '')), 'seo');
         $settings->set('payments.fkwallet_mode', $state['fkwallet_mode'], 'payments');
         $settings->set('catalog.fkwallet_markup_percent', (string) ($state['fkwallet_markup_percent'] ?? '10'), 'catalog');
         $settings->set('catalog.fkwallet_fixed_markup_usd', (string) ($state['fkwallet_fixed_markup_usd'] ?? '0'), 'catalog');

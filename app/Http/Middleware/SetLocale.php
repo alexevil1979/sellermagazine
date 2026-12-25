@@ -38,6 +38,8 @@ class SetLocale
         $supportTelegram = config('store.support_telegram', '@vaultkey_support');
         $gaId = '';
         $gscVerification = '';
+        $yandexVerification = '';
+        $yandexMetrikaId = '';
         $fkVerificationMeta = '';
 
         try {
@@ -46,6 +48,8 @@ class SetLocale
             $supportTelegram = (string) $this->settings->get('store.support_telegram', $supportTelegram);
             $gaId = (string) $this->settings->get('seo.google_analytics_id', '');
             $gscVerification = (string) $this->settings->get('seo.google_site_verification', '');
+            $yandexVerification = trim((string) $this->settings->get('seo.yandex_verification', ''));
+            $yandexMetrikaId = preg_replace('/\D+/', '', (string) $this->settings->get('seo.yandex_metrika_id', '')) ?? '';
             $fkVerificationMeta = (string) $this->settings->get('payments.verification_meta', '');
         } catch (Throwable) {
             // Fall back to config defaults if settings table is unavailable.
@@ -61,6 +65,8 @@ class SetLocale
             'supportTelegram' => $supportTelegram,
             'gaId' => $gaId,
             'gscVerification' => $gscVerification,
+            'yandexVerification' => $yandexVerification,
+            'yandexMetrikaId' => $yandexMetrikaId,
             'fkVerificationMeta' => $fkVerificationMeta,
         ]);
 

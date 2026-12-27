@@ -11,9 +11,13 @@ use Filament\Widgets\TableWidget as BaseWidget;
 
 class LowStockProductsWidget extends BaseWidget
 {
-    protected static ?string $heading = 'Low Stock Real Products (< 5 codes)';
     protected static ?int $sort = 4;
     protected int|string|array $columnSpan = 'full';
+
+    protected function getTableHeading(): ?string
+    {
+        return __('admin.widgets.low_stock_heading');
+    }
 
     public static function canView(): bool
     {
@@ -40,10 +44,10 @@ class LowStockProductsWidget extends BaseWidget
             )
             ->columns([
                 Tables\Columns\TextColumn::make('sku')->searchable(),
-                Tables\Columns\TextColumn::make('name.en')->label('Product'),
-                Tables\Columns\TextColumn::make('region')->badge(),
+                Tables\Columns\TextColumn::make('name.en')->label(__('admin.widgets.product')),
+                Tables\Columns\TextColumn::make('region')->label(__('admin.fields.region'))->badge(),
                 Tables\Columns\TextColumn::make('available_inventory_count')
-                    ->label('Available Codes')
+                    ->label(__('admin.widgets.available_codes'))
                     ->badge()
                     ->color('danger'),
             ]);

@@ -12,13 +12,7 @@ enum RefundStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Requested => 'Requested',
-            self::UnderReview => 'Under Review',
-            self::Approved => 'Approved',
-            self::Rejected => 'Rejected',
-            self::Completed => 'Completed',
-        };
+        return __('admin.enums.refund_status.' . $this->value);
     }
 
     public function color(): string

@@ -11,12 +11,7 @@ enum CustomerStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Active => 'Active',
-            self::Vip => 'VIP',
-            self::Flagged => 'Flagged',
-            self::Blocked => 'Blocked',
-        };
+        return __('admin.enums.customer_status.' . $this->value);
     }
 
     public function color(): string

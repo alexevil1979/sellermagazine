@@ -23,11 +23,27 @@ class VfScenarioResource extends Resource
 {
     protected static ?string $model = VfScenario::class;
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
-    protected static ?string $navigationGroup = 'AI Video Factory';
-    protected static ?string $navigationLabel = 'Scenarios';
-    protected static ?string $modelLabel = 'Scenario';
-    protected static ?string $pluralModelLabel = 'Scenarios';
     protected static ?int $navigationSort = 2;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.video_factory');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.vf_scenarios.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.vf_scenarios.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.vf_scenarios.plural');
+    }
 
     public static function form(Form $form): Form
     {

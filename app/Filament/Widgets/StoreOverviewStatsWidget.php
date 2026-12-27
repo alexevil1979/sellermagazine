@@ -22,19 +22,19 @@ class StoreOverviewStatsWidget extends BaseWidget
         $summary = app(DashboardMetricsService::class)->summary();
 
         return [
-            Stat::make('Real Revenue (USD)', '$' . number_format($summary['revenue_usd'], 2))
-                ->description('Excludes demo orders')
+            Stat::make(__('admin.widgets.real_revenue'), '$' . number_format($summary['revenue_usd'], 2))
+                ->description(__('admin.widgets.excludes_demo'))
                 ->color('success'),
-            Stat::make('Total / Paid / Unpaid Orders', "{$summary['orders_total']} / {$summary['orders_paid']} / {$summary['orders_unpaid']}")
-                ->description('Real orders only')
+            Stat::make(__('admin.widgets.orders_ratio'), "{$summary['orders_total']} / {$summary['orders_paid']} / {$summary['orders_unpaid']}")
+                ->description(__('admin.widgets.real_orders_only'))
                 ->color('info'),
-            Stat::make('Average Check (USD)', '$' . number_format($summary['average_check_usd'], 2))
-                ->description('Across paid orders')
+            Stat::make(__('admin.widgets.avg_check'), '$' . number_format($summary['average_check_usd'], 2))
+                ->description(__('admin.widgets.across_paid'))
                 ->color('primary'),
-            Stat::make('Completed Refunds', "{$summary['refunds_count']} ($" . number_format($summary['refunds_total_usd'], 2) . ')')
+            Stat::make(__('admin.widgets.completed_refunds'), "{$summary['refunds_count']} ($" . number_format($summary['refunds_total_usd'], 2) . ')')
                 ->color('warning'),
-            Stat::make('Real Digital Inventory', (string) $summary['inventory_available'])
-                ->description($summary['low_stock_products_count'] . ' low-stock products')
+            Stat::make(__('admin.widgets.real_inventory'), (string) $summary['inventory_available'])
+                ->description(__('admin.widgets.low_stock_count', ['count' => $summary['low_stock_products_count']]))
                 ->color($summary['low_stock_products_count'] > 0 ? 'danger' : 'success'),
         ];
     }

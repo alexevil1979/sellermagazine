@@ -22,13 +22,13 @@ class PaymentStatsWidget extends BaseWidget
         $stats = app(DashboardMetricsService::class)->paymentStats();
 
         return [
-            Stat::make('Paid Transactions', "{$stats['paid_count']} ($" . number_format($stats['paid_amount_usd'], 2) . ')')
+            Stat::make(__('admin.widgets.paid_transactions'), "{$stats['paid_count']} ($" . number_format($stats['paid_amount_usd'], 2) . ')')
                 ->color('success'),
-            Stat::make('Pending / Failed', "{$stats['pending_count']} / {$stats['failed_count']}")
+            Stat::make(__('admin.widgets.pending_failed'), "{$stats['pending_count']} / {$stats['failed_count']}")
                 ->color('warning'),
-            Stat::make('Refunded Transactions', (string) $stats['refunded_count'])
+            Stat::make(__('admin.widgets.refunded_transactions'), (string) $stats['refunded_count'])
                 ->color('danger'),
-            Stat::make('Gateway Fees (USD)', '$' . number_format($stats['total_fees_usd'], 2))
+            Stat::make(__('admin.widgets.gateway_fees'), '$' . number_format($stats['total_fees_usd'], 2))
                 ->color('gray'),
         ];
     }

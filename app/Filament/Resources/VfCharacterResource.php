@@ -14,15 +14,32 @@ class VfCharacterResource extends Resource
 {
     protected static ?string $model = VfCharacter::class;
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
-    protected static ?string $navigationGroup = 'AI Video Factory';
-    protected static ?string $navigationLabel = 'Characters';
-    protected static ?string $modelLabel = 'Character';
     protected static ?int $navigationSort = 3;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.video_factory');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.vf_characters.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.vf_characters.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.vf_characters.plural');
+    }
 
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Section::make('Character Identity')
+            Forms\Components\Section::make(__('admin.sections.vf_character_identity'))
                 ->columns(3)
                 ->schema([
                     Forms\Components\TextInput::make('code')->required()->unique(ignoreRecord: true)->maxLength(40),
@@ -45,7 +62,7 @@ class VfCharacterResource extends Resource
                         ->label('Reference Image')
                         ->image()->disk('public')->directory('vf-characters'),
                 ]),
-            Forms\Components\Section::make('Visual Continuity Lock')
+            Forms\Components\Section::make(__('admin.sections.vf_visual_lock'))
                 ->columns(2)
                 ->schema([
                     Forms\Components\Textarea::make('appearance')->required()->rows(3),

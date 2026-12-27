@@ -16,10 +16,23 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class VideoFactoryDashboardPage extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-film';
-    protected static ?string $navigationGroup = 'AI Video Factory';
-    protected static ?string $title = 'AI Video Factory';
     protected static ?int $navigationSort = 1;
     protected static string $view = 'filament.pages.video-factory-dashboard';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.video_factory');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.pages.video_factory.nav');
+    }
+
+    public function getTitle(): string
+    {
+        return __('admin.pages.video_factory.title');
+    }
 
     public static function canAccess(): bool
     {
@@ -40,7 +53,7 @@ class VideoFactoryDashboardPage extends Page
     {
         return [
             Action::make('audit_library')
-                ->label('Run Quality & Similarity Audit')
+                ->label(__('admin.pages.video_factory.audit_library'))
                 ->icon('heroicon-o-shield-check')
                 ->color('warning')
                 ->visible(fn () => auth()->user()?->hasPermission('video_factory.update') ?? false)
@@ -57,7 +70,7 @@ class VideoFactoryDashboardPage extends Page
                         ->send();
                 }),
             Action::make('export_json')
-                ->label('Export JSON')
+                ->label(__('admin.pages.video_factory.export_json'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->action(function (): StreamedResponse {
                     $scenarios = VfScenario::with(['category', 'genre', 'audience', 'characters'])->orderBy('code')->get();
@@ -68,7 +81,7 @@ class VideoFactoryDashboardPage extends Page
                     ]);
                 }),
             Action::make('export_csv')
-                ->label('Export CSV')
+                ->label(__('admin.pages.video_factory.export_csv'))
                 ->icon('heroicon-o-table-cells')
                 ->action(function (): StreamedResponse {
                     $scenarios = VfScenario::with(['category', 'genre', 'audience'])->orderBy('code')->get();
@@ -79,7 +92,7 @@ class VideoFactoryDashboardPage extends Page
                     ]);
                 }),
             Action::make('export_grok')
-                ->label('Export Grok Prompts')
+                ->label(__('admin.pages.video_factory.export_grok'))
                 ->icon('heroicon-o-sparkles')
                 ->color('primary')
                 ->action(function (): StreamedResponse {

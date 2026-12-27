@@ -14,15 +14,32 @@ class VfCampaignResource extends Resource
 {
     protected static ?string $model = VfCampaign::class;
     protected static ?string $navigationIcon = 'heroicon-o-megaphone';
-    protected static ?string $navigationGroup = 'AI Video Factory';
-    protected static ?string $navigationLabel = 'Campaigns';
-    protected static ?string $modelLabel = 'Campaign';
     protected static ?int $navigationSort = 5;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.video_factory');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.vf_campaigns.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.vf_campaigns.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.vf_campaigns.plural');
+    }
 
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Section::make('Campaign Details')
+            Forms\Components\Section::make(__('admin.sections.vf_campaign_details'))
                 ->columns(2)
                 ->schema([
                     Forms\Components\TextInput::make('slug')->required()->unique(ignoreRecord: true)->maxLength(100),

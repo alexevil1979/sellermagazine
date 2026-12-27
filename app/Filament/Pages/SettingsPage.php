@@ -16,10 +16,23 @@ class SettingsPage extends Page implements HasForms
     use InteractsWithForms;
 
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
-    protected static ?string $navigationGroup = 'Administration';
-    protected static ?string $title = 'Settings';
     protected static ?int $navigationSort = 2;
     protected static string $view = 'filament.pages.settings-page';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.administration');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.pages.settings.nav');
+    }
+
+    public function getTitle(): string
+    {
+        return __('admin.pages.settings.title');
+    }
 
     public ?array $data = [];
 
@@ -63,88 +76,89 @@ class SettingsPage extends Page implements HasForms
 
         return $form
             ->schema([
-                Forms\Components\Section::make('Brand & Support')
+                Forms\Components\Section::make(__('admin.pages.settings.section_brand'))
                     ->columns(2)
                     ->schema([
-                        Forms\Components\TextInput::make('brand_name')->required()->disabled(! $canEdit),
-                        Forms\Components\TextInput::make('brand_domain')->required()->disabled(! $canEdit),
-                        Forms\Components\TextInput::make('support_email')->email()->required()->disabled(! $canEdit),
-                        Forms\Components\TextInput::make('support_telegram')->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('brand_name')->label(__('admin.pages.settings.brand_name'))->required()->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('brand_domain')->label(__('admin.pages.settings.brand_domain'))->required()->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('support_email')->label(__('admin.pages.settings.support_email'))->email()->required()->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('support_telegram')->label(__('admin.pages.settings.support_telegram'))->disabled(! $canEdit),
                     ]),
-                Forms\Components\Section::make('SEO & Analytics')
+                Forms\Components\Section::make(__('admin.pages.settings.section_seo'))
                     ->columns(2)
                     ->schema([
-                        Forms\Components\TextInput::make('seo_title')->disabled(! $canEdit),
-                        Forms\Components\TextInput::make('google_analytics_id')->placeholder('G-XXXXXXXXXX')->disabled(! $canEdit),
-                        Forms\Components\TextInput::make('google_site_verification')->disabled(! $canEdit),
-                        Forms\Components\TextInput::make('yandex_metrika_id')->label('Yandex Metrika Counter ID')->placeholder('101234567')->numeric()->disabled(! $canEdit),
-                        Forms\Components\TextInput::make('yandex_verification')->label('Yandex Webmaster Verification')->placeholder('verification-hash')->disabled(! $canEdit),
-                        Forms\Components\Textarea::make('seo_description')->columnSpanFull()->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('seo_title')->label(__('admin.pages.settings.seo_title'))->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('google_analytics_id')->label(__('admin.pages.settings.ga_id'))->placeholder('G-XXXXXXXXXX')->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('google_site_verification')->label(__('admin.pages.settings.gsc_verification'))->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('yandex_metrika_id')->label(__('admin.pages.settings.yandex_metrika_id'))->placeholder('101234567')->numeric()->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('yandex_verification')->label(__('admin.pages.settings.yandex_verification'))->placeholder('verification-hash')->disabled(! $canEdit),
+                        Forms\Components\Textarea::make('seo_description')->label(__('admin.pages.settings.seo_description'))->columnSpanFull()->disabled(! $canEdit),
                     ]),
-                Forms\Components\Section::make('Payments & Notifications')
+                Forms\Components\Section::make(__('admin.pages.settings.section_payments'))
                     ->columns(2)
                     ->schema([
                         Forms\Components\Select::make('fkwallet_mode')
+                            ->label(__('admin.pages.settings.fkwallet_mode'))
                             ->options([
-                                'fk_merchant' => 'FK Merchant API / SCI (Default)',
-                                'fkwallet_direct' => 'FKWallet Direct API v1',
+                                'fk_merchant' => __('admin.pages.settings.fkwallet_mode_merchant'),
+                                'fkwallet_direct' => __('admin.pages.settings.fkwallet_mode_direct'),
                             ])
                             ->required()
                             ->disabled(! $canEdit),
-                        Forms\Components\TextInput::make('telegram_admin_chat_id')->disabled(! $canEdit),
-                        Forms\Components\Toggle::make('email_enabled')->disabled(! $canEdit),
-                        Forms\Components\Toggle::make('telegram_enabled')->disabled(! $canEdit),
+                        Forms\Components\TextInput::make('telegram_admin_chat_id')->label(__('admin.pages.settings.telegram_admin_chat_id'))->disabled(! $canEdit),
+                        Forms\Components\Toggle::make('email_enabled')->label(__('admin.pages.settings.email_enabled'))->disabled(! $canEdit),
+                        Forms\Components\Toggle::make('telegram_enabled')->label(__('admin.pages.settings.telegram_enabled'))->disabled(! $canEdit),
                         Forms\Components\TextInput::make('telegram_bot_username')
-                            ->label('Telegram Bot Username (no @)')
+                            ->label(__('admin.pages.settings.telegram_bot_username'))
                             ->placeholder('VaultKeyDigitalBot')
                             ->disabled(! $canEdit),
                         Forms\Components\TextInput::make('telegram_mini_app_url')
-                            ->label('Telegram Mini App URL')
+                            ->label(__('admin.pages.settings.telegram_mini_app_url'))
                             ->placeholder('https://vaultkeydigital.com/tg-app')
                             ->disabled(! $canEdit),
                         Forms\Components\TextInput::make('telegram_admin_ids')
-                            ->label('Allowed Telegram Admin IDs')
+                            ->label(__('admin.pages.settings.telegram_admin_ids'))
                             ->placeholder('123456789,987654321')
-                            ->helperText('Comma-separated Telegram user IDs. Tokens & webhook secret remain strictly in .env.')
+                            ->helperText(__('admin.pages.settings.telegram_admin_ids_help'))
                             ->columnSpanFull()
                             ->disabled(! $canEdit),
                     ]),
-                Forms\Components\Section::make('FKWallet Online Products Catalog Sync')
+                Forms\Components\Section::make(__('admin.pages.settings.section_catalog_sync'))
                     ->columns(3)
                     ->schema([
                         Forms\Components\TextInput::make('fkwallet_markup_percent')
-                            ->label('Default Markup (%)')
+                            ->label(__('admin.pages.settings.markup_percent'))
                             ->numeric()
                             ->suffix('%')
                             ->default(10)
                             ->required()
                             ->disabled(! $canEdit),
                         Forms\Components\TextInput::make('fkwallet_fixed_markup_usd')
-                            ->label('Fixed Markup (+USD)')
+                            ->label(__('admin.pages.settings.fixed_markup_usd'))
                             ->numeric()
                             ->prefix('$')
                             ->default(0)
                             ->required()
                             ->disabled(! $canEdit),
                         Forms\Components\TextInput::make('fkwallet_excluded_root_ids')
-                            ->label('Excluded FKWallet Root IDs')
+                            ->label(__('admin.pages.settings.excluded_root_ids'))
                             ->placeholder('1,825,826')
-                            ->helperText('Comma-separated FKWallet root category IDs to skip (default: 1,825,826; 1 = Telegram Stars, 825/826 = Mobile)')
+                            ->helperText(__('admin.pages.settings.excluded_root_ids_help'))
                             ->disabled(! $canEdit),
                     ]),
-                Forms\Components\Section::make('Merchant Domain Verification (FreeKassa / FKWallet Moderation)')
+                Forms\Components\Section::make(__('admin.pages.settings.section_verification'))
                     ->columns(2)
                     ->schema([
                         Forms\Components\TextInput::make('fk_verification_meta')
-                            ->label('Meta Tag Content (freekassa-verification)')
+                            ->label(__('admin.pages.settings.fk_verification_meta'))
                             ->placeholder('verification-hash')
                             ->disabled(! $canEdit),
                         Forms\Components\TextInput::make('fk_verification_filename')
-                            ->label('Verification Filename (.html or .txt at site root)')
+                            ->label(__('admin.pages.settings.fk_verification_filename'))
                             ->placeholder('fk-verify.html')
                             ->disabled(! $canEdit),
                         Forms\Components\Textarea::make('fk_verification_content')
-                            ->label('Verification File Content')
+                            ->label(__('admin.pages.settings.fk_verification_content'))
                             ->rows(2)
                             ->columnSpanFull()
                             ->disabled(! $canEdit),
@@ -185,6 +199,6 @@ class SettingsPage extends Page implements HasForms
 
         $audit->log('settings.updated', newValues: ['fkwallet_mode' => $state['fkwallet_mode']], actor: auth()->user());
 
-        Notification::make()->title('Settings saved')->success()->send();
+        Notification::make()->title(__('admin.pages.settings.saved'))->success()->send();
     }
 }

@@ -6,25 +6,25 @@
 
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <x-filament::section>
-            <div class="text-xs uppercase tracking-wider text-gray-400">Total Scenarios</div>
+            <div class="text-xs uppercase tracking-wider text-gray-400">{{ __('admin.pages.video_factory.total_scenarios') }}</div>
             <div class="text-3xl font-bold text-primary-400 mt-1">{{ $summary['total'] }}</div>
-            <div class="text-xs text-gray-400 mt-1">Target library: 1,000</div>
+            <div class="text-xs text-gray-400 mt-1">{{ __('admin.pages.video_factory.target_library') }}</div>
         </x-filament::section>
 
         <x-filament::section>
-            <div class="text-xs uppercase tracking-wider text-gray-400">Approved / Used</div>
+            <div class="text-xs uppercase tracking-wider text-gray-400">{{ __('admin.pages.video_factory.approved_used') }}</div>
             <div class="text-3xl font-bold text-success-400 mt-1">{{ $summary['approved'] + $summary['used'] }}</div>
-            <div class="text-xs text-gray-400 mt-1">In Review: {{ $summary['in_review'] }} · Draft: {{ $summary['draft'] }}</div>
+            <div class="text-xs text-gray-400 mt-1">{{ __('admin.pages.video_factory.in_review') }}: {{ $summary['in_review'] }} · {{ __('admin.pages.video_factory.draft') }}: {{ $summary['draft'] }}</div>
         </x-filament::section>
 
         <x-filament::section>
-            <div class="text-xs uppercase tracking-wider text-gray-400">Avg Quality / Originality</div>
+            <div class="text-xs uppercase tracking-wider text-gray-400">{{ __('admin.pages.video_factory.avg_quality') }}</div>
             <div class="text-3xl font-bold text-info-400 mt-1">{{ $summary['avg_quality'] }} / {{ $summary['avg_originality'] }}</div>
-            <div class="text-xs text-gray-400 mt-1">Top-tier (90+): {{ $summary['top_tier_90_plus'] }}</div>
+            <div class="text-xs text-gray-400 mt-1">{{ __('admin.pages.video_factory.top_tier') }}: {{ $summary['top_tier_90_plus'] }}</div>
         </x-filament::section>
 
         <x-filament::section>
-            <div class="text-xs uppercase tracking-wider text-gray-400">Needs Revision / Published</div>
+            <div class="text-xs uppercase tracking-wider text-gray-400">{{ __('admin.pages.video_factory.needs_revision') }}</div>
             <div class="text-3xl font-bold {{ $summary['needs_revision'] > 0 ? 'text-danger-400' : 'text-success-400' }} mt-1">
                 {{ $summary['needs_revision'] }} / {{ $summary['published'] }}
             </div>
@@ -33,15 +33,15 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-        <x-filament::section heading="Ad Integration Mix (Target vs Actual)">
+        <x-filament::section :heading="__('admin.pages.video_factory.ad_mix_heading')">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left">
                     <thead class="text-xs uppercase text-gray-400 border-b border-white/10">
                         <tr>
-                            <th class="py-2">Integration Type</th>
-                            <th class="py-2 text-right">Count</th>
-                            <th class="py-2 text-right">Actual %</th>
-                            <th class="py-2 text-right">Target %</th>
+                            <th class="py-2">{{ __('admin.pages.video_factory.integration_type') }}</th>
+                            <th class="py-2 text-right">{{ __('admin.pages.video_factory.count') }}</th>
+                            <th class="py-2 text-right">{{ __('admin.pages.video_factory.actual_pct') }}</th>
+                            <th class="py-2 text-right">{{ __('admin.pages.video_factory.target_pct') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -58,10 +58,10 @@
             </div>
         </x-filament::section>
 
-        <x-filament::section heading="By Language & Product Focus">
+        <x-filament::section :heading="__('admin.pages.video_factory.lang_product_heading')">
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <div class="text-xs uppercase text-gray-400 mb-2">Languages</div>
+                    <div class="text-xs uppercase text-gray-400 mb-2">{{ __('admin.pages.video_factory.languages') }}</div>
                     @foreach($summary['by_language'] as $row)
                         <div class="flex justify-between text-sm py-1 border-b border-white/5">
                             <span class="font-mono">{{ $row['label'] }}</span>
@@ -70,7 +70,7 @@
                     @endforeach
                 </div>
                 <div>
-                    <div class="text-xs uppercase text-gray-400 mb-2">Product Focus</div>
+                    <div class="text-xs uppercase text-gray-400 mb-2">{{ __('admin.pages.video_factory.product_focus') }}</div>
                     @foreach(array_slice($summary['by_product'], 0, 8) as $row)
                         <div class="flex justify-between text-sm py-1 border-b border-white/5">
                             <span class="truncate pr-2">{{ $row['label'] }}</span>
@@ -83,7 +83,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-        <x-filament::section heading="By Creative Direction & Genre">
+        <x-filament::section :heading="__('admin.pages.video_factory.direction_heading')">
             <div class="space-y-1 text-sm max-h-72 overflow-y-auto">
                 @foreach($summary['by_category'] as $row)
                     <div class="flex justify-between py-1 border-b border-white/5">
@@ -94,7 +94,7 @@
             </div>
         </x-filament::section>
 
-        <x-filament::section heading="By Target Audience">
+        <x-filament::section :heading="__('admin.pages.video_factory.audience_heading')">
             <div class="space-y-1 text-sm max-h-72 overflow-y-auto">
                 @foreach($summary['by_audience'] as $row)
                     <div class="flex justify-between py-1 border-b border-white/5">

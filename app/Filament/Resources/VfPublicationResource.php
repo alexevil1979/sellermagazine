@@ -17,15 +17,32 @@ class VfPublicationResource extends Resource
 {
     protected static ?string $model = VfPublication::class;
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
-    protected static ?string $navigationGroup = 'AI Video Factory';
-    protected static ?string $navigationLabel = 'Publishing Calendar';
-    protected static ?string $modelLabel = 'Publication';
     protected static ?int $navigationSort = 4;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.video_factory');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.vf_publications.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.vf_publications.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.vf_publications.plural');
+    }
 
     public static function form(Form $form): Form
     {
         return $form->schema([
-            Forms\Components\Section::make('Schedule & Approval Gate')
+            Forms\Components\Section::make(__('admin.sections.vf_schedule_gate'))
                 ->columns(3)
                 ->schema([
                     Forms\Components\Select::make('vf_scenario_id')

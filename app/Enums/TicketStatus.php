@@ -12,13 +12,7 @@ enum TicketStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Open => 'Open',
-            self::InProgress => 'In Progress',
-            self::WaitingCustomer => 'Waiting Customer',
-            self::Resolved => 'Resolved',
-            self::Closed => 'Closed',
-        };
+        return __('admin.enums.ticket_status.' . $this->value);
     }
 
     public function color(): string

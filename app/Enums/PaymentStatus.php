@@ -12,13 +12,7 @@ enum PaymentStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Pending => 'Pending',
-            self::Paid => 'Paid',
-            self::Failed => 'Failed',
-            self::Cancelled => 'Cancelled',
-            self::Refunded => 'Refunded',
-        };
+        return __('admin.enums.payment_status.' . $this->value);
     }
 
     public function color(): string

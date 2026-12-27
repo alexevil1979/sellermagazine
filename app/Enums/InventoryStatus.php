@@ -11,12 +11,7 @@ enum InventoryStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Available => 'Available',
-            self::Reserved => 'Reserved',
-            self::Delivered => 'Delivered',
-            self::Revoked => 'Revoked',
-        };
+        return __('admin.enums.inventory_status.' . $this->value);
     }
 
     public function color(): string

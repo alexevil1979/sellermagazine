@@ -12,13 +12,7 @@ enum UserRole: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::SuperAdmin => 'Super Admin',
-            self::Administrator => 'Administrator',
-            self::Manager => 'Manager',
-            self::Support => 'Support',
-            self::Accountant => 'Accountant',
-        };
+        return __('admin.enums.user_role.' . $this->value);
     }
 
     public function color(): string

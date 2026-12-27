@@ -7,8 +7,12 @@ use Filament\Widgets\ChartWidget;
 
 class SalesChartWidget extends ChartWidget
 {
-    protected static ?string $heading = 'Real Sales (Last 14 Days, USD)';
     protected static ?int $sort = 2;
+
+    public function getHeading(): ?string
+    {
+        return __('admin.widgets.sales_chart_heading');
+    }
 
     public static function canView(): bool
     {
@@ -24,14 +28,14 @@ class SalesChartWidget extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Revenue (USD)',
+                    'label' => __('admin.widgets.revenue_series'),
                     'data' => $series['revenue'],
                     'borderColor' => '#06b6d4',
                     'backgroundColor' => 'rgba(6, 182, 212, 0.2)',
                     'fill' => true,
                 ],
                 [
-                    'label' => 'Paid Orders',
+                    'label' => __('admin.widgets.paid_orders_series'),
                     'data' => $series['orders'],
                     'borderColor' => '#6366f1',
                 ],

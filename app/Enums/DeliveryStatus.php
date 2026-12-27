@@ -12,13 +12,7 @@ enum DeliveryStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Pending => 'Pending',
-            self::Processing => 'Processing',
-            self::Delivered => 'Delivered',
-            self::ManualRequired => 'Manual Required',
-            self::Failed => 'Failed',
-        };
+        return __('admin.enums.delivery_status.' . $this->value);
     }
 
     public function color(): string

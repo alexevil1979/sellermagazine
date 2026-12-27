@@ -10,11 +10,7 @@ enum DeliveryMode: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Auto => 'Automatic',
-            self::Manual => 'Manual',
-            self::FkWalletApi => 'FKWallet Instant API',
-        };
+        return __('admin.enums.delivery_mode.' . $this->value);
     }
 
     public function color(): string

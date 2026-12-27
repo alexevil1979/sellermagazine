@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="{{ app()->getLocale() }}" data-bs-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
             <div class="card bg-black border-secondary shadow p-4">
-                <h1 class="h4 fw-bold text-info mb-2">Enable Two-Factor Authentication</h1>
+                <h1 class="h4 fw-bold text-info mb-2">{{ __('admin.two_factor.setup_title') }}</h1>
                 <p class="small text-secondary mb-3">
                     Two-factor authentication is mandatory for all staff accounts ({{ $user->email }}). Scan this QR code with Google Authenticator or Authy.
                 </p>
@@ -34,10 +34,10 @@
                 <form method="POST" action="{{ route('admin.2fa.setup.store') }}">
                     @csrf
                     <div class="mb-3">
-                        <label class="form-label">6-Digit Authenticator Code</label>
+                        <label class="form-label">{{ __('admin.two_factor.code_label') }}</label>
                         <input type="text" name="code" class="form-control" inputmode="numeric" autocomplete="one-time-code" required autofocus>
                     </div>
-                    <button type="submit" class="btn btn-info fw-bold w-100">Verify & Enable 2FA</button>
+                    <button type="submit" class="btn btn-info fw-bold w-100">{{ __('admin.two_factor.enable_btn') }}</button>
                 </form>
             </div>
         </div>

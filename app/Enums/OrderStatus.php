@@ -17,18 +17,7 @@ enum OrderStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::New => 'New',
-            self::PendingPayment => 'Pending Payment',
-            self::Paid => 'Paid',
-            self::Processing => 'Processing',
-            self::Delivered => 'Delivered',
-            self::PaymentFailed => 'Payment Failed',
-            self::Cancelled => 'Cancelled',
-            self::RefundPending => 'Refund Pending',
-            self::Refunded => 'Refunded',
-            self::ManualReview => 'Manual Review',
-        };
+        return __('admin.enums.order_status.' . $this->value);
     }
 
     public function color(): string

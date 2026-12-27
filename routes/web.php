@@ -108,8 +108,12 @@ Route::prefix('{locale}')
         });
     });
 
+Route::post('/' . config('admin.path', 'admin') . '/locale', [\App\Http\Controllers\Admin\AdminLocaleController::class, 'switch'])
+    ->middleware(['web', \App\Http\Middleware\AdminIpWhitelistMiddleware::class])
+    ->name('admin.locale.switch');
+
 Route::prefix(config('admin.path', 'admin') . '/2fa')
-    ->middleware(['web', \App\Http\Middleware\AdminIpWhitelistMiddleware::class, 'auth:web'])
+    ->middleware(['web', \App\Http\Middleware\AdminIpWhitelistMiddleware::class, \App\Http\Middleware\SetAdminLocale::class, 'auth:web'])
     ->group(function () {
         Route::get('/setup', [TwoFactorController::class, 'showSetup'])->name('admin.2fa.setup');
         Route::post('/setup', [TwoFactorController::class, 'storeSetup'])->name('admin.2fa.setup.store');

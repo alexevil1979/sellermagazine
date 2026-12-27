@@ -5,7 +5,7 @@
         @if(auth()->user()?->hasPermission('settings.update'))
             <div>
                 <x-filament::button type="submit">
-                    Save Settings
+                    {{ __('admin.pages.settings.save') }}
                 </x-filament::button>
             </div>
         @endif

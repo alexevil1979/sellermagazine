@@ -13,11 +13,11 @@ class StatusHistoriesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table->columns([
-            Tables\Columns\TextColumn::make('from_status')->badge(),
-            Tables\Columns\TextColumn::make('to_status')->badge(),
-            Tables\Columns\TextColumn::make('actor_type'),
-            Tables\Columns\TextColumn::make('comment')->wrap(),
-            Tables\Columns\TextColumn::make('created_at')->dateTime(),
+            Tables\Columns\TextColumn::make('from_status')->label(__('admin.fields.from_status'))->badge(),
+            Tables\Columns\TextColumn::make('to_status')->label(__('admin.fields.to_status'))->badge(),
+            Tables\Columns\TextColumn::make('actor_type')->label(__('admin.fields.actor_type')),
+            Tables\Columns\TextColumn::make('comment')->label(__('admin.fields.comment'))->wrap(),
+            Tables\Columns\TextColumn::make('created_at')->label(__('admin.fields.created_at'))->dateTime(),
         ]);
     }
 }

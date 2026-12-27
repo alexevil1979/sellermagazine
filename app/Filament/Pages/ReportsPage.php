@@ -12,10 +12,23 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ReportsPage extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-chart-bar';
-    protected static ?string $navigationGroup = 'Finance';
-    protected static ?string $title = 'Reports';
     protected static ?int $navigationSort = 3;
     protected static string $view = 'filament.pages.reports-page';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.finance');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.pages.reports.nav');
+    }
+
+    public function getTitle(): string
+    {
+        return __('admin.pages.reports.title');
+    }
 
     public string $dateFrom = '';
     public string $dateTo = '';

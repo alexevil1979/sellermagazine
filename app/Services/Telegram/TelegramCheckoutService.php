@@ -10,7 +10,8 @@ use App\Services\Notifications\NotificationService;
 use App\Services\Orders\OrderService;
 use App\Services\Orders\ProductFieldsValidator;
 use App\Services\Payments\DTOs\PaymentInitResult;
-use App\Services\Payments\FKWalletService;
+use App\Services\Payments\DTOs\PaymentOffer;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -22,7 +23,7 @@ class TelegramCheckoutService
         private readonly TelegramUserService $userService,
         private readonly TelegramCartService $cartService,
         private readonly ProductFieldsValidator $fieldsValidator,
-        private readonly FKWalletService $fkWalletService,
+        private readonly PaymentGatewayManager $gatewayManager,
         private readonly NotificationService $notifications,
         private readonly TelegramAnalyticsService $analytics,
     ) {
@@ -190,20 +191,33 @@ class TelegramCheckoutService
     }
 
     /**
-     * Initiate or reuse FKWallet payment for an owned order.
+     * @return list<PaymentOffer>
+     */
+    public function availablePaymentOffers(float $amountUsd, string $locale = 'en'): array
+    {
+        return $this->gatewayManager->availableOffers($amountUsd, $locale);
+    }
+
+    /**
+     * Initiate or reuse payment for an owned order via selected gateway.
      * Payment confirmation happens strictly server-side via verified webhook.
      *
      * @throws PaymentGatewayException
      */
-    public function initiatePayment(TelegramUser $tgUser, Order $order, ?string $clientIp = null, string $channel = 'bot'): PaymentInitResult
-    {
+    public function initiatePayment(
+        TelegramUser $tgUser,
+        Order $order,
+        ?string $clientIp = null,
+        string $channel = 'bot',
+        ?string $gatewayCode = null,
+    ): PaymentInitResult {
         if ((int) ($order->telegram_user_id ?? 0) !== (int) $tgUser->telegram_id
             && ($tgUser->customer_id === null || (int) $order->customer_id !== (int) $tgUser->customer_id)
         ) {
             throw new PaymentGatewayException('Access denied for this order.');
         }
 
-        $init = $this->fkWalletService->createPayment($order, $clientIp);
+        $init = $this->gatewayManager->createPayment($order, $gatewayCode, $clientIp);
 
         $this->analytics->track(
             eventName: 'payment_start',

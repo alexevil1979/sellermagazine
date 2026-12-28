@@ -333,6 +333,15 @@ class TelegramUpdateRouter
 
                 return;
 
+            case 'pay':
+                if ($p1 !== '' && $p2 !== '') {
+                    $this->accountOrders->initiateGatewayPayment($user, $p1, $p2, $callbackId);
+                } else {
+                    $this->responder->answerCallback($callbackId);
+                }
+
+                return;
+
             case 'help':
                 $this->responder->answerCallback($callbackId);
                 if ($p1 === 't' && $p2 !== '') {

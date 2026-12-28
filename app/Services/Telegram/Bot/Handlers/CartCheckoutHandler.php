@@ -378,14 +378,8 @@ class CartCheckoutHandler
         $user->clearState();
         /** @var Order $order */
         $order = $result['order'];
+        $offers = $this->checkout->availablePaymentOffers((float) $order->total_usd, $locale);
         $paymentUrl = null;
-
-        try {
-            $init = $this->checkout->initiatePayment($user, $order, null, 'bot');
-            $paymentUrl = $init->paymentUrl;
-        } catch (PaymentGatewayException) {
-            $paymentUrl = null;
-        }
 
         $body = '<b>' . e(trans('telegram.checkout.order_created_title', [], $locale)) . "</b>\n\n"
             . trans('telegram.checkout.order_created_body', [
@@ -398,10 +392,27 @@ class CartCheckoutHandler
         }
 
         $buttons = [];
-        if ($paymentUrl && filter_var($paymentUrl, FILTER_VALIDATE_URL)) {
-            $buttons[] = [['text' => '💳 ' . trans('telegram.checkout.pay_now', [], $locale), 'url' => $paymentUrl]];
+        if (count($offers) > 1) {
+            foreach ($offers as $offer) {
+                $label = $offer->label;
+                if ($offer->extraCommissionPercent > 0) {
+                    $label .= ' (+' . number_format($offer->extraCommissionPercent, 1) . '%)';
+                }
+                $buttons[] = [['text' => '💳 ' . $label, 'callback_data' => "pay:{$order->order_number}:{$offer->code}"]];
+            }
         } else {
-            $body .= "\n\n⚠ " . e(trans('telegram.checkout.payment_unavailable', [], $locale));
+            try {
+                $init = $this->checkout->initiatePayment($user, $order, null, 'bot', $offers[0]->code ?? null);
+                $paymentUrl = $init->paymentUrl;
+            } catch (PaymentGatewayException) {
+                $paymentUrl = null;
+            }
+
+            if ($paymentUrl && filter_var($paymentUrl, FILTER_VALIDATE_URL)) {
+                $buttons[] = [['text' => '💳 ' . trans('telegram.checkout.pay_now', [], $locale), 'url' => $paymentUrl]];
+            } else {
+                $body .= "\n\n⚠ " . e(trans('telegram.checkout.payment_unavailable', [], $locale));
+            }
         }
 
         $buttons[] = [

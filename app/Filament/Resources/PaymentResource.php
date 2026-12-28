@@ -6,7 +6,7 @@ use App\Enums\PaymentStatus;
 use App\Filament\Resources\PaymentResource\Pages;
 use App\Filament\Resources\PaymentResource\RelationManagers\PaymentEventsRelationManager;
 use App\Models\Payment;
-use App\Services\Payments\FKWalletService;
+use App\Services\Payments\PaymentGatewayManager;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
 use Filament\Notifications\Notification;
@@ -94,7 +94,7 @@ class PaymentResource extends Resource
                     ->visible(fn (Payment $record): bool => $record->status === PaymentStatus::Pending)
                     ->action(function (Payment $record) {
                         try {
-                            $res = app(FKWalletService::class)->syncPaymentStatus($record);
+                            $res = app(PaymentGatewayManager::class)->syncPaymentStatus($record);
                             Notification::make()->title(__('admin.actions.status_prefix', ['status' => $res->status->label()]))->info()->send();
                         } catch (Throwable $e) {
                             Notification::make()->title($e->getMessage())->danger()->send();

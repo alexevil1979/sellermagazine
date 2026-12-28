@@ -17,7 +17,7 @@ use App\Services\Delivery\DigitalDeliveryService;
 use App\Services\Notifications\NotificationService;
 use App\Services\Orders\OrderService;
 use App\Services\Orders\OrderStateMachine;
-use App\Services\Payments\FKWalletService;
+use App\Services\Payments\PaymentGatewayManager;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Infolists;
@@ -201,7 +201,7 @@ class OrderResource extends Resource
                     ->action(function (Order $record) {
                         $payment = $record->payments()->latest('id')->firstOrFail();
                         try {
-                            $res = app(FKWalletService::class)->syncPaymentStatus($payment);
+                            $res = app(PaymentGatewayManager::class)->syncPaymentStatus($payment);
                             Notification::make()->title(__('admin.actions.gateway_status', ['status' => $res->status->label()]))->info()->send();
                         } catch (Throwable $e) {
                             Notification::make()->title($e->getMessage())->danger()->send();

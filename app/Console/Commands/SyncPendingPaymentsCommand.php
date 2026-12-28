@@ -7,7 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Orders\OrderService;
-use App\Services\Payments\FKWalletService;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -17,7 +17,7 @@ class SyncPendingPaymentsCommand extends Command
     protected $signature = 'payments:sync-pending';
     protected $description = 'Verify pending FKWallet/FreeKassa payments via server API and cancel expired unpaid orders';
 
-    public function handle(FKWalletService $fkWallet, OrderService $orderService): int
+    public function handle(PaymentGatewayManager $gatewayManager, OrderService $orderService): int
     {
         $pendingPayments = Payment::query()
             ->with('order')
@@ -28,7 +28,7 @@ class SyncPendingPaymentsCommand extends Command
         $synced = 0;
         foreach ($pendingPayments as $payment) {
             try {
-                $fkWallet->syncPaymentStatus($payment);
+                $gatewayManager->syncPaymentStatus($payment);
                 $synced++;
             } catch (Throwable $e) {
                 Log::warning('Pending payment sync skipped/failed', [

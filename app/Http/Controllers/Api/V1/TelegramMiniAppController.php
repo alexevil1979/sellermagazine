@@ -71,6 +71,8 @@ class TelegramMiniAppController extends Controller
                 ->values()
                 ->all(),
             'cart_count' => $this->cart->countItems($user),
+            'payment_offers' => collect($this->checkout->availablePaymentOffers(0.0, $locale))
+                ->map(fn ($o) => $o->toArray())->values()->all(),
         ]);
     }
 
@@ -279,7 +281,8 @@ class TelegramMiniAppController extends Controller
         $paymentError = null;
 
         try {
-            $init = $this->checkout->initiatePayment($user, $order, $request->ip(), 'miniapp');
+            $gatewayCode = $request->filled('gateway') ? (string) $request->input('gateway') : null;
+            $init = $this->checkout->initiatePayment($user, $order, $request->ip(), 'miniapp', $gatewayCode);
             $paymentUrl = $init->paymentUrl;
         } catch (PaymentGatewayException $e) {
             $paymentError = $e->getMessage();
@@ -326,9 +329,13 @@ class TelegramMiniAppController extends Controller
             return response()->json(['ok' => false, 'message' => 'Order not found.'], 404);
         }
 
+        $data = $this->orders->formatOrderSummary($order, $user->preferred_locale ?: 'en', includeDetails: true);
+        $data['payment_offers'] = collect($this->checkout->availablePaymentOffers((float) $order->total_usd, $user->preferred_locale ?: 'en'))
+            ->map(fn ($o) => $o->toArray())->values()->all();
+
         return response()->json([
             'ok' => true,
-            'data' => $this->orders->formatOrderSummary($order, $user->preferred_locale ?: 'en', includeDetails: true),
+            'data' => $data,
         ]);
     }
 
@@ -342,7 +349,8 @@ class TelegramMiniAppController extends Controller
         }
 
         try {
-            $init = $this->checkout->initiatePayment($user, $order, $request->ip(), 'miniapp');
+            $gatewayCode = $request->filled('gateway') ? (string) $request->input('gateway') : null;
+            $init = $this->checkout->initiatePayment($user, $order, $request->ip(), 'miniapp', $gatewayCode);
 
             return response()->json([
                 'ok' => true,

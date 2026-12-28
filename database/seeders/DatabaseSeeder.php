@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             SettingsSeeder::class,
+            PaymentGatewaysSeeder::class,
             AdminUsersSeeder::class,
         ]);
 

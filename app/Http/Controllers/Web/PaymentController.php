@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Web;
 use App\Exceptions\PaymentGatewayException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Services\Payments\FKWalletService;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
     public function __construct(
-        private readonly FKWalletService $fkWalletService,
+        private readonly PaymentGatewayManager $gatewayManager,
     ) {
     }
 
@@ -32,7 +32,8 @@ class PaymentController extends Controller
         abort_unless($authorizedByToken || $authorizedByOwner, 403);
 
         try {
-            $init = $this->fkWalletService->createPayment($order, $request->ip());
+            $gatewayCode = $request->filled('gateway') ? (string) $request->input('gateway') : null;
+            $init = $this->gatewayManager->createPayment($order, $gatewayCode, $request->ip());
 
             if ($init->provider === 'fkwallet_direct') {
                 return redirect()->route('store.order.show', array_filter([

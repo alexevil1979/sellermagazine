@@ -8,6 +8,7 @@ use App\Exceptions\PaymentGatewayException;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentEvent;
+use App\Models\PaymentGateway;
 use App\Services\Audit\AuditLogService;
 use App\Services\Delivery\DigitalDeliveryService;
 use App\Services\Notifications\NotificationService;
@@ -18,7 +19,6 @@ use App\Services\Payments\DTOs\PaymentStatusResult;
 use App\Services\Payments\DTOs\WebhookResult;
 use App\Services\Settings\SettingsService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
@@ -31,7 +31,25 @@ class FKWalletService implements PaymentGatewayInterface
         private readonly NotificationService $notifications,
         private readonly AuditLogService $auditLogService,
         private readonly SettingsService $settings,
+        private readonly OrderPaymentFinalizer $finalizer,
     ) {
+    }
+
+    private function fkConfig(string $key, mixed $default = null): mixed
+    {
+        try {
+            $row = PaymentGateway::query()->where('code', 'fk_merchant')->first();
+            if ($row) {
+                $val = $row->cfg($key);
+                if ($val !== null && $val !== '') {
+                    return $val;
+                }
+            }
+        } catch (Throwable) {
+            // Table may not exist yet during early boot/migrations
+        }
+
+        return config("fkwallet.freekassa.{$key}", $default);
     }
 
     public function mode(): string
@@ -68,7 +86,7 @@ class FKWalletService implements PaymentGatewayInterface
 
     public function signFreeKassaApiRequest(array $payload): string
     {
-        $apiKey = (string) config('fkwallet.freekassa.api_key', '');
+        $apiKey = (string) $this->fkConfig('api_key', '');
         unset($payload['signature']);
         ksort($payload);
 
@@ -80,8 +98,8 @@ class FKWalletService implements PaymentGatewayInterface
     public function verifyFreeKassaWebhookSignature(array $payload): bool
     {
         $provided = (string) ($payload['SIGN'] ?? '');
-        $secret2 = (string) config('fkwallet.freekassa.secret_word_2', '');
-        $configuredShopId = (string) config('fkwallet.freekassa.shop_id', '');
+        $secret2 = (string) $this->fkConfig('secret_word_2', '');
+        $configuredShopId = (string) $this->fkConfig('shop_id', '');
 
         if ($provided === '' || $secret2 === '') {
             return false;
@@ -101,9 +119,9 @@ class FKWalletService implements PaymentGatewayInterface
 
     public function buildFreeKassaSciUrl(Order $order): string
     {
-        $shopId = (string) config('fkwallet.freekassa.shop_id', '');
-        $secret1 = (string) config('fkwallet.freekassa.secret_word_1', '');
-        $sciUrl = rtrim((string) config('fkwallet.freekassa.sci_url', 'https://pay.fk.money/'), '/') . '/';
+        $shopId = (string) $this->fkConfig('shop_id', '');
+        $secret1 = (string) $this->fkConfig('secret_word_1', '');
+        $sciUrl = rtrim((string) $this->fkConfig('sci_url', 'https://pay.fk.money/'), '/') . '/';
         $amount = number_format((float) $order->total_usd, 2, '.', '');
         $currency = strtoupper($order->currency ?: 'USD');
 
@@ -131,7 +149,7 @@ class FKWalletService implements PaymentGatewayInterface
         return $sciUrl . '?' . http_build_query($params);
     }
 
-    public function createPayment(Order $order, ?string $clientIp = null): PaymentInitResult
+    public function createPayment(Order $order, ?string $clientIp = null, ?Payment $existingPayment = null): PaymentInitResult
     {
         if ($order->status->isPaidState() || $order->status->isTerminal()) {
             throw new PaymentGatewayException("Order [{$order->order_number}] is already in status [{$order->status->value}].");
@@ -139,27 +157,29 @@ class FKWalletService implements PaymentGatewayInterface
 
         $mode = $this->mode();
 
-        $existing = Payment::query()
-            ->where('order_id', $order->id)
-            ->where('provider', $mode)
-            ->where('status', PaymentStatus::Pending->value)
-            ->whereNotNull('payment_url')
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->latest('id')
-            ->first();
+        if ($existingPayment === null) {
+            $existing = Payment::query()
+                ->where('order_id', $order->id)
+                ->where('provider', $mode)
+                ->where('status', PaymentStatus::Pending->value)
+                ->whereNotNull('payment_url')
+                ->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })
+                ->latest('id')
+                ->first();
 
-        if ($existing) {
-            return new PaymentInitResult(
-                payment: $existing,
-                paymentUrl: (string) $existing->payment_url,
-                provider: $mode,
-                providerTransactionId: $existing->provider_transaction_id,
-            );
+            if ($existing) {
+                return new PaymentInitResult(
+                    payment: $existing,
+                    paymentUrl: (string) $existing->payment_url,
+                    provider: $mode,
+                    providerTransactionId: $existing->provider_transaction_id,
+                );
+            }
         }
 
-        $payment = Payment::create([
+        $payment = $existingPayment ?? Payment::create([
             'order_id' => $order->id,
             'provider' => $mode,
             'idempotency_key' => 'pay_' . $order->order_number . '_' . Str::lower(Str::random(10)),
@@ -400,12 +420,12 @@ class FKWalletService implements PaymentGatewayInterface
 
     private function initFreeKassaMerchantPayment(Order $order, Payment $payment, ?string $clientIp): PaymentInitResult
     {
-        $shopId = (string) config('fkwallet.freekassa.shop_id', '');
-        $apiKey = (string) config('fkwallet.freekassa.api_key', '');
-        $secret1 = (string) config('fkwallet.freekassa.secret_word_1', '');
-        $paymentSystemId = config('fkwallet.freekassa.payment_system_id');
-        $useSciCheckout = (bool) config('fkwallet.freekassa.use_sci_checkout', false);
-        $apiBase = rtrim((string) config('fkwallet.freekassa.api_base_url', 'https://api.fk.life/v1'), '/');
+        $shopId = (string) $this->fkConfig('shop_id', '');
+        $apiKey = (string) $this->fkConfig('api_key', '');
+        $secret1 = (string) $this->fkConfig('secret_word_1', '');
+        $paymentSystemId = $this->fkConfig('payment_system_id');
+        $useSciCheckout = (bool) $this->fkConfig('use_sci_checkout', false);
+        $apiBase = rtrim((string) $this->fkConfig('api_base_url', 'https://api.fk.life/v1'), '/');
 
         if ($shopId !== '' && $apiKey !== '' && ! $useSciCheckout) {
             $payload = [
@@ -513,9 +533,9 @@ class FKWalletService implements PaymentGatewayInterface
 
     private function checkFreeKassaOrderStatus(Payment $payment, Order $order): PaymentStatusResult
     {
-        $shopId = (string) config('fkwallet.freekassa.shop_id', '');
-        $apiKey = (string) config('fkwallet.freekassa.api_key', '');
-        $apiBase = rtrim((string) config('fkwallet.freekassa.api_base_url', 'https://api.fk.life/v1'), '/');
+        $shopId = (string) $this->fkConfig('shop_id', '');
+        $apiKey = (string) $this->fkConfig('api_key', '');
+        $apiBase = rtrim((string) $this->fkConfig('api_base_url', 'https://api.fk.life/v1'), '/');
 
         if ($shopId === '' || $apiKey === '') {
             throw new PaymentGatewayException('FreeKassa API credentials are not configured for status check.');
@@ -643,106 +663,15 @@ class FKWalletService implements PaymentGatewayInterface
         ?string $sourceIp,
         string $provider = 'fk_merchant',
     ): array {
-        return DB::transaction(function () use ($order, $payment, $externalTxId, $feeUsd, $rawPayload, $provider): array {
-            /** @var Order $lockedOrder */
-            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
-
-            $lockedPayment = $payment
-                ? Payment::query()->lockForUpdate()->findOrFail($payment->id)
-                : Payment::query()
-                    ->where('order_id', $lockedOrder->id)
-                    ->orderByDesc('id')
-                    ->lockForUpdate()
-                    ->first();
-
-            if (! $lockedPayment) {
-                $lockedPayment = Payment::create([
-                    'order_id' => $lockedOrder->id,
-                    'provider' => $provider,
-                    'idempotency_key' => 'wh_' . $lockedOrder->order_number . '_' . Str::lower(Str::random(8)),
-                    'amount_usd' => $lockedOrder->total_usd,
-                    'currency' => $lockedOrder->currency ?: 'USD',
-                    'status' => PaymentStatus::Pending,
-                    'is_demo' => (bool) $lockedOrder->is_demo,
-                ]);
-            }
-
-            if ($lockedPayment->status === PaymentStatus::Paid || $lockedOrder->status->isPaidState()) {
-                return [
-                    'order' => $lockedOrder,
-                    'payment' => $lockedPayment,
-                    'transitioned' => false,
-                ];
-            }
-
-            if ($externalTxId !== null) {
-                $duplicateTx = Payment::query()
-                    ->where('provider_transaction_id', $externalTxId)
-                    ->where('id', '!=', $lockedPayment->id)
-                    ->exists();
-
-                if ($duplicateTx) {
-                    return [
-                        'order' => $lockedOrder,
-                        'payment' => $lockedPayment,
-                        'transitioned' => false,
-                    ];
-                }
-            }
-
-            $lockedPayment->update([
-                'provider_transaction_id' => $externalTxId ?: $lockedPayment->provider_transaction_id,
-                'fee_usd' => $feeUsd ?? $lockedPayment->fee_usd,
-                'status' => PaymentStatus::Paid,
-                'paid_at' => now(),
-                'raw_response' => $rawPayload,
-            ]);
-
-            if ($externalTxId !== null) {
-                $lockedOrder->update(['fkwallet_payment_id' => $externalTxId]);
-            }
-
-            if ($lockedOrder->status === OrderStatus::New) {
-                $lockedOrder = $this->orderService->transitionStatus(
-                    order: $lockedOrder,
-                    toStatus: OrderStatus::PendingPayment,
-                    comment: 'Auto-advancing order on server payment confirmation',
-                    actorType: 'webhook',
-                );
-            } elseif ($lockedOrder->status === OrderStatus::PaymentFailed) {
-                $lockedOrder = $this->orderService->transitionStatus(
-                    order: $lockedOrder,
-                    toStatus: OrderStatus::PendingPayment,
-                    comment: 'Payment recovered via verified webhook',
-                    actorType: 'webhook',
-                );
-            }
-
-            $paidOrder = $this->orderService->transitionStatus(
-                order: $lockedOrder,
-                toStatus: OrderStatus::Paid,
-                comment: "Verified payment ({$provider}, tx: " . ($externalTxId ?: 'n/a') . ')',
-                actorType: 'webhook',
-            );
-
-            $this->auditLogService->log(
-                action: 'payment.verified',
-                auditable: $lockedPayment,
-                newValues: [
-                    'order_number' => $paidOrder->order_number,
-                    'provider' => $provider,
-                    'provider_transaction_id' => $externalTxId,
-                    'amount_usd' => $lockedPayment->amount_usd,
-                ],
-                actorType: 'webhook',
-            );
-
-            return [
-                'order' => $paidOrder,
-                'payment' => $lockedPayment->fresh(),
-                'transitioned' => true,
-            ];
-        });
+        return $this->finalizer->finalize(
+            order: $order,
+            payment: $payment,
+            externalTxId: $externalTxId,
+            feeUsd: $feeUsd,
+            rawPayload: $rawPayload,
+            provider: $provider,
+            actorType: 'webhook',
+        );
     }
 
     private function detectWebhookProvider(array $payload): string

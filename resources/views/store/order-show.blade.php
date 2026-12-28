@@ -46,21 +46,53 @@
 
 @if(in_array($order->status, [\App\Enums\OrderStatus::New, \App\Enums\OrderStatus::PendingPayment, \App\Enums\OrderStatus::PaymentFailed], true))
     <div class="vk-card p-4 mb-4 border-info border-opacity-50">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        @php
+            $offers = $paymentOffers ?? [];
+        @endphp
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
             <div>
-                <h2 class="h5 fw-bold mb-1">FKWallet.io Payment</h2>
+                <h2 class="h5 fw-bold mb-1">{{ __('store.checkout.title') }}</h2>
                 <p class="small vk-text-muted mb-0">{{ __('store.order.payment_pending_notice') }}</p>
             </div>
+            <div class="fs-5 fw-bold vk-price">${{ number_format((float) $order->total_usd, 2) }} USD</div>
+        </div>
+
+        @if(count($offers) === 0)
+            <div class="alert alert-warning mb-0 small">Payment gateways are temporarily unavailable. Please contact support.</div>
+        @else
             <form method="POST" action="{{ route('store.order.pay', ['locale' => $currentLocale, 'orderNumber' => $order->order_number]) }}">
                 @csrf
                 @if($accessToken)
                     <input type="hidden" name="token" value="{{ $accessToken }}">
                 @endif
-                <button type="submit" class="btn vk-btn-primary">
-                    <i class="bi bi-wallet2 me-2"></i>Pay ${{ number_format((float) $order->total_usd, 2) }} USD via FKWallet
-                </button>
+
+                @if(count($offers) === 1)
+                    <input type="hidden" name="gateway" value="{{ $offers[0]->code }}">
+                    <button type="submit" class="btn vk-btn-primary">
+                        <i class="bi bi-wallet2 me-2"></i>Pay ${{ number_format((float) $order->total_usd, 2) }} USD via {{ $offers[0]->label }}
+                    </button>
+                @else
+                    <div class="row g-2 mb-3">
+                        @foreach($offers as $idx => $offer)
+                            <div class="col-md-6">
+                                <label class="d-flex align-items-center gap-2 p-3 rounded border border-secondary border-opacity-50 w-100" style="cursor:pointer;">
+                                    <input class="form-check-input mt-0" type="radio" name="gateway" value="{{ $offer->code }}" @checked($idx === 0) required>
+                                    <span class="flex-grow-1">
+                                        <span class="fw-semibold d-block">{{ $offer->label }}</span>
+                                        @if($offer->extraCommissionPercent > 0)
+                                            <span class="small vk-text-muted">+{{ number_format($offer->extraCommissionPercent, 2) }}% fee</span>
+                                        @endif
+                                    </span>
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
+                    <button type="submit" class="btn vk-btn-primary">
+                        <i class="bi bi-wallet2 me-2"></i>Pay ${{ number_format((float) $order->total_usd, 2) }} USD
+                    </button>
+                @endif
             </form>
-        </div>
+        @endif
     </div>
 @endif
 

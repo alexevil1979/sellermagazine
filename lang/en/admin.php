@@ -17,6 +17,7 @@ return [
         'customers' => ['nav' => 'Customers', 'singular' => 'Customer', 'plural' => 'Customers'],
         'support_tickets' => ['nav' => 'Support Tickets', 'singular' => 'Support Ticket', 'plural' => 'Support Tickets'],
         'payments' => ['nav' => 'Payments', 'singular' => 'Payment', 'plural' => 'Payments'],
+        'payment_gateways' => ['nav' => 'Payment Gateways', 'singular' => 'Payment Gateway', 'plural' => 'Payment Gateways'],
         'refunds' => ['nav' => 'Refunds', 'singular' => 'Refund', 'plural' => 'Refunds'],
         'suppliers' => ['nav' => 'Suppliers', 'singular' => 'Supplier', 'plural' => 'Suppliers'],
         'supplier_purchases' => ['nav' => 'Supplier Purchases', 'singular' => 'Supplier Purchase', 'plural' => 'Supplier Purchases'],
@@ -370,6 +371,23 @@ return [
             'support' => 'Support',
             'accountant' => 'Accountant',
         ],
+    ],
+
+    'payment_gateways' => [
+        'section_general' => 'General Gateway Settings',
+        'section_freekassa' => 'FKWallet / FreeKassa',
+        'code' => 'Gateway Code',
+        'name' => 'Customer Label',
+        'enabled' => 'Enabled',
+        'test_mode' => 'Test Mode',
+        'min_amount_usd' => 'Min Amount (USD)',
+        'extra_commission_percent' => 'Extra Commission (%)',
+        'webhook_url' => 'Webhook URL',
+        'directions' => 'BetaTransfer Payment Directions',
+        'bulk_enable' => 'Enable Selected',
+        'bulk_disable' => 'Disable Selected',
+        'env_fallback_label' => 'Fallback Keys',
+        'env_fallback_note' => 'When left blank, FREEKASSA_* / FKWALLET_* values from .env are used.',
     ],
 
     'two_factor' => [

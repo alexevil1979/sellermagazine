@@ -52,6 +52,7 @@ enum UserRole: string
                 'customers.create',
                 'customers.update',
                 'payments.view',
+                'payment_gateways.*',
                 'refunds.view',
                 'refunds.create',
                 'refunds.approve',

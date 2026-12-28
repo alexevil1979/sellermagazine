@@ -17,6 +17,7 @@ return [
         'customers' => ['nav' => 'Клиенты', 'singular' => 'Клиент', 'plural' => 'Клиенты'],
         'support_tickets' => ['nav' => 'Тикеты поддержки', 'singular' => 'Тикет', 'plural' => 'Тикеты поддержки'],
         'payments' => ['nav' => 'Платежи', 'singular' => 'Платёж', 'plural' => 'Платежи'],
+        'payment_gateways' => ['nav' => 'Платёжные шлюзы', 'singular' => 'Платёжный шлюз', 'plural' => 'Платёжные шлюзы'],
         'refunds' => ['nav' => 'Возвраты', 'singular' => 'Возврат', 'plural' => 'Возвраты'],
         'suppliers' => ['nav' => 'Поставщики', 'singular' => 'Поставщик', 'plural' => 'Поставщики'],
         'supplier_purchases' => ['nav' => 'Закупки', 'singular' => 'Закупка', 'plural' => 'Закупки'],
@@ -370,6 +371,23 @@ return [
             'support' => 'Поддержка',
             'accountant' => 'Бухгалтер',
         ],
+    ],
+
+    'payment_gateways' => [
+        'section_general' => 'Основные настройки шлюза',
+        'section_freekassa' => 'FKWallet / FreeKassa',
+        'code' => 'Код шлюза',
+        'name' => 'Название для клиента',
+        'enabled' => 'Вкл.',
+        'test_mode' => 'Тест',
+        'min_amount_usd' => 'Мин. сумма (USD)',
+        'extra_commission_percent' => 'Доп. комиссия (%)',
+        'webhook_url' => 'URL Webhook',
+        'directions' => 'Направления оплаты BetaTransfer',
+        'bulk_enable' => 'Включить выбранные',
+        'bulk_disable' => 'Отключить выбранные',
+        'env_fallback_label' => 'Резервные ключи',
+        'env_fallback_note' => 'Если поля пустые, используются FREEKASSA_* / FKWALLET_* из .env.',
     ],
 
     'two_factor' => [

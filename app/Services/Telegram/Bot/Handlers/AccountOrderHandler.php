@@ -132,13 +132,24 @@ class AccountOrderHandler
 
         $rows = [];
         if ($dto['can_pay']) {
-            try {
-                $init = $this->checkout->initiatePayment($user, $order, null, 'bot');
-                if (filter_var($init->paymentUrl, FILTER_VALIDATE_URL)) {
-                    $rows[] = [['text' => '💳 ' . trans('telegram.checkout.pay_now', [], $locale), 'url' => $init->paymentUrl]];
+            $offers = $this->checkout->availablePaymentOffers((float) $order->total_usd, $locale);
+            if (count($offers) > 1) {
+                foreach ($offers as $offer) {
+                    $label = $offer->label;
+                    if ($offer->extraCommissionPercent > 0) {
+                        $label .= ' (+' . number_format($offer->extraCommissionPercent, 1) . '%)';
+                    }
+                    $rows[] = [['text' => '💳 ' . $label, 'callback_data' => "pay:{$order->order_number}:{$offer->code}"]];
                 }
-            } catch (PaymentGatewayException) {
-                // Keep UI usable even if gateway credentials aren't configured yet
+            } else {
+                try {
+                    $init = $this->checkout->initiatePayment($user, $order, null, 'bot', $offers[0]->code ?? null);
+                    if (filter_var($init->paymentUrl, FILTER_VALIDATE_URL)) {
+                        $rows[] = [['text' => '💳 ' . trans('telegram.checkout.pay_now', [], $locale), 'url' => $init->paymentUrl]];
+                    }
+                } catch (PaymentGatewayException) {
+                    // Keep UI usable even if gateway credentials aren't configured yet
+                }
             }
         }
 
@@ -154,6 +165,39 @@ class AccountOrderHandler
             ['text' => '💬 ' . trans('telegram.menu.support', [], $locale), 'callback_data' => 'sup:menu'],
         ];
         $rows[] = $this->responder->navRow($locale, 'acc:orders:all:1');
+
+        $this->responder->render($user, $text, ['inline_keyboard' => $rows]);
+    }
+
+    public function initiateGatewayPayment(TelegramUser $user, string $orderNumber, string $gatewayCode, ?string $callbackId = null): void
+    {
+        $locale = $user->preferred_locale ?: 'en';
+        $order = $this->orders->findOwnedOrder($user, $orderNumber);
+        if (! $order) {
+            $this->responder->answerCallback($callbackId, trans('telegram.account.lookup_not_found', [], $locale), alert: true);
+
+            return;
+        }
+
+        try {
+            $init = $this->checkout->initiatePayment($user, $order, null, 'bot', $gatewayCode);
+        } catch (PaymentGatewayException $e) {
+            $this->responder->answerCallback($callbackId, $e->getMessage(), alert: true);
+
+            return;
+        }
+
+        $this->responder->answerCallback($callbackId);
+        $text = '<b>' . e($order->order_number) . "</b>\n"
+            . '$' . number_format((float) $order->total_usd, 2, '.', '') . " USD\n\n"
+            . e(trans('telegram.checkout.pay_now', [], $locale));
+
+        $rows = [];
+        if (filter_var($init->paymentUrl, FILTER_VALIDATE_URL)) {
+            $rows[] = [['text' => '💳 ' . trans('telegram.checkout.pay_now', [], $locale), 'url' => $init->paymentUrl]];
+        }
+        $rows[] = [['text' => '🔄 ' . trans('telegram.checkout.refresh_status', [], $locale), 'callback_data' => "ord:view:{$order->order_number}"]];
+        $rows[] = $this->responder->navRow($locale, "ord:view:{$order->order_number}");
 
         $this->responder->render($user, $text, ['inline_keyboard' => $rows]);
     }

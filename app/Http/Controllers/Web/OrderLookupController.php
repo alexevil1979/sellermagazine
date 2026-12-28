@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\Inventory\DigitalInventoryService;
 use App\Services\Orders\OrderService;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -107,6 +108,7 @@ class OrderLookupController extends Controller
             'order' => $order,
             'deliveredCodes' => $deliveredCodes,
             'accessToken' => $authorizedByToken ? $plainToken : null,
+            'paymentOffers' => app(PaymentGatewayManager::class)->availableOffers((float) $order->total_usd, $locale),
         ]);
     }
 }

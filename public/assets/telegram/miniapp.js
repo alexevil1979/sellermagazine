@@ -13,6 +13,7 @@
         locales: [],
         sections: [],
         popular: [],
+        paymentOffers: [],
         cartCount: 0,
         filters: {
             q: '',
@@ -639,6 +640,17 @@
                     <span>Total (USD)</span><strong class="vk-price">$${esc(total)}</strong>
                 </div>
                 ${cartFieldsHtml}
+                ${(state.paymentOffers && state.paymentOffers.length > 1) ? `
+                    <div class="vk-card vk-stack" style="gap:6px">
+                        <div style="font-size:12px;font-weight:600;color:var(--vk-cyan)">Payment Method</div>
+                        ${state.paymentOffers.map((off, idx) => `
+                            <label class="vk-checkbox-row" style="margin:0;">
+                                <input type="radio" name="chk-gw" value="${esc(off.code)}" ${idx === 0 ? 'checked' : ''}>
+                                <span>${esc(off.label)}${off.extra_commission_percent > 0 ? ' (+' + off.extra_commission_percent + '%)' : ''}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                ` : ''}
                 <input type="text" class="vk-input" id="chk-name" placeholder="Name" value="${esc(u.name || '')}">
                 <input type="email" class="vk-input" id="chk-email" placeholder="Email" value="${esc(u.email || '')}">
                 <input type="text" class="vk-input" id="chk-tg" placeholder="@username" value="${esc(u.telegram || '')}">
@@ -662,6 +674,12 @@
                     accept_terms: document.getElementById('chk-terms').checked ? 1 : 0,
                     idempotency_key: idempKey,
                 };
+                const checkedGw = $sheetBody.querySelector('input[name="chk-gw"]:checked');
+                if (checkedGw && checkedGw.value) {
+                    payload.gateway = checkedGw.value;
+                } else if (state.paymentOffers && state.paymentOffers.length === 1) {
+                    payload.gateway = state.paymentOffers[0].code;
+                }
                 if (opts.directProduct) {
                     payload.product_id = opts.directProduct.id;
                     payload.quantity = 1;
@@ -751,7 +769,18 @@
                         <div style="display:flex;justify-content:space-between"><span class="vk-muted">Total</span><strong class="vk-price">$${esc(o.total_usd)} USD</strong></div>
                     </div>
                     ${o.items.map((i) => `<div class="vk-card" style="font-size:12.5px"><strong>${esc(i.name)}</strong> ×${i.quantity}<div class="vk-muted vk-mono" style="font-size:11px">${esc(i.region)} • ${esc(i.sku)}</div></div>`).join('')}
-                    ${o.can_pay ? `<button type="button" class="vk-btn vk-btn-primary" id="ord-pay-btn">${esc(t('pay_fkwallet'))}</button>` : ''}
+                    ${(o.can_pay && o.payment_offers && o.payment_offers.length > 1) ? `
+                        <div class="vk-card vk-stack" style="gap:6px">
+                            <div style="font-size:12px;font-weight:600;color:var(--vk-cyan)">Payment Method</div>
+                            ${o.payment_offers.map((off, idx) => `
+                                <label class="vk-checkbox-row" style="margin:0;">
+                                    <input type="radio" name="ord-gw" value="${esc(off.code)}" ${idx === 0 ? 'checked' : ''}>
+                                    <span>${esc(off.label)}${off.extra_commission_percent > 0 ? ' (+' + off.extra_commission_percent + '%)' : ''}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${o.can_pay ? `<button type="button" class="vk-btn vk-btn-primary" id="ord-pay-btn">${esc((o.payment_offers && o.payment_offers.length === 1) ? o.payment_offers[0].label : t('pay_fkwallet'))}</button>` : ''}
                     ${o.is_delivered ? `<div id="ord-codes-area"><button type="button" class="vk-btn vk-btn-primary" id="ord-reveal-btn">🔓 ${esc(t('reveal_codes'))}</button></div>` : ''}
                     <button type="button" class="vk-btn vk-btn-secondary" id="ord-refresh-btn">↻ Refresh</button>
                 </div>
@@ -760,7 +789,11 @@
             const $pay = document.getElementById('ord-pay-btn');
             if ($pay) $pay.addEventListener('click', async () => {
                 try {
-                    const p = await api('/orders/' + encodeURIComponent(o.order_number) + '/pay', { method: 'POST' });
+                    const checkedOrdGw = $sheetBody.querySelector('input[name="ord-gw"]:checked');
+                    const payBody = {};
+                    if (checkedOrdGw && checkedOrdGw.value) payBody.gateway = checkedOrdGw.value;
+                    else if (o.payment_offers && o.payment_offers.length === 1) payBody.gateway = o.payment_offers[0].code;
+                    const p = await api('/orders/' + encodeURIComponent(o.order_number) + '/pay', { method: 'POST', body: payBody });
                     if (p.payment_url && /^https?:\/\//i.test(p.payment_url)) {
                         if (tg && tg.openLink) tg.openLink(p.payment_url);
                         else window.open(p.payment_url, '_blank');
@@ -952,6 +985,7 @@
             state.i18n = data.i18n || {};
             state.sections = data.sections || [];
             state.popular = data.popular || [];
+            state.paymentOffers = data.payment_offers || [];
             state.cartCount = data.cart_count || 0;
             updateChrome();
 

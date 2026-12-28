@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\CatalogApiController;
 use App\Http\Controllers\Api\V1\FKWalletWebhookController;
 use App\Http\Controllers\Api\V1\OrderStatusController;
+use App\Http\Controllers\Api\V1\PaymentGatewayWebhookController;
 use App\Http\Controllers\Api\V1\TelegramMiniAppController;
 use App\Http\Controllers\Api\V1\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,10 @@ Route::prefix('v1')->group(function () {
     Route::post('/webhooks/fkwallet', [FKWalletWebhookController::class, 'handle'])
         ->middleware('throttle:webhook')
         ->name('api.v1.webhooks.fkwallet');
+    Route::match(['get', 'post'], '/webhooks/payments/{gateway}', [PaymentGatewayWebhookController::class, 'handle'])
+        ->where('gateway', '[a-z0-9_-]{2,48}')
+        ->middleware('throttle:webhook')
+        ->name('api.v1.webhooks.payments');
     Route::post('/webhooks/telegram', [TelegramWebhookController::class, 'handle'])
         ->middleware('throttle:telegram-webhook')
         ->name('api.v1.webhooks.telegram');

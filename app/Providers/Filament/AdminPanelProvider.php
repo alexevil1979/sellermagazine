@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Http\Middleware\AdminIpWhitelistMiddleware;
 use App\Http\Middleware\EnsureAdminTwoFactorVerified;
 use App\Http\Middleware\SetAdminLocale;
@@ -42,7 +43,7 @@ class AdminPanelProvider extends PanelProvider
             })
             ->favicon(asset('favicon.svg'))
             ->defaultThemeMode(ThemeMode::Dark)
-            ->login()
+            ->login(Login::class)
             ->colors([
                 'primary' => Color::Cyan,
             ])

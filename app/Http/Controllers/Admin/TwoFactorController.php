@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Security\TwoFactorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -63,6 +64,7 @@ class TwoFactorController extends Controller
 
         $request->session()->forget('admin_2fa_setup_secret');
         $request->session()->put('admin_2fa_verified', true);
+        Cookie::queue($this->twoFactorService->issueTrustCookie($user));
         $user->update([
             'last_login_at' => now(),
             'last_login_ip' => $request->ip(),
@@ -98,6 +100,7 @@ class TwoFactorController extends Controller
         }
 
         $request->session()->put('admin_2fa_verified', true);
+        Cookie::queue($this->twoFactorService->issueTrustCookie($user));
         $user->update([
             'last_login_at' => now(),
             'last_login_ip' => $request->ip(),

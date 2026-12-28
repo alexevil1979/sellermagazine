@@ -38,8 +38,12 @@ use App\Policies\SupplierPurchasePolicy;
 use App\Policies\SupportTicketPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\VideoFactoryPolicy;
+use App\Services\Security\TwoFactorService;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -86,6 +90,12 @@ class AppServiceProvider extends ServiceProvider
             $key = $tgUser?->telegram_id ? 'tg:' . $tgUser->telegram_id : 'ip:' . $request->ip();
 
             return Limit::perMinute(max(30, (int) config('telegram.rate_limit_per_minute', 90)))->by($key);
+        });
+
+        Event::listen(Logout::class, function (Logout $event): void {
+            if ($event->guard === 'web' || $event->user instanceof User) {
+                Cookie::queue(app(TwoFactorService::class)->forgetTrustCookie());
+            }
         });
     }
 }

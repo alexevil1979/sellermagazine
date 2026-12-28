@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Filament\Pages\Auth\Login as AdminLogin;
 use App\Models\User;
 use App\Services\Security\TwoFactorService;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
@@ -161,5 +165,83 @@ class AdminSecurityAndTwoFactorTest extends TestCase
             ->withSession(['admin_2fa_verified' => true])
             ->get('/admin/settings-page')
             ->assertStatus(403);
+    }
+
+    public function test_admin_remember_duration_is_30_days_and_login_defaults_remember_true(): void
+    {
+        $this->assertSame(43200, config('auth.guards.web.remember'));
+        $guard = auth()->guard('web');
+        $ref = new \ReflectionProperty($guard, 'rememberDuration');
+        $this->assertSame(43200, $ref->getValue($guard));
+
+        Livewire::test(AdminLogin::class)
+            ->assertSet('data.remember', true);
+    }
+
+    public function test_two_factor_challenge_issues_trust_cookie_and_persists_across_fresh_session(): void
+    {
+        $admin = $this->createStaff(UserRole::SuperAdmin, with2fa: true);
+        /** @var TwoFactorService $twoFactor */
+        $twoFactor = app(TwoFactorService::class);
+        $validOtp = (new Google2FA())->getCurrentOtp((string) $admin->two_factor_secret);
+
+        $challengeResp = $this->actingAs($admin, 'web')
+            ->post('/admin/2fa/challenge', ['code' => $validOtp]);
+
+        $challengeResp->assertRedirect('/admin');
+        $challengeResp->assertCookie($twoFactor->trustCookieName());
+
+        $cookieValue = $twoFactor->makeTrustCookieValue($admin);
+        $this->app['session']->flush();
+
+        // Fresh session with valid trust cookie bypasses challenge and restores session flag
+        $this->actingAs($admin, 'web')
+            ->withCookie($twoFactor->trustCookieName(), $cookieValue)
+            ->get('/admin')
+            ->assertStatus(200)
+            ->assertSessionHas('admin_2fa_verified', true);
+
+        // Tampered trust cookie is rejected
+        $this->app['session']->flush();
+        $this->actingAs($admin, 'web')
+            ->withCookie($twoFactor->trustCookieName(), base64_encode(json_encode([
+                'uid' => $admin->id,
+                'exp' => now()->addDays(30)->timestamp,
+                'sig' => 'tampered-signature',
+            ])))
+            ->get('/admin')
+            ->assertRedirect('/admin/2fa/challenge');
+
+        // Expired trust cookie is rejected
+        $expiredValue = $twoFactor->makeTrustCookieValue($admin, now()->subMinute()->timestamp);
+        $this->app['session']->flush();
+        $this->actingAs($admin, 'web')
+            ->withCookie($twoFactor->trustCookieName(), $expiredValue)
+            ->get('/admin')
+            ->assertRedirect('/admin/2fa/challenge');
+
+        // Password change invalidates previously issued trust cookie
+        $admin->update(['password' => Hash::make('NewSecret456!')]);
+        $this->app['session']->flush();
+        $this->actingAs($admin->fresh(), 'web')
+            ->withCookie($twoFactor->trustCookieName(), $cookieValue)
+            ->get('/admin')
+            ->assertRedirect('/admin/2fa/challenge');
+
+        // Resetting 2FA invalidates trust cookie (redirects to setup)
+        $freshCookieAfterPw = $twoFactor->makeTrustCookieValue($admin->fresh());
+        $twoFactor->resetForUser($admin->fresh(), $admin->fresh());
+        $this->app['session']->flush();
+        $this->actingAs($admin->fresh(), 'web')
+            ->withCookie($twoFactor->trustCookieName(), $freshCookieAfterPw)
+            ->get('/admin')
+            ->assertRedirect('/admin/2fa/setup');
+
+        // Logout event queues expiration for trust cookie
+        Cookie::unqueue($twoFactor->trustCookieName());
+        event(new Logout('web', $admin->fresh()));
+        $queued = Cookie::queued($twoFactor->trustCookieName());
+        $this->assertNotNull($queued);
+        $this->assertLessThan(time(), $queued->getExpiresTime());
     }
 }

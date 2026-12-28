@@ -39,6 +39,7 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            'remember' => (int) env('ADMIN_REMEMBER_MINUTES', 43200),
         ],
 
         'customer' => [

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\Security\TwoFactorService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,6 +30,12 @@ class EnsureAdminTwoFactorVerified
         }
 
         if (! $request->session()->get('admin_2fa_verified', false)) {
+            if (app(TwoFactorService::class)->hasValidTrustCookie($request, $user)) {
+                $request->session()->put('admin_2fa_verified', true);
+
+                return $next($request);
+            }
+
             return redirect()->route('admin.2fa.challenge');
         }
 

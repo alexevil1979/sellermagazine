@@ -9,9 +9,12 @@ use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use PragmaRX\Google2FA\Google2FA;
+use Symfony\Component\HttpFoundation\Cookie as SymfonyCookie;
 
 class TwoFactorService
 {
@@ -136,6 +139,91 @@ class TwoFactorService
             action: 'user.2fa_reset',
             auditable: $targetUser,
             actor: $actor,
+        );
+    }
+
+    public function rememberMinutes(): int
+    {
+        return max(60, (int) config('admin.remember_minutes', 43200));
+    }
+
+    public function trustCookieName(): string
+    {
+        return (string) config('admin.two_factor_trust_cookie', 'admin_2fa_trust');
+    }
+
+    public function makeTrustCookieValue(User $user, ?int $expiresAt = null): string
+    {
+        $expiresAt = $expiresAt ?? now()->addMinutes($this->rememberMinutes())->timestamp;
+        $payload = "{$user->id}|{$expiresAt}|{$user->getAuthPassword()}|{$user->two_factor_secret}";
+        $signature = hash_hmac('sha256', $payload, (string) config('app.key'));
+
+        return base64_encode(json_encode([
+            'uid' => (int) $user->id,
+            'exp' => $expiresAt,
+            'sig' => $signature,
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    public function issueTrustCookie(User $user): SymfonyCookie
+    {
+        return Cookie::make(
+            name: $this->trustCookieName(),
+            value: $this->makeTrustCookieValue($user),
+            minutes: $this->rememberMinutes(),
+            path: '/',
+            domain: config('session.domain'),
+            secure: config('session.secure'),
+            httpOnly: true,
+            raw: false,
+            sameSite: config('session.same_site', 'lax'),
+        );
+    }
+
+    public function hasValidTrustCookie(Request $request, User $user): bool
+    {
+        if (! $user->hasTwoFactorEnabled()) {
+            return false;
+        }
+
+        $raw = $request->cookie($this->trustCookieName());
+        if (! is_string($raw) || $raw === '') {
+            return false;
+        }
+
+        $decoded = base64_decode($raw, true);
+        if (! is_string($decoded) || $decoded === '') {
+            return false;
+        }
+
+        $data = json_decode($decoded, true);
+        if (
+            ! is_array($data)
+            || ! isset($data['uid'], $data['exp'], $data['sig'])
+            || ! is_int($data['uid'])
+            || ! is_int($data['exp'])
+            || ! is_string($data['sig'])
+            || $data['sig'] === ''
+        ) {
+            return false;
+        }
+
+        if ($data['uid'] !== (int) $user->id || $data['exp'] < now()->timestamp) {
+            return false;
+        }
+
+        $payload = "{$user->id}|{$data['exp']}|{$user->getAuthPassword()}|{$user->two_factor_secret}";
+        $expected = hash_hmac('sha256', $payload, (string) config('app.key'));
+
+        return hash_equals($expected, $data['sig']);
+    }
+
+    public function forgetTrustCookie(): SymfonyCookie
+    {
+        return Cookie::forget(
+            name: $this->trustCookieName(),
+            path: '/',
+            domain: config('session.domain'),
         );
     }
 }
